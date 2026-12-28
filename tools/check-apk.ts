@@ -1,6 +1,7 @@
 /*
  * node tools/check-apk.ts demo.apk captures/ : essaie l'APK sur l'Android branché ou simulé, comme le ferait une personne.
- * Installation, ouverture par l'icône, passage par les six pages au toucher, mesure, puis retour aux résultats.
+ * Installation, ouverture par l'icône, passage par les six pages au toucher, comparaison des méthodes au pixel près,
+ * mesures, puis retour aux résultats.
  */
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -26,23 +27,48 @@ async function until(what: string, seconds: number, ready: () => boolean): Promi
   throw new Error(`rien après ${seconds} s : ${what}\n${log()}`);
 }
 
-/** Place à l'écran des éléments visibles. Demande une page immobile. */
-function screen(): Map<string, [number, number]> {
+type Box = [x1: number, y1: number, x2: number, y2: number];
+/** Cadre des éléments visibles. Demande une page immobile. */
+function screen(): Map<string, Box> {
   adb("shell", "uiautomator", "dump", "/sdcard/ui.xml");
-  const found = new Map<string, [number, number]>();
+  const found = new Map<string, Box>();
   for (const [node] of adb("shell", "cat", "/sdcard/ui.xml").matchAll(/<node [^>]*>/g)) {
-    const [x1, y1, x2, y2] = node.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/)!.slice(1).map(Number) as [number, number, number, number];
+    const box = node.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/)!.slice(1).map(Number) as Box;
     for (const key of ["text", "content-desc"]) {
       const label = node.match(new RegExp(` ${key}="([^"]+)"`))?.[1];
-      if (label && x2 > x1 && y2 > y1) found.set(label, [(x1 + x2) / 2, (y1 + y2) / 2]);
+      if (label && box[2] > box[0] && box[3] > box[1]) found.set(label, box);
     }
   }
   return found;
 }
-const tap = (place: [number, number] | undefined, name: string) => {
-  assert.ok(place, `introuvable à l'écran : ${name}`);
-  adb("shell", "input", "tap", ...place.map((v) => String(Math.round(v))));
+const tap = (box: Box | undefined, name: string) => {
+  assert.ok(box, `introuvable à l'écran : ${name}`);
+  adb("shell", "input", "tap", String(Math.round((box[0] + box[2]) / 2)), String(Math.round((box[1] + box[3]) / 2)));
 };
+/** Cherche un élément en faisant défiler la page vers le bas. */
+async function reach(name: string): Promise<Box> {
+  for (let i = 0; i < 6; i++) {
+    const box = screen().get(name);
+    if (box) return box;
+    adb("shell", "input", "swipe", "500", "1600", "500", "1000", "400");
+    await sleep(800);
+  }
+  throw new Error(`introuvable en défilant : ${name}`);
+}
+
+/** Pixels d'un cadre, tels qu'affichés. */
+function pixels([x1, y1, x2, y2]: Box): Buffer {
+  const raw = execFileSync("adb", ["exec-out", "screencap"], { maxBuffer: 1e8 });
+  const [width, height] = [raw.readUInt32LE(0), raw.readUInt32LE(4)];
+  const head = raw.length - width * height * 4;
+  return Buffer.concat(Array.from({ length: y2 - y1 }, (_, i) => raw.subarray(head + ((y1 + i) * width + x1) * 4, head + ((y1 + i) * width + x2) * 4)));
+}
+function different(a: Buffer, b: Buffer): number {
+  assert.equal(a.length, b.length);
+  let count = 0;
+  for (let i = 0; i < a.length; i += 4) if (a.readUInt32LE(i) !== b.readUInt32LE(i)) count++;
+  return count;
+}
 const pageShown = (name: string) => log().trimEnd().split("\n").filter((l) => l.includes("SINUS_PAGE")).at(-1)?.endsWith(` ${name.toLowerCase()}`) ?? false;
 
 adb("install", "-r", apk);
@@ -65,17 +91,57 @@ for (const [i, page] of PAGES.entries()) {
   console.log(`Page ${page} : ouverte`);
 }
 
-tap(screen().get("Mesure complète (2 min)"), "Mesure complète");
-await until("résultats", 420, () => log().includes("SINUS_RESULTATS"));
-await sleep(1000);
-capture("7-resultats");
-const results = [...log().matchAll(/SINUS_LIGNE (.*)/g)].map((m) => m[1]!).join("\n");
-console.log(results);
-writeFileSync(join(folder, "resultats.txt"), results + "\n");
-assert.match(results, /Contrôles : (\d+) sur \1 identiques/);
-assert.match(results, /exactement comme la version d’avant/);
-assert.match(results, /images affichées par seconde/);
-assert.match(results, /mémoire créée/);
+// Les méthodes, page immobile, à deux instants. Le bouton garde sa place : on l'arrête sans relire la page, qui bouge.
+const drawn: Buffer[] = [];
+const toggle = screen().get("Animation : non");
+for (const moment of ["départ", "après une seconde en avance"]) {
+  if (moment !== "départ") {
+    tap(screen().get("Calcul en avance"), "Calcul en avance");
+    await sleep(500);
+    tap(toggle, "Animation");
+    await sleep(1000);
+    tap(toggle, "Animation");
+    await sleep(500);
+  }
+  for (const scene of ["Bateau", "Mot", "Phrase"]) {
+    tap(screen().get(scene), scene);
+    const ahead = await shot("Calcul en avance", scene);
+    const count = different(await shot("D’origine", scene), ahead);
+    console.log(`Pixels, ${scene}, ${moment} : ${count} différents sur ${ahead.length / 4}`);
+    assert.equal(count, 0);
+    if (scene === "Phrase") drawn.push(ahead);
+  }
+}
+capture("7-comparer");
+assert.ok(different(drawn[0]!, drawn[1]!) > 100, "l'image n'a pas bougé : la comparaison ne prouve rien");
+async function shot(method: string, scene: string): Promise<Buffer> {
+  tap(screen().get(method), method);
+  await sleep(1200);
+  return pixels(screen().get(`Dessin : ${scene}`)!);
+}
+
+async function measure(button: string, seconds: number, name: string): Promise<string> {
+  adb("logcat", "-c");
+  tap(await reach(button), button);
+  await until(`résultats : ${button}`, seconds, () => log().includes("SINUS_RESULTATS"));
+  await sleep(1000);
+  capture(name);
+  const results = [...log().matchAll(/SINUS_LIGNE (.*)/g)].map((m) => m[1]!).join("\n");
+  console.log(results);
+  writeFileSync(join(folder, `${name}.txt`), results + "\n");
+  assert.match(results, /Contrôles : (\d+) sur \1 identiques/);
+  assert.match(results, /exactement comme la version d’origine/);
+  assert.match(results, /mémoire Java/);
+  return results;
+}
+const stages = await measure("1. Mesurer chaque étape (2 min)", 420, "8-etapes");
+// Chaque relevé doit réellement fonctionner : une durée nulle trahirait un point de mesure perdu.
+assert.match(stages, /Phrase, animation : .*images affichées par seconde/);
+assert.match(stages, /Phrase, animation : .*lecture du texte (?!0,0)/);
+assert.match(stages, /Phrase, animation : .*dessin de react-native-svg (?!0,0)/);
+const ahead = await measure("2. Comparer le calcul en avance (1 min)", 300, "9-avance");
+assert.equal([...ahead.matchAll(/tracés vérifiés (\d+) sur \1 identiques/g)].length, 6);
+await measure("Comparer les calculs déjà optimisés (2 min)", 420, "10-calculs");
 
 // Les résultats restent consultables après un détour par une autre page.
 tap(tabs.get("Formes"), "Formes");
@@ -83,7 +149,6 @@ await until("retour à Formes", 20, () => pageShown("Formes"));
 tap(tabs.get("Vitesse"), "Vitesse");
 await until("retour à Vitesse", 20, () => pageShown("Vitesse"));
 await sleep(1000);
-const back = [...screen().keys()];
-assert.ok(back.some((t) => t.startsWith("Contrôles :")) && back.includes("Partager les résultats"), "résultats perdus en changeant de page");
+await reach("Partager les résultats");
 assert.doesNotMatch(log(), /SINUS_ERREUR|FATAL EXCEPTION/);
 console.log("Résultats conservés, aucune erreur");

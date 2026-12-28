@@ -1,14 +1,18 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { PixelRatio, Platform, Share, Text, View } from "react-native";
-import Svg, { Path } from "react-native-svg";
+import { PixelRatio, Platform, Share, Text } from "react-native";
 import { GlyphOutlines, layoutText, STYLES } from "@masterservices/sinusengine/typography";
 import { failures, runChecks } from "./checks";
 import type { Fonts, Results } from "./checks";
 import expected from "./expected.json";
 import { frameTimes } from "./frameTimes";
+import type { Taken } from "./frameTimes";
 import { animation, differences, image, METHODS, methodsFor, SCENE_NAMES } from "./methods";
-import type { Frame, Method, SceneName } from "./methods";
+import type { Animation, Frame, Method, SceneName } from "./methods";
+import { Picture } from "./Picture";
+import { play } from "./player";
+import type { Player, Ready } from "./player";
 import { Button, INK, Note, Title } from "./ui";
+import { Viewer } from "./Viewer";
 
 const SECONDS = 4;
 const WARM = 500;
@@ -17,19 +21,47 @@ const number = (v: number) => v.toFixed(1).replace(".", ",");
 const ms = (v: number) => `${number(v)} ms`;
 const at = (list: readonly number[], part: number) => [...list].sort((a, b) => a - b)[Math.min(list.length - 1, Math.floor(list.length * part))] ?? 0;
 const middle = (list: readonly number[]) => at(list, 0.5);
+const column = (rows: readonly number[][], ...columns: number[]) => ms(middle(rows.map((row) => columns.reduce((sum, c) => sum + row[c]!, 0))));
 
-/** Ce qu'on mesure à la fois : le calcul sans rien afficher, l'animation complète, ou des images déjà prêtes. */
-type Step = { readonly scene: SceneName; readonly method: Method; readonly kind: "calcul" | "animation" | "affichage" };
+const KINDS = {
+  calcul: "calcul seul",
+  animation: "animation",
+  affichage: "affichage seul, images prêtes",
+  gêné: "affichage seul, avec un calcul inutile à côté",
+  témoin: "un triangle, par le même trajet",
+} as const;
+type Kind = keyof typeof KINDS;
+interface Step {
+  readonly scene: SceneName | "Témoin";
+  readonly method: Method;
+  readonly kind: Kind;
+  /** Niveau 1 du diagnostic : calcul en avance. */
+  readonly ahead: boolean;
+}
 type Measured = { readonly rate: number; readonly text: string };
 
-const steps = (complete: boolean): Step[] =>
-  SCENE_NAMES.flatMap((scene) => {
-    const methods = complete ? methodsFor(scene) : (["avant", "après"] as const);
-    return [
-      ...methods.flatMap((method) => [{ scene, method, kind: "calcul" }, { scene, method, kind: "animation" }] as const),
-      { scene, method: "après", kind: "affichage" } as const,
-    ];
-  });
+/** Chaque mesure répond à une seule question. */
+const PLANS = {
+  étapes: "1. Mesurer chaque étape (2 min)",
+  avance: "2. Comparer le calcul en avance (1 min)",
+  calculs: "Comparer les calculs déjà optimisés (2 min)",
+} as const;
+type Plan = keyof typeof PLANS;
+
+function steps(plan: Plan): Step[] {
+  const step = (scene: Step["scene"], kind: Kind, method: Method = "après", ahead = false): Step => ({ scene, kind, method, ahead });
+  if (plan === "calculs") {
+    return SCENE_NAMES.flatMap((scene) => [...methodsFor(scene).flatMap((m) => [step(scene, "calcul", m), step(scene, "animation", m)]), step(scene, "affichage")]);
+  }
+  if (plan === "avance") {
+    return SCENE_NAMES.flatMap((scene) => [false, true, true, false].map((ahead) => step(scene, "animation", "après", ahead)));
+  }
+  // Deux passages, le second dans l'autre sens : un téléphone qui chauffe ou ralentit se verra.
+  const once = [step("Témoin", "témoin"), ...SCENE_NAMES.flatMap((scene) => (["affichage", "gêné", "animation"] as const).map((kind) => step(scene, kind)))];
+  return [...once, ...[...once].reverse()];
+}
+const title = (plan: Plan, { scene, method, kind, ahead }: Step) =>
+  [scene, ...(plan === "calculs" && kind !== "affichage" ? [METHODS[method]] : plan === "avance" ? [ahead ? "calcul en avance" : "méthode actuelle"] : []), KINDS[kind]].join(", ");
 
 type Memory = { js_totalAllocatedBytes: number; js_numGCs: number; js_gcTime: number };
 const memory = (): Memory | null => {
@@ -37,15 +69,27 @@ const memory = (): Memory | null => {
   return typeof stats?.js_totalAllocatedBytes === "number" ? stats : null;
 };
 
+/** Mémoire créée entre deux relevés, par image, dans Hermes et dans Java. */
+type Reading = readonly [js: Memory | null, java: number[]];
+const reading = (): Reading => [memory(), frameTimes?.memory() ?? []];
+function memoryText([js0, java0]: Reading, [js1, java1]: Reading, images: number): string {
+  const kb = (bytes: number) => `${Math.round(bytes / images / 1024)} Ko par image`;
+  const parts = [];
+  if (js0 && js1) parts.push(`mémoire Hermes ${kb(js1.js_totalAllocatedBytes - js0.js_totalAllocatedBytes)}, nettoyages ${js1.js_numGCs - js0.js_numGCs} (${ms((js1.js_gcTime - js0.js_gcTime) * 1000)})`);
+  if (java1.length) {
+    const [bytes, count, time, blocking, blocked] = java1.map((v, i) => v - java0[i]!) as [number, number, number, number, number];
+    parts.push(`mémoire Java ${kb(bytes)}, nettoyages ${count} (${ms(time)}), dont bloquants ${blocking} (${ms(blocked)})`);
+  }
+  return parts.map((p) => ` ; ${p}`).join("");
+}
+
 /** Le calcul seul : 40 images aux mêmes instants pour toutes les méthodes, une par rafraîchissement, sans affichage. */
-function compute(step: Step, fonts: Fonts, done: (m: Measured) => void): () => void {
-  const frames = animation(step.scene, step.method, fonts);
+function compute(frames: Animation, done: (m: Measured) => void): () => void {
   const [points, paths]: number[][] = [[], []];
   let i = -5;
-  let before: Memory | null = null;
-  let began = 0;
+  let before: Reading | null = null;
   let id = requestAnimationFrame(function next() {
-    if (i === 0) [before, began] = [memory(), now()];
+    if (i === 0) before = reading();
     const a = now();
     frames.points((i + 5) / 10);
     const b = now();
@@ -55,74 +99,115 @@ function compute(step: Step, fonts: Fonts, done: (m: Measured) => void): () => v
       paths!.push(now() - b);
     }
     if (++i < 40) return void (id = requestAnimationFrame(next));
-    const after = memory();
-    const total = now() - began;
-    const used = before && after
-      ? `, mémoire créée ${Math.round((after.js_totalAllocatedBytes - before.js_totalAllocatedBytes) / 40 / 1024)} Ko par image, nettoyages ${after.js_numGCs - before.js_numGCs} (${ms((after.js_gcTime - before.js_gcTime) * 1000)} sur ${ms(total)})`
-      : "";
-    done({ rate: 0, text: `points ${ms(middle(points!))}, tracés ${ms(middle(paths!))}${used}` });
+    done({ rate: 0, text: `points ${ms(middle(points!))}, écriture du texte ${ms(middle(paths!))}${memoryText(before!, reading(), 40)}` });
   });
   return () => cancelAnimationFrame(id);
 }
 
-/** Durées du système Android : la lecture des tracés se fait dans « préparation », leur dessin dans « dessin ». */
-function screenTimes(frames: readonly number[][]): string {
-  if (frames.length === 0) return "";
-  const field = (...columns: number[]) => ms(middle(frames.map((f) => columns.reduce((sum, c) => sum + f[c]!, 0))));
-  return `, écran : ${Math.round(frames.length / SECONDS)} images affichées par seconde, préparation ${field(0)}, mise en place ${field(1)}, dessin ${field(2)}, envoi à l’écran ${field(3, 4, 5)}, total ${field(6)} (95 % sous ${ms(at(frames.map((f) => f[6]!), 0.95))})`;
+/** Voir src/frameTimes.ts pour l'ordre des colonnes, et docs/reports/M7_RENDERING_PHASES_REPORT.md pour leurs limites. */
+function androidText({ frames, mounts, samples, drawings }: Taken): string {
+  const parts: string[] = [];
+  if (mounts.length) {
+    const convert = ms(middle(mounts.map((m) => m[0]! - m[2]! - m[3]!)));
+    parts.push(`application par React Native ${column(mounts, 0)} (95 % sous ${ms(at(mounts.map((m) => m[0]!), 0.95))}), dont processeur ${column(mounts, 1)}, texte vers Java et divers ${convert}, lecture du texte ${column(mounts, 2)}, objets ${column(mounts, 3)}, après une attente de ${column(mounts, 4)}`);
+  }
+  if (drawings.length) parts.push(`dessin de react-native-svg ${ms(middle(drawings))}`);
+  if (frames.length) {
+    const gpu = frames[0]![9]! < 0 ? "" : `, carte graphique ${column(frames, 9)}`;
+    parts.push(`Android : ${Math.round(frames.length / SECONDS)} images affichées par seconde, attente ${column(frames, 0, 1)}, préparation ${column(frames, 2)}, mise en place ${column(frames, 3)}, dessin ${column(frames, 4)}, synchronisation ${column(frames, 5)}, ordres ${column(frames, 6)}, échange ${column(frames, 7)}${gpu}, total ${column(frames, 8)} (95 % sous ${ms(at(frames.map((f) => f[8]!), 0.95))})`);
+  }
+  if (samples.length) {
+    const fast = Math.max(...samples.flatMap((s) => [s[2]!, s[5]!]));
+    const thread = (from: number) => {
+      const known = samples.filter((s) => s[from + 1]! > 0);
+      return known.length ? `${Math.round(middle(known.map((s) => s[from + 1]!)))} MHz, cœurs rapides ${Math.round((100 * known.filter((s) => s[from + 2] === fast).length) / known.length)} %` : "illisible";
+    };
+    parts.push(`processeur : fil d’affichage ${thread(0)} ; fil JavaScript ${thread(3)}`);
+  }
+  return parts.map((p) => ` ; ${p}`).join("");
 }
 
+/** Le même trajet avec presque aucune donnée : le coût fixe de React Native, de l'image et de l'écran. */
+const triangle = (i: number): Frame[] => [{ d: `M${100 + i} 100L${300 + i} 100L${200 + i} 300Z`, fill: INK }];
+
 function Run({ step, fonts, onDone }: { step: Step; fonts: Fonts; onDone: (m: Measured) => void }) {
-  const [paths, setPaths] = useState<Frame[]>([]);
+  const [frames, setFrames] = useState<Frame[]>([]);
   const done = useRef(onDone);
   done.current = onDone;
+  const player = useRef<Player | null>(null);
   const sent = useRef(0);
   const updates = useRef<number[]>([]);
   useLayoutEffect(() => {
     if (sent.current) updates.current.push(now() - sent.current);
-  }, [paths]);
+    player.current?.painted();
+  }, [frames]);
   useEffect(() => {
-    if (step.kind === "calcul") return compute(step, fonts, (m) => done.current(m));
-    const frames = animation(step.scene, step.method, fonts);
+    const { scene, method, kind, ahead } = step;
+    const source = scene === "Témoin" ? null : animation(scene, method, fonts);
+    if (kind === "calcul") return compute(source!, (m) => done.current(m));
     // Images prêtes d'avance : il ne reste que l'affichage.
-    const ready = step.kind === "affichage" ? Array.from({ length: 30 }, (_, i) => image(frames, i / 60)) : null;
-    const [intervals, work]: number[][] = [[], []];
+    const stock = kind === "animation" ? null : Array.from({ length: 30 }, (_, i) => (source ? image(source, i / 60) : triangle(i)));
+    const [intervals, points, writing, drift]: number[][] = [[], [], [], []];
+    const kept: Ready[] = [];
     const start = now();
     let last = start;
     let count = 0;
-    let watching = false;
-    let id = requestAnimationFrame(function next() {
-      const time = now();
-      // La première demi-seconde sert à la mise en route.
-      if (watching) intervals!.push(time - last);
-      last = time;
-      const paths = ready ? ready[count++ % ready.length]! : image(frames, (time - start) / 1000);
-      if (watching) work!.push(now() - time);
-      else if (time - start > WARM) {
-        watching = true;
-        updates.current = [];
-        frameTimes?.start();
-      }
-      sent.current = now();
-      setPaths(paths);
-      if (time - start < WARM + SECONDS * 1000) return void (id = requestAnimationFrame(next));
-      const screen = screenTimes(frameTimes?.stop() ?? []);
+    let before: Reading | null = null;
+    const current = play({
+      ahead,
+      make: (t) => {
+        let made: Frame[] = [];
+        if (source && kind !== "affichage") {
+          const a = now();
+          source.points(t);
+          const b = now();
+          made = source.paths();
+          if (before) {
+            points!.push(b - a);
+            writing!.push(now() - b);
+          }
+        }
+        return stock ? stock[count++ % stock.length]! : made;
+      },
+      show: (ready, time) => {
+        if (before) {
+          intervals!.push(time - last);
+          drift!.push(Math.abs(ready.t * 1000 - (time - start)));
+        } else if (time - start > WARM) {
+          // La première demi-seconde sert à la mise en route.
+          updates.current = [];
+          before = reading();
+          frameTimes?.start();
+        }
+        last = time;
+        if (ahead && intervals!.length % 20 === 1 && kept.length < 5) kept.push(ready);
+        sent.current = now();
+        setFrames(ready.frames);
+        if (time - start >= WARM + SECONDS * 1000) finish();
+      },
+    });
+    player.current = current;
+    const finish = () => {
+      current.stop();
+      const taken = frameTimes?.stop();
+      const used = memoryText(before!, reading(), intervals!.length);
       const rate = Math.round((intervals!.length * 1000) / intervals!.reduce((a, b) => a + b, 0));
       const verdict = rate >= 55 ? "fluide" : rate >= 40 ? "moyen" : "saccadé";
       const late = Math.round((100 * intervals!.filter((v) => v > 25).length) / intervals!.length);
-      const spent = ready ? "" : `, calcul ${ms(middle(work!))} (95 % sous ${ms(at(work!, 0.95))})`;
-      done.current({ rate, text: `${verdict}, ${rate} images par seconde${spent}, mise à jour de React ${ms(middle(updates.current))}, ${late} % d’images à plus de 25 ms${screen}` });
-    });
+      const spent = points!.length ? ` ; points ${ms(middle(points!))}, écriture du texte ${ms(middle(writing!))}` : "";
+      // Les images montrées en avance, contre la méthode d'origine recalculée au même instant.
+      const original = ahead && scene !== "Témoin" ? animation(scene, "avant", fonts) : null;
+      const same = original ? kept.filter((k) => JSON.stringify(k.frames) === JSON.stringify(image(original, k.t))).length : 0;
+      const checked = original ? ` ; tracés vérifiés ${same} sur ${kept.length} identiques, écart d’instant ${ms(middle(drift!))} (95 % sous ${ms(at(drift!, 0.95))})` : "";
+      done.current({ rate, text: `${verdict}, ${rate} images par seconde, ${late} % d’images à plus de 25 ms${spent} ; React et texte vers C++ ${ms(middle(updates.current))}${taken ? androidText(taken) : ""}${used}${checked}` });
+    };
     return () => {
-      cancelAnimationFrame(id);
+      current.stop();
+      player.current = null;
       frameTimes?.stop();
     };
   }, [step, fonts]);
-  return (
-    <View style={{ width: "100%", aspectRatio: 800 / 450, backgroundColor: "#fff", borderRadius: 12, overflow: "hidden" }}>
-      <Svg width="100%" height="100%" viewBox="0 0 800 450">{paths.map((p, i) => <Path key={i} d={p.d} fill={p.fill} />)}</Svg>
-    </View>
-  );
+  return <Picture frames={frames} label={`Mesure : ${step.scene}`} />;
 }
 
 const system = (): string => {
@@ -131,21 +216,24 @@ const system = (): string => {
   return `${version}, ${engine}, ${__DEV__ ? "mode développement (plus lent)" : "mode normal"}, densité ${PixelRatio.get()}, démo ${process.env.EXPO_PUBLIC_COMMIT ?? "sans numéro"}`;
 };
 
-const KINDS = { calcul: "calcul seul", animation: "animation", affichage: "affichage seul, images prêtes d’avance" } as const;
+/** État du téléphone : une différence entre le début et la fin rend la mesure suspecte. */
+const device = (): string => {
+  const [rate, saving, heat] = frameTimes?.device() ?? [];
+  return rate === undefined ? "sans relevés Android" : `écran ${Math.round(rate)} Hz, économie d’énergie ${saving ? "active" : "inactive"}, état thermique ${heat! < 0 ? "inconnu" : heat} (0 = normal)`;
+};
 /** Une mesure sur deux part de la fin : un téléphone qui chauffe ne doit pas toujours pénaliser la même méthode. */
 let runs = 0;
 
 /** `results` vit dans App : changer de page n'efface pas la dernière mesure terminée. */
 export function Speed({ fonts, auto, results: saved, onResults }: { fonts: Fonts; auto: boolean; results: readonly string[]; onResults: (lines: string[]) => void }) {
-  const [plan, setPlan] = useState<readonly Step[] | null>(null);
+  const [plan, setPlan] = useState<{ readonly name: Plan; readonly steps: readonly Step[]; readonly intro: readonly string[] } | null>(null);
   const [measured, setMeasured] = useState<readonly Measured[]>([]);
-  const [intro, setIntro] = useState<readonly string[]>([]);
   useEffect(() => {
     frameTimes?.keepAwake(plan !== null);
     return () => frameTimes?.keepAwake(false);
   }, [plan]);
 
-  const start = (complete: boolean) => {
+  const start = (name: Plan) => {
     const results = runChecks(fonts);
     const failed = failures(results, expected as unknown as Results);
     const count = Object.keys(expected).length;
@@ -158,27 +246,37 @@ export function Speed({ fonts, auto, results: saved, onResults }: { fonts: Fonts
     const c = now();
     const changed = differences(fonts, [0, 0.7, 2.3]);
     const reversed = runs++ % 2 === 1;
-    const list = steps(complete);
-    setIntro([
-      system(),
-      failed.length ? `Contrôles : ${failed.length} différence(s) sur ${count} : ${failed.join(", ")}` : `Contrôles : ${count} sur ${count} identiques à l’ordinateur`,
-      changed.length ? `Tracés : différences avec la version d’avant : ${changed.join(" ; ")}` : "Tracés : toutes les méthodes dessinent exactement comme la version d’avant",
-      `Mise en page de 2 000 caractères : ${ms(b - a)} ; premiers tracés : ${ms(c - b)}`,
-      `Mesure ${complete ? "complète" : "avant / après"}, ordre ${reversed ? "inversé" : "normal"}`,
-    ]);
+    const list = steps(name);
     setMeasured([]);
-    setPlan(reversed ? list.reverse() : list);
+    setPlan({
+      name,
+      steps: reversed ? list.reverse() : list,
+      intro: [
+        system(),
+        `Début : ${device()}`,
+        failed.length ? `Contrôles : ${failed.length} différence(s) sur ${count} : ${failed.join(", ")}` : `Contrôles : ${count} sur ${count} identiques à l’ordinateur`,
+        changed.length ? `Tracés : différences avec la version d’origine : ${changed.join(" ; ")}` : "Tracés : toutes les méthodes dessinent exactement comme la version d’origine",
+        `Mise en page de 2 000 caractères : ${ms(b - a)} ; premiers tracés : ${ms(c - b)}`,
+        `Mesure « ${PLANS[name]} », ordre ${reversed ? "inversé" : "normal"}`,
+      ],
+    });
   };
   const next = (m: Measured) => {
     const all = [...measured, m];
     setMeasured(all);
-    if (all.length < plan!.length) return;
-    const rate = (scene: SceneName, method: Method) => all[plan!.findIndex((s) => s.scene === scene && s.method === method && s.kind === "animation")]!.rate;
-    const lines = [
-      ...intro,
-      ...SCENE_NAMES.map((s) => `${s} : ${rate(s, "avant")} images par seconde avant, ${rate(s, "après")} après`),
-      ...plan!.map((s, i) => `${s.scene}, ${s.kind === "affichage" ? "" : `${METHODS[s.method]}, `}${KINDS[s.kind]} : ${all[i]!.text}`),
-    ];
+    if (all.length < plan!.steps.length) return;
+    const { name, steps: list, intro } = plan!;
+    // Une ligne de synthèse par scène, dans l'ordre où les mesures ont été faites.
+    const summary = SCENE_NAMES.map((scene) => {
+      const groups = new Map<string, number[]>();
+      list.forEach((s, i) => {
+        if (s.scene !== scene || s.kind === "calcul") return;
+        const key = title(name, s).slice(scene.length + 2);
+        groups.set(key, [...(groups.get(key) ?? []), all[i]!.rate]);
+      });
+      return `${scene}, images par seconde : ${[...groups].map(([key, rates]) => `${key} ${rates.join(" puis ")}`).join(" ; ")}`;
+    });
+    const lines = [...intro, `Fin : ${device()}`, ...summary, ...list.map((s, i) => `${title(name, s)} : ${all[i]!.text}`)];
     setPlan(null);
     onResults(lines);
     // Lu dans le journal par l'essai automatique. Une ligne du journal Android est limitée à 4 000 caractères.
@@ -186,26 +284,24 @@ export function Speed({ fonts, auto, results: saved, onResults }: { fonts: Fonts
     console.log("SINUS_RESULTATS");
   };
   useEffect(() => {
-    if (auto && saved.length === 0) start(false);
+    if (auto && saved.length === 0) start("avance");
     // Au premier affichage seulement.
   }, []);
-  const step = plan?.[measured.length];
+  const step = plan?.steps[measured.length];
 
   return (
     <>
+      {!plan && <Viewer fonts={fonts} />}
       <Title>Contrôles et fluidité</Title>
-      <Note>Compare, sur cet appareil, l’ancienne méthode et les optimisations, avec les mêmes scènes. Ne touchez pas l’écran pendant la mesure.</Note>
-      {plan ? <Button label={`Mesure ${measured.length + 1} sur ${plan.length}…`} disabled onPress={() => {}} /> : (
-        <>
-          <Button label="Mesurer avant / après (1 min)" onPress={() => start(false)} />
-          <Button label="Mesure complète (2 min)" onPress={() => start(true)} />
-        </>
-      )}
-      {step && <Text style={{ fontSize: 15, color: INK }}>{`${step.scene}, ${METHODS[step.method]}, ${KINDS[step.kind]}`}</Text>}
+      <Note>Mesure les mêmes scènes dans les mêmes conditions. Ne touchez pas l’écran pendant la mesure.</Note>
+      {plan
+        ? <Button label={`Mesure ${measured.length + 1} sur ${plan.steps.length}…`} disabled onPress={() => {}} />
+        : (Object.keys(PLANS) as Plan[]).map((name) => <Button key={name} label={PLANS[name]} onPress={() => start(name)} />)}
+      {plan && step && <Text style={{ fontSize: 15, color: INK }}>{title(plan.name, step)}</Text>}
       {step && <Run key={measured.length} step={step} fonts={fonts} onDone={next} />}
       {!plan && saved.length > 0 && <Button label="Partager les résultats" onPress={() => void Share.share({ message: ["Démo Sinus", ...saved].join("\n") }).catch(() => {})} />}
       {!plan && saved.map((line, i) => <Text key={i} selectable style={{ fontSize: 15, lineHeight: 22, color: INK }}>{line}</Text>)}
-      <Note>« Calcul seul » n’affiche rien : le cadre reste vide. « Affichage seul » redonne des images déjà calculées : c’est la limite de l’écran.</Note>
+      <Note>Une mesure efface les résultats précédents : partagez-les avant d’en lancer une autre.</Note>
       <Note>Point à l’étude : l’ondulation de chaque lettre d’une phrase n’est pas encore validée sur téléphone. Fiez-vous aussi à vos yeux.</Note>
     </>
   );

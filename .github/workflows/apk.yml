@@ -11,6 +11,7 @@ on:
       - packages/*/src/**
       - fonts/**
       - tools/check-apk.ts
+      - tools/probe.ts
       - .github/workflows/apk.yml
 
 permissions:
@@ -36,6 +37,7 @@ jobs:
           java-version: 17
       - run: npm ci
       - run: npm run demo:install
+      - run: node --conditions=source tools/probe.ts
       - name: Compiler
         working-directory: apps/mobile
         run: |
