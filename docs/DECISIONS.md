@@ -43,3 +43,4 @@ Les choix techniques détaillés sont dans [SINUS_ARCHITECTURE.md](SINUS_ARCHITE
 | D37 | 2026-12-28 | Garder l'ancienne méthode dans la démonstration, et lire les durées de dessin fournies par Android | Technique | Comparer avant et après sur le même téléphone. Rien n'est ajouté au moteur |
 | D38 | 2026-12-28 | Mesurer chaque niveau d'optimisation de l'affichage seul : d'abord les mesures, puis le calcul en avance, puis le composant Android | Décision de l'utilisateur | Connaître le gain propre de chacun |
 | D39 | 2026-12-28 | Chronométrer react-native-svg par une copie modifiée, dans l'APK d'essai seulement | Technique | Seule façon de séparer lecture, objets et dessin. Aucune instruction d'origine retirée |
+| D40 | 2026-12-28 | Essayer un composant Android natif, dans la démonstration seulement | Décision de l'utilisateur | Viser 30 images par seconde stables pour la phrase, sans changer le moteur ni le rendu |

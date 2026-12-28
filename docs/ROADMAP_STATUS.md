@@ -9,7 +9,7 @@
 | M4 Formes et mouvement | Terminé | [M4](reports/M4_SHAPE_MOTION_REPORT.md) |
 | M5 Base du lecteur PDF | Hors dépôt : Lectio | |
 | M6 Lecture adaptative | Hors dépôt : Lectio | |
-| M7 Mobile et optimisation | En cours, pour la partie moteur : APK et essais automatiques prêts, animation lettre par lettre optimisée mais non validée : 14 images par seconde sur téléphone pour une phrase | [M7](reports/M7_MOBILE_DEMO_REPORT.md), [fluidité](reports/M7_ANIMATION_PERFORMANCE_REPORT.md), [affichage](reports/M7_RENDERING_PHASES_REPORT.md) |
+| M7 Mobile et optimisation | En cours, pour la partie moteur : APK et essais automatiques prêts, animation lettre par lettre optimisée mais non validée : 14 images par seconde sur téléphone pour une phrase | [M7](reports/M7_MOBILE_DEMO_REPORT.md), [fluidité](reports/M7_ANIMATION_PERFORMANCE_REPORT.md), [affichage](reports/M7_RENDERING_PHASES_REPORT.md), [composant natif](reports/M7_NATIVE_COMPONENT_REPORT.md) |
 | M8 Validation et version candidate | Non commencé, pour la partie moteur | |
 
 **Livraison 0.1.0 :** [plan](RELEASE_PLAN.md) validé sous conditions. Publication bloquée tant que le titulaire des droits n'est pas confirmé. Intégration dans Lectio à décider après la démonstration.

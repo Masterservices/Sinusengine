@@ -6,7 +6,7 @@ Trois phases séparées, demandées le 28 décembre 2026. Une phase ne commence 
 |---|---|---|
 | 1. Mesures | Séparer chaque étape d'une image, sans rien optimiser | Prête, à lancer sur le Huawei |
 | 2. Niveau 1 | Calcul en avance, seul | Prête, à lancer sur le Huawei |
-| 3. Niveau 2 | Composant Android qui reçoit les points une seule fois | **En attente** des résultats de la phase 2 |
+| 3. Niveau 2 | Composant Android qui reçoit les points une seule fois | Autorisée ensuite : [prototype et résultats](M7_NATIVE_COMPONENT_REPORT.md) |
 
 ## 1. Objectif
 

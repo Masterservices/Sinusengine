@@ -28,11 +28,11 @@ L'application ne demande aucune autorisation, pas même Internet. Elle n'envoie 
 ### Faire la mesure
 
 1. Désactiver l'économie d'énergie, fermer les autres applications, débrancher le chargeur.
-2. Ouvrir **Vitesse**, toucher **1. Mesurer chaque étape**, et ne plus toucher l'écran pendant 2 minutes environ. L'écran reste allumé.
+2. Ouvrir **Vitesse**, descendre, toucher **3. Comparer le composant natif**, et ne plus toucher l'écran pendant 2 minutes environ. L'écran reste allumé.
 3. Toucher **Partager les résultats** et les envoyer. Une nouvelle mesure efface la précédente.
-4. Laisser le téléphone refroidir 2 minutes. Toucher **2. Comparer le calcul en avance** (1 minute), puis partager.
-5. Refermer l'application, la rouvrir, et refaire les deux mesures dans l'autre ordre : d'abord la 2, puis la 1.
-6. En haut de la page, choisir **Phrase**, mettre **Animation** sur oui, et passer de **Actuelle** à **Calcul en avance**. Dire si une différence se voit.
+4. Laisser le téléphone refroidir 2 minutes, puis recommencer sans fermer l'application : l'ordre s'inverse. Partager aussi.
+5. En haut de la page, choisir **Phrase**, mettre **Animation** sur oui, et passer de **Actuelle** à **Composant natif**. Dire si une différence se voit.
+6. Les mesures **1** (chaque étape) et **2** (calcul en avance) se lancent de la même façon.
 7. Ajouter ce que vous voyez : saccades dans **Lettres** ou **Mouvement**, réglages difficiles au doigt, téléphone qui chauffe.
 
 Les résultats restent affichés tant que l'application est ouverte. La fermer les efface.
@@ -70,6 +70,7 @@ Il faut un ordinateur avec Node 22.18 ou plus récent, sur le même Wi-Fi que le
 - `npm run demo:install` est à relancer après chaque changement du moteur : la démonstration utilise le paquet assemblé.
 - `src/methods.ts` garde l'ancienne méthode de calcul, pour la comparer aux optimisations.
 - `src/player.ts` enchaîne les images, avec ou sans calcul en avance.
+- `modules/sinus-drawing/` est le composant Android expérimental. Il n'est pas dans le package Sinusengine.
 - `tools/probe.ts` ajoute un chronomètre à react-native-svg, dans l'APK d'essai seulement. Ailleurs, ces durées manquent.
 - `modules/frame-times/` lit les durées de dessin d'Android. Absent dans Expo Go et sur iPhone : ces mesures n'y apparaissent pas.
 - `src/checks.ts` contient les contrôles, `src/expected.json` leurs résultats de référence.
