@@ -2,35 +2,35 @@
 
 Aucune ne bloque le moteur.
 
-## Q1 — Retrouver ou reconstruire `ecris()` ?
+## Q1 — Que devait faire `ecris()` exactement ?
 
-- **Jalon :** M3
-- **Question :** avez-vous une piste pour l'original, ou autorisez-vous une reconstruction ?
-- **Pourquoi :** la recherche complète n'a rien donné. Voir [ECRIS_SEARCH.md](ECRIS_SEARCH.md).
-- **Choix :** (a) poursuivre avec l'une des pistes ; (b) clore le sujet sans reconstruire ; (c) reconstruire, à partir d'une description fournie par l'utilisateur.
-- **Recommandation :** (b), sauf s'il a une valeur historique ou visuelle : la déformation locale demandée existe déjà.
-- **Conséquences :** (a) aucun coût pour le moteur ; (b) la recherche reste documentée ; (c) le résultat sera une interprétation, à nommer comme telle.
-- **Blocage :** la reconstruction seulement. Aucune ne sera faite sans accord.
+- **Jalon :** M3, à reprendre plus tard
+- **Question :** faut-il régler chaque partie d'une lettre séparément, partir d'un trait, faire suivre le tracé à l'onde ?
+- **Pourquoi :** l'original est introuvable, et le besoin initial n'est pas considéré comme entièrement satisfait. Voir [la comparaison](ECRIS_SEARCH.md#déformation-globale-et-déformation-locale).
+- **Choix :** (a) préciser le besoin, puis reconstruire ; (b) attendre une trace de l'original.
+- **Recommandation :** (a), après la version 0.1.0.
+- **Conséquences :** (a) une fonctionnalité nouvelle, qui n'est pas l'original ; (b) aucun travail.
+- **Blocage :** la reconstruction seulement. La piste est conservée.
 
-## Q6 — Créer la version 0.1.0 ?
+## Q6 — Valider le plan de la version 0.1.0 ?
 
 - **Jalon :** livraison 0.1.0
-- **Question :** autorisez-vous la création de la version 0.1.0 ?
-- **Pourquoi :** le dépôt est public : le paquet sera téléchargeable par tous, et une version ne se reprend pas.
-- **Choix :** (a) la créer maintenant ; (b) attendre le nom légal (Q7) ou la décision sur la visibilité.
-- **Recommandation :** (a) si Lectio a besoin du moteur ; le code source est déjà visible.
-- **Conséquences :** (a) Lectio peut l'installer ; (b) Lectio attend.
-- **Blocage :** la livraison à Lectio.
+- **Question :** autorisez-vous les étapes 2 à 4 du [plan](RELEASE_PLAN.md) (accord A) ?
+- **Pourquoi :** la compatibilité est vérifiée par le calcul, pas sur un vrai téléphone.
+- **Choix :** (a) accord A ; (b) modifier le plan.
+- **Recommandation :** (a). La publication (B) et Lectio (C) resteront à autoriser séparément.
+- **Conséquences :** (a) aucun changement du moteur, rien de publié.
+- **Blocage :** la version 0.1.0.
 
 ## Q7 — Qui est le titulaire des droits ?
 
 - **Jalon :** livraison 0.1.0
 - **Question :** quel nom légal, personne ou société, doit figurer dans `LICENSE` ?
-- **Pourquoi :** « Masterservices » est le nom du compte GitHub. Il doit désigner une personne ou une société réelle pour être utile.
-- **Choix :** (a) garder « Masterservices » ; (b) fournir le nom légal.
-- **Recommandation :** (b), et faire relire la licence par un juriste avant la première vente.
+- **Pourquoi :** la licence est provisoire et porte un champ réservé (D27).
+- **Choix :** le nom d'une personne, ou celui d'une société existante.
+- **Recommandation :** décider avec un juriste avant la première vente. Ce nom sera public.
 - **Conséquences :** une ligne à modifier.
-- **Blocage :** non.
+- **Blocage :** la version 0.1.0, car la licence est dans le paquet.
 
 # Questions résolues
 

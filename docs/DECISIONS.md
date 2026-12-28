@@ -29,3 +29,6 @@ Les choix techniques détaillés sont dans [SINUS_ARCHITECTURE.md](SINUS_ARCHITE
 | D23 | 2026-12-28 | Garder Sinusengine et Lectio publics pour le moment, et réévaluer plus tard. Suspend la partie « dépôt privé » de D20 et D21 | Décision de l'utilisateur | Selon la stratégie commerciale. La licence propriétaire ne change pas |
 | D24 | 2026-12-28 | Ne jamais publier de secret, de donnée personnelle ni de configuration sensible | Décision de l'utilisateur | Dépôt public. L'historique complet a été vérifié ce jour : rien trouvé |
 | D25 | 2026-12-28 | Publier une version seulement à la main, après accord. Le code du projet s'exécute sans droit d'écriture | Technique | Une version ne se reprend pas |
+| D26 | 2026-12-28 | Conserver la recherche `ecris()` et ne pas tenir le besoin initial pour entièrement satisfait | Décision de l'utilisateur | Reconstruction possible plus tard |
+| D27 | 2026-12-28 | Licence propriétaire provisoire, avec un champ réservé au titulaire. « Masterservices » n'est pas un nom légal confirmé | Décision de l'utilisateur | Le titulaire reste à décider |
+| D28 | 2026-12-28 | Paquet public téléchargé sans jeton. Valider le plan avant toute publication ou intégration | Décision de l'utilisateur | Une Release publique ne demande aucun accès |

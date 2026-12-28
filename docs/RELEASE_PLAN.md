@@ -1,93 +1,127 @@
-# Plan de livraison 0.1.0
+# Plan technique de la version 0.1.0
 
-**État : tout est prêt, aucune version n'est créée.** Rien n'a été fait dans Lectio. Les deux dépôts restent publics pour le moment (décision D23).
+**État : à valider.** Rien n'est publié, rien n'est fait dans Lectio. Sinusengine et Lectio restent publics (D23).
 
-```sh
-npm run package       # assemble release/masterservices-sinusengine-0.1.0.tgz
-npm run test:package  # l'installe dans un projet neuf et l'essaie
-```
+L'assemblage, l'essai du paquet et l'action de publication manuelle sont déjà dans le dépôt depuis le commit `5d1baf3`. Aucun tag ni aucune version n'existe.
 
-## Le paquet
+## 1. Le paquet
 
-- Un seul fichier : `masterservices-sinusengine-0.1.0.tgz`, sans dépendance.
-- Quatre entrées : `@masterservices/sinusengine/core`, `/shape`, `/motion` et `/typography`, plus `/fonts/*`.
-- Contenu : JavaScript compilé, types, polices et licences. Ni sources, ni `legacy/`, ni tests.
-- `private: true` : npm refuse de le publier par erreur.
+Un fichier, `masterservices-sinusengine-0.1.0.tgz`, de 83 Ko, joint à une GitHub Release. Il est écrit en JavaScript pur : aucun code Android ou iOS à compiler. `private: true` empêche de le publier sur npm par erreur. `@masterservices` reprend le nom du compte GitHub ; ce n'est pas une mention légale.
 
-**Vérifié à chaque envoi par `npm run test:package`, sauf la dernière ligne :**
+| Module | Rôle | Dépend de |
+|---|---|---|
+| `/core` | Signaux, analyse, formats | Rien |
+| `/shape` | Contours en ondes, déformation, SVG | core |
+| `/motion` | Position, rotation, échelle, horloges | core, shape |
+| `/typography` | Police, mise en page, styles, dessin | core, shape |
+| `/fonts/*` | Literata et Inter converties, et leurs licences | — |
 
-| Vérification | Résultat |
-|---|---|
-| Contenu | Seulement les fichiers prévus ; 83 Ko, polices comprises |
-| Deux assemblages de suite | Fichiers identiques, même SHA-256 |
-| Installation dans un projet vide, exécution des quatre entrées, types | Réussies |
-| Paquet modifié après coup | Refusé par `npm ci` (`EINTEGRITY`) |
-| Application qui n'utilise que Motion, assemblée par esbuild | 1,1 Ko : le reste est écarté. Essai ponctuel |
+Aucune dépendance extérieure. Sources, tests et `legacy/` ne sont pas livrés.
 
-## Versions stables
+## 2. React Native et Expo
 
-- Numéros `MAJEUR.MINEUR.CORRECTIF`. Avant 1.0, un changement incompatible augmente le MINEUR.
-- Un tag `v0.1.0` par version, jamais déplacé ni réutilisé.
-- `CHANGELOG.md` : changements, incompatibilités, versions des formats de fichiers.
-- Option GitHub « release immutability » : tag et fichiers verrouillés après publication. Elle ne vaut que pour les versions suivantes, donc à activer **avant** la première. Dans tous les cas, l'empreinte enregistrée dans Lectio protège déjà.
+### Ce qui a été essayé
 
-## Publication
+Le 28 décembre 2026, avec le paquet réel installé dans deux applications Expo neuves. Le calcul a été exécuté dans Hermes, le moteur JavaScript des applications, compilé pour Linux à la version exacte demandée par chaque application.
 
-Onglet *Actions*, « Publier une version », avec le numéro. Jamais automatique. L'action (`.github/workflows/release.yml`) :
+| Contrôle | Expo 54 (React Native 0.81.5) | Expo 58 (React Native 0.88.2) |
+|---|---|---|
+| Assemblage Android | Réussi | Réussi |
+| Assemblage iOS | Réussi | Réussi |
+| Types TypeScript | Réussis | Réussis |
+| Core, Shape, Motion dans Hermes | Mêmes résultats que Node | Mêmes résultats que Node |
+| Typography dans Hermes | Mêmes résultats, avec le `TextDecoder` fourni par Expo | Mêmes résultats |
+| `CanvasTextRenderer` | **Ne fonctionne pas** | **Ne fonctionne pas** |
 
-1. vérifie que le numéro est celui de `package.json` et figure dans `CHANGELOG.md` ;
-2. lance types, tests et essai du paquet, sans droit d'écriture ;
-3. dans une étape séparée, vérifie l'empreinte et l'absence du tag, crée un brouillon avec le `.tgz` et `SHA256SUMS`, puis le publie.
+Systèmes minimaux : ceux de l'application, le moteur n'en ajoute aucun. Expo 58 demande Android 7 et iOS 16.4 ; React Native 0.81, utilisé par Expo 54, demande Android 7 et iOS 15.1.
 
-**Pas encore exécutée** : elle ne peut l'être qu'en créant une vraie version.
+### Trois points à connaître
 
-## Utilisation par Lectio
+1. **Dessin.** `CanvasTextRenderer` a besoin de `Path2D`, qui n'existe que dans un navigateur. Sur mobile, Lectio dessinera les contours avec `react-native-svg` (licence MIT). Une petite application qui le fait s'assemble pour Android et iOS ; son affichage n'a pas été vu.
+2. **Polices.** Metro, l'outil d'assemblage d'Expo, ne connaît pas `.snf`. Il faut l'ajouter dans le `metro.config.js` de Lectio. Sans cela, l'assemblage échoue ; avec, il réussit.
+   ```js
+   const config = require("expo/metro-config").getDefaultConfig(__dirname);
+   config.resolver.assetExts.push("snf");
+   module.exports = config;
+   ```
+3. **`TextDecoder`.** Typography en a besoin pour lire une police. Il manque dans le Hermes de React Native 0.81 ; Expo 54 le fournit. Une application React Native 0.81 sans Expo devrait l'ajouter.
 
-Tant que Sinusengine est public, aucun jeton n'est nécessaire :
+### Ce qui n'est pas prouvé
+
+- **Aucun essai sur un vrai téléphone, ni sur émulateur.** Affichage, chargement de la police sur l'appareil, fluidité, mémoire et batterie restent à mesurer.
+- Expo 55 à 57 n'ont pas été essayés.
+- L'adaptation à la version d'Expo de Lectio : son dépôt n'a pas été consulté.
+
+**Conclusion :** le calcul est compatible. L'affichage mobile est plausible, mais doit être validé sur un Android et un iPhone avant d'être annoncé.
+
+## 3. Installation sans jeton
 
 ```sh
 npm install https://github.com/Masterservices/Sinusengine/releases/download/v0.1.0/masterservices-sinusengine-0.1.0.tgz
 ```
 
-`package.json` retient l'adresse de la version exacte, et `package-lock.json` son empreinte. Changer de version, c'est changer cette adresse.
+Le fichier est public : ni jeton, ni identifiant, ni secret dans Lectio, son code ou ses réglages. Si Sinusengine devient privé un jour, l'accès sera à redéfinir avant le changement, car cette adresse cessera de fonctionner.
 
-## Si Sinusengine devient privé
+## 4. Empreinte
 
-L'adresse ci-dessus cessera de fonctionner sans accès, y compris pour les versions déjà publiées. Lectio devra alors :
+- **Dans Lectio :** npm inscrit l'empreinte SHA-512 dans `package-lock.json`, à enregistrer dans Git. Les builds utilisent `npm ci`, qui refuse un fichier différent. Essayé avec une adresse web locale : le paquet modifié est refusé (`EINTEGRITY`).
+- **À la première installation :** aucune empreinte n'est encore connue. Il faut donc comparer le fichier téléchargé avec `SHA256SUMS`, publié à côté : `sha256sum --check SHA256SUMS`, ou `shasum -a 256 --check SHA256SUMS` sur Mac. Ce contrôle détecte un fichier abîmé, pas un compte GitHub piraté.
+- **Chez GitHub :** l'option « release immutability » verrouille le tag et les fichiers. À activer avant la première version.
+- Yarn et pnpm n'ont pas été essayés.
 
-1. télécharger la version exacte dans `vendor/` avec `gh release download`, puis vérifier son SHA-256 ;
-2. l'installer par `file:vendor/…tgz`, en gardant le `.tgz` hors de Git.
+## 5. Licences
 
-| Où | Accès |
-|---|---|
-| Ordinateur de développement | `gh auth login`. Aucun jeton dans un fichier du projet |
-| Build de Lectio | Jeton « fine-grained » : Sinusengine seul, *Contents* en lecture, avec expiration. Ou, plus sûr, une application GitHub à jetons d'une heure |
+| Élément | Licence | Livré | Obligation |
+|---|---|---|---|
+| Moteur | Propriétaire provisoire, titulaire à confirmer | Oui | Nom à compléter |
+| Literata, convertie | OFL 1.1 | Oui | Joindre le copyright et la licence ; ne pas vendre la police seule |
+| Inter, convertie | OFL 1.1 | Oui | Les mêmes |
+| opentype.js, esbuild, @types/node | MIT | Non, outils | Aucune pour le paquet |
+| TypeScript | Apache 2.0 | Non, outil | Aucune pour le paquet |
+| react-native-svg | MIT | Non, à ajouter dans Lectio | Mention dans Lectio |
 
-- Le secret reste dans les secrets GitHub et n'est donné qu'à l'étape de téléchargement.
-- Jamais dans une variable destinée au navigateur (préfixes `VITE_`, `NEXT_PUBLIC_`…), ni dans un build lancé par le code d'une personne extérieure.
+- L'OFL autorise les versions converties et leur vente avec un logiciel. Aucun nom réservé n'est déclaré dans les deux licences fournies : les noms Literata et Inter peuvent rester.
+- **Lectio devra afficher ces licences**, par exemple dans « Mentions légales » : le fichier texte du paquet n'est pas visible par l'utilisateur d'une application.
+- Ceci est une vérification documentaire, pas un avis juridique.
 
-Le jeton automatique de Lectio ne suffirait pas : il est limité à son propre dépôt.
+## 6. Mises à jour
 
-## Limites à connaître
+- Numéros `MAJEUR.MINEUR.CORRECTIF`. Avant 1.0, un changement incompatible augmente le MINEUR.
+- Une version n'est jamais modifiée. Une erreur se corrige par une nouvelle version.
+- `CHANGELOG.md` signale les incompatibilités et les versions des formats de fichiers.
 
-- **Tout est visible.** Sources, historique et paquet sont publics. La licence interdit leur réutilisation, mais rien ne l'empêche techniquement. Les conditions de GitHub permettent aussi à chacun de consulter et de dupliquer (« fork ») un dépôt public sur GitHub.
-- **Passer en privé plus tard ne reprend pas les copies déjà faites.** Même alors, une application web enverrait le moteur au navigateur.
-- **Polices.** Literata et Inter peuvent accompagner un produit commercial, avec leur licence, mais pas être vendues seules.
+Dans Lectio, une mise à jour est toujours volontaire : `npm update` ne change pas une adresse fixe.
 
-## Étapes
+1. Lire le `CHANGELOG.md`.
+2. Sur une branche, installer la nouvelle adresse.
+3. Vérifier l'empreinte, lancer les tests, essayer sur Android et iOS.
+4. Enregistrer `package.json` et `package-lock.json` ensemble.
 
-| N° | Étape | État |
-|---|---|---|
-| 1 | Assemblage, essai d'installation, `CHANGELOG.md` | Fait |
-| 2 | Action de publication | Écrite, pas encore exécutée |
-| 3 | Activer « release immutability » dans les paramètres | Utilisateur, avant la première version |
-| 4 | Créer la version 0.1.0 | Attend l'accord de l'utilisateur |
-| 5 | Installer cette version par son adresse dans un projet neuf | Après l'étape 4 |
-| 6 | Intégration dans Lectio | Attend une validation séparée |
+Revenir en arrière, c'est rétablir ces deux fichiers. Des données enregistrées dans un format plus récent peuvent alors devenir illisibles : le `CHANGELOG.md` devra l'indiquer.
 
-## Références
+## 7. Étapes, chacune après votre accord
 
-- [Immutable releases](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases)
-- [Fichiers joints aux versions, API](https://docs.github.com/en/rest/releases/assets)
-- [Portée de GITHUB_TOKEN](https://docs.github.com/en/actions/concepts/security/github_token)
-- [Changer la visibilité d'un dépôt](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility)
+| N° | Étape | Où | Accord |
+|---|---|---|---|
+| 1 | Nommer le titulaire des droits | `LICENSE` | Décision de l'utilisateur |
+| 2 | Refuser la publication tant que ce nom est absent | Action de publication | A |
+| 3 | Ajouter aux tests automatiques l'assemblage Expo et l'exécution dans Hermes | Tests | A |
+| 4 | Essai sur un Android et un iPhone, dans une application d'essai séparée | Hors Lectio | A |
+| 5 | Activer « release immutability » | Paramètres GitHub, par l'utilisateur | — |
+| 6 | Créer la version 0.1.0, puis l'installer par son adresse et vérifier l'empreinte | GitHub | B |
+| 7 | Intégration dans Lectio | Dépôt Lectio | C |
+
+Les étapes 2 à 4 ne changent aucune fonctionnalité du moteur. Un module de dessin pour React Native serait une fonctionnalité nouvelle : il n'est pas prévu dans la 0.1.0.
+
+## 8. Risques
+
+- **Tout est public.** La licence interdit la réutilisation, mais ne l'empêche pas techniquement. GitHub permet de dupliquer un dépôt public sur son site. Une copie déjà faite ne se reprend pas.
+- **L'action de publication n'a jamais tourné en entier.** Son premier essai complet sera la version 0.1.0.
+- **Interface encore jeune.** Avant 1.0, elle peut changer.
+
+## Sources
+
+- [Versions prises en charge par Expo](https://docs.expo.dev/versions/latest/)
+- [Texte de l'OFL](https://openfontlicense.org/open-font-license-official-text/) et [questions fréquentes](https://openfontlicense.org/ofl-faq/)
+- [Versions immuables sur GitHub](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases)
+- Version minimale d'iOS pour React Native 0.81 : `scripts/cocoapods/helpers.rb` du paquet installé

@@ -81,4 +81,43 @@ for(let q=0;q<3;q++)g.forEach((k,i)=>{let x=W/2+(1.1+i*.9+(q-1)*L_-o)*e,u=J.cx*.
 3. La conversation ChatGPT éventuelle qui a servi à rédiger la spécification.
 4. Les autres dépôts GitHub, si l'utilisateur autorise leur lecture.
 
-Le moteur n'en dépend pas : la déformation locale demandée existe déjà dans `@sinus/typography` et `@sinus/shape`.
+## Déformation globale et déformation locale
+
+![Le mot « Sinus » : d'origine, déformé globalement, déformé localement](images/ecris-global-local.svg)
+
+En rouge, le contour d'origine. L'effet est très amplifié pour être visible : environ sept fois le style `natural`.
+
+- **Globale :** l'onde est calculée une fois par lettre. Tous les points reçoivent le même déplacement : la lettre bouge sans changer de forme.
+- **Locale :** l'onde est calculée pour chaque point, selon sa place. Les parties bougent différemment : la forme change.
+
+Mesures sur 24 instants d'un cycle, avec le code du titre de Modulo exécuté tel quel, et le style `natural` du moteur :
+
+| | Titre de Modulo (M, O, D, U, L) | Style `natural` (M, O, g, é, i) |
+|---|---|---|
+| Déplacement propre aux points, une fois retiré celui de la lettre entière | 0 | 0,67 à 0,87 % du corps |
+| Changement maximal de distance entre deux points | 0 | 6,8 à 7,0 % |
+
+Dans le « é » du style `natural`, à un instant donné, les hauteurs changent ainsi, en part du corps :
+
+| Contour | Du plus bas au plus haut |
+|---|---|
+| Extérieur | −0,80 à +0,80 % |
+| Un second contour | −0,75 à +0,60 % |
+| Le troisième | −0,77 à +0,29 % |
+
+### Ce que le moteur ne fait pas
+
+- **Il ne connaît pas les parties d'une lettre.** Une même onde continue traverse toute la lettre. Hampe, boucle, accent et empattement bougent différemment à cause de leur place, pas parce qu'ils ont leur propre réglage.
+- **L'effet est limité** pour garder le texte lisible et empêcher les traits de se croiser.
+- **Il déforme un contour rempli**, pas un trait tracé à la plume, comme `lettre()` le faisait.
+
+### Ce que cela permet de conclure
+
+Le défaut décrit, une seule valeur pour toute la lettre, n'existe pas dans le moteur. **Mais le besoin initial n'est pas considéré comme entièrement satisfait.** À préciser avant une éventuelle reconstruction :
+
+1. Faut-il régler séparément chaque partie, par exemple la boucle sans la hampe ?
+2. Faut-il partir d'un trait, comme un geste d'écriture, plutôt que d'un contour ?
+3. L'onde doit-elle suivre le tracé, plutôt que la place dans le plan ?
+4. Quelle force d'effet, et pour quel usage : titre, animation ou lecture ?
+
+Cette piste est conservée : ce document, les extraits de code ci-dessus et `legacy/` ne seront pas supprimés.

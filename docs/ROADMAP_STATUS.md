@@ -12,7 +12,7 @@
 | M7 Mobile et optimisation | Non commencé, pour la partie moteur | |
 | M8 Validation et version candidate | Non commencé, pour la partie moteur | |
 
-**Livraison 0.1.0 :** [prête](RELEASE_PLAN.md), version pas encore créée.
+**Livraison 0.1.0 :** [plan](RELEASE_PLAN.md) à valider, version pas encore créée.
 
 M5 et M6 concernent le lecteur, développé dans le dépôt séparé Lectio (décision D14). Les mesures sur téléphone relèvent de M7.
 
