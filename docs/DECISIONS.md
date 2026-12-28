@@ -38,3 +38,6 @@ Les choix techniques détaillés sont dans [SINUS_ARCHITECTURE.md](SINUS_ARCHITE
 | D32 | 2026-12-28 | Fournir la démonstration en APK autonome, comme artefact GitHub Actions. Ni Release, ni tag | Décision de l'utilisateur | Essayer sur un vrai Android sans ordinateur |
 | D33 | 2026-12-28 | Garder les 21 images par seconde comme problème ouvert. L'animation lettre par lettre n'est pas validée avant les essais réels | Décision de l'utilisateur | Un simulateur n'est pas un téléphone |
 | D34 | 2026-12-28 | Signer l'APK d'essai avec la clé d'essai publique d'Expo, et ne demander aucune autorisation | Technique | Aucun secret à garder. Ne convient pas à une vraie version |
+| D35 | 2026-12-28 | Optimiser le calcul des lettres animées sans changer aucun tracé, avec une comparaison automatique contre l'ancienne méthode | Décision de l'utilisateur | La précision passe avant la vitesse |
+| D36 | 2026-12-28 | Pas de React Native Skia, ni de réduction automatique de qualité, avant l'essai de l'APK sur téléphone | Décision de l'utilisateur | Mesurer d'abord ce que le calcul seul apporte |
+| D37 | 2026-12-28 | Garder l'ancienne méthode dans la démonstration, et lire les durées de dessin fournies par Android | Technique | Comparer avant et après sur le même téléphone. Rien n'est ajouté au moteur |

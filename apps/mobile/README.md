@@ -28,9 +28,9 @@ L'application ne demande aucune autorisation, pas même Internet. Elle n'envoie 
 ### Faire la mesure
 
 1. Désactiver l'économie d'énergie, et fermer les autres applications.
-2. Ouvrir **Vitesse**, toucher **Mesurer**, et ne plus toucher l'écran pendant 15 secondes environ.
-3. Recommencer une deuxième fois : les résultats varient un peu.
-4. Toucher **Partager les résultats**, et les envoyer.
+2. Ouvrir **Vitesse**, toucher **Mesure complète**, et ne plus toucher l'écran pendant 2 minutes environ. L'écran reste allumé.
+3. Toucher **Partager les résultats**, et les envoyer.
+4. Recommencer une deuxième fois : l'ordre s'inverse, pour vérifier l'effet de la chaleur. Partager aussi ces résultats.
 5. Ajouter ce que vous voyez : saccades dans **Lettres** ou **Mouvement**, réglages difficiles au doigt, téléphone qui chauffe.
 
 Les résultats restent affichés tant que l'application est ouverte. La fermer les efface.
@@ -55,7 +55,7 @@ Il faut un ordinateur avec Node 22.18 ou plus récent, sur le même Wi-Fi que le
    npx expo start --no-dev --minify
    ```
 3. Lire le QR code affiché, avec Expo Go sur Android ou l'appareil photo sur iPhone.
-4. Ouvrir **Vitesse**, appuyer sur **Mesurer**, puis sur **Partager les résultats**.
+4. Ouvrir **Vitesse**, appuyer sur **Mesure complète**, puis sur **Partager les résultats**.
 
 `--no-dev --minify` évite le mode développement, plus lent, qui fausserait les mesures.
 
@@ -66,5 +66,7 @@ Il faut un ordinateur avec Node 22.18 ou plus récent, sur le même Wi-Fi que le
 ## Modifier l'application
 
 - `npm run demo:install` est à relancer après chaque changement du moteur : la démonstration utilise le paquet assemblé.
+- `src/methods.ts` garde l'ancienne méthode de calcul, pour la comparer aux optimisations.
+- `modules/frame-times/` lit les durées de dessin d'Android. Absent dans Expo Go et sur iPhone : ces mesures n'y apparaissent pas.
 - `src/checks.ts` contient les contrôles, `src/expected.json` leurs résultats de référence.
 - `expo-54/` sert seulement aux tests : la même application avec les dépendances d'Expo 54.

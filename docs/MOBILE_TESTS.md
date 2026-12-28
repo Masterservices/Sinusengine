@@ -13,7 +13,7 @@ Quatre niveaux, du plus rapide au plus proche de la réalité. Chacun prouve des
 
 | Fichier | Quand | Contenu |
 |---|---|---|
-| `tests.yml` | À chaque envoi | Niveau 1 : 108 tests du moteur, 6 du paquet |
+| `tests.yml` | À chaque envoi | Niveau 1 : 113 tests du moteur, 6 du paquet |
 | `mobile.yml` | À chaque envoi | Niveau 2 : 7 essais avec Expo 54, 7 avec Expo 58 |
 | `apk.yml` | Quand le moteur ou la démonstration change, ou à la demande | Niveau 3 : l'APK fourni, essayé au toucher sur Android 10 et 15 simulés |
 | `iphone.yml` | Quand la démonstration change, ou à la demande | Niveau 3 : iPhone simulé |
@@ -42,7 +42,8 @@ SDK=58 HERMES=~/hermes-58/hermes npm run test:mobile
 
 ## Ce qui demande un appareil physique
 
-- [ ] Android : page Vitesse, en mode normal
+- [x] Android, version `82bd262` : page Vitesse, en mode normal (HUAWEI MAO-LX9N)
+- [ ] Android, version `763c6da` : page Vitesse, mesure complète
 - [ ] iPhone : page Vitesse, en mode normal
 - [ ] Fluidité ressentie, réglages au doigt, rotation de l'écran
 - [ ] Mémoire, chauffe et batterie après dix minutes d'animation
@@ -50,9 +51,9 @@ SDK=58 HERMES=~/hermes-58/hermes npm run test:mobile
 
 ## Problème ouvert : animer chaque lettre d'une phrase
 
-Mesuré entre 9 et 21 images par seconde sur Android simulé, le 28 décembre 2026. **Non résolu et non validé.** Il faut environ 16 ms par image pour 60 images par seconde ; le calcul en prenait 29 à 87 à lui seul, avant l'affichage.
+Sur un vrai téléphone (HUAWEI MAO-LX9N, Android 12), le 28 décembre 2026 : bateau 60 images par seconde, mot 21, phrase **7**. Il faut environ 16 ms par image pour en afficher 60 ; le calcul de la phrase en prenait 75 à lui seul.
 
-La page Vitesse compare un bateau, un mot et une phrase, pour séparer le coût du calcul de celui de l'affichage. Voir [les mesures](reports/M7_MOBILE_DEMO_REPORT.md#problème-de-performance-ouvert). Rien ne sera optimisé, ni déclaré acceptable, avant les mesures sur de vrais téléphones.
+Le calcul a depuis été réduit, sans changer aucun tracé. **Le problème reste ouvert et l'animation n'est pas validée** tant que cette version n'est pas essayée sur le téléphone. Mesures, méthode et limites : [rapport](reports/M7_ANIMATION_PERFORMANCE_REPORT.md).
 
 ## Marche à suivre
 
