@@ -1,6 +1,6 @@
 # Plan technique de la version 0.1.0
 
-**État : à valider.** Rien n'est publié, rien n'est fait dans Lectio. Sinusengine et Lectio restent publics (D23).
+**État : validé sous conditions le 28 décembre 2026.** Publication bloquée, intégration à décider séparément. Rien n'est publié, rien n'est fait dans Lectio. Sinusengine et Lectio restent publics (D23).
 
 L'assemblage, l'essai du paquet et l'action de publication manuelle sont déjà dans le dépôt depuis le commit `5d1baf3`. Aucun tag ni aucune version n'existe.
 
@@ -46,13 +46,15 @@ Systèmes minimaux : ceux de l'application, le moteur n'en ajoute aucun. Expo 58
    ```
 3. **`TextDecoder`.** Typography en a besoin pour lire une police. Il manque dans le Hermes de React Native 0.81 ; Expo 54 le fournit. Une application React Native 0.81 sans Expo devrait l'ajouter.
 
+### Suite de cet essai
+
+Ces contrôles sont maintenant automatiques, et complétés par une application de démonstration : voir [les essais mobiles](MOBILE_TESTS.md).
+
 ### Ce qui n'est pas prouvé
 
-- **Aucun essai sur un vrai téléphone, ni sur émulateur.** Affichage, chargement de la police sur l'appareil, fluidité, mémoire et batterie restent à mesurer.
+- **Fluidité, mémoire et batterie sur un vrai téléphone.**
 - Expo 55 à 57 n'ont pas été essayés.
 - L'adaptation à la version d'Expo de Lectio : son dépôt n'a pas été consulté.
-
-**Conclusion :** le calcul est compatible. L'affichage mobile est plausible, mais doit être validé sur un Android et un iPhone avant d'être annoncé.
 
 ## 3. Installation sans jeton
 
@@ -101,15 +103,15 @@ Revenir en arrière, c'est rétablir ces deux fichiers. Des données enregistré
 
 ## 7. Étapes, chacune après votre accord
 
-| N° | Étape | Où | Accord |
-|---|---|---|---|
-| 1 | Nommer le titulaire des droits | `LICENSE` | Décision de l'utilisateur |
-| 2 | Refuser la publication tant que ce nom est absent | Action de publication | A |
-| 3 | Ajouter aux tests automatiques l'assemblage Expo et l'exécution dans Hermes | Tests | A |
-| 4 | Essai sur un Android et un iPhone, dans une application d'essai séparée | Hors Lectio | A |
-| 5 | Activer « release immutability » | Paramètres GitHub, par l'utilisateur | — |
-| 6 | Créer la version 0.1.0, puis l'installer par son adresse et vérifier l'empreinte | GitHub | B |
-| 7 | Intégration dans Lectio | Dépôt Lectio | C |
+| N° | Étape | État |
+|---|---|---|
+| 1 | Nommer le titulaire des droits | Attend l'utilisateur |
+| 2 | Refuser la publication tant que ce nom est absent | Fait |
+| 3 | Ajouter Expo et Hermes aux tests automatiques | Fait |
+| 4 | Démonstration sur un Android et un iPhone, hors Lectio | Application prête, mesures à faire |
+| 5 | Activer « release immutability » dans les paramètres GitHub | Attend l'utilisateur |
+| 6 | Créer la version 0.1.0, puis l'installer par son adresse | Non autorisé |
+| 7 | Intégration dans Lectio | Non autorisé |
 
 Les étapes 2 à 4 ne changent aucune fonctionnalité du moteur. Un module de dessin pour React Native serait une fonctionnalité nouvelle : il n'est pas prévu dans la 0.1.0.
 

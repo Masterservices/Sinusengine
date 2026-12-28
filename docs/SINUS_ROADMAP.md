@@ -4,8 +4,13 @@ L'avancement par jalon (M0 à M8) est suivi dans [ROADMAP_STATUS.md](ROADMAP_STA
 
 ## Typography
 
+- `ecris()` : besoin partiellement non satisfait. Le moteur ne règle pas séparément les parties d'une lettre. Voir [la recherche](ECRIS_SEARCH.md).
 - Relever les mesures sur un vrai téléphone, puis décider s'il faut un cache d'images des mots.
 - Les tests vérifient la forme des lettres, pas le confort de lecture ; ce dernier s'évalue dans Lectio.
+
+## Mobile
+
+- `CanvasTextRenderer` ne fonctionne que dans un navigateur. La démonstration dessine avec `react-native-svg` ; un module de dessin mobile serait une fonctionnalité nouvelle, à décider après les mesures.
 
 ## Limites connues de Shape et Typography
 

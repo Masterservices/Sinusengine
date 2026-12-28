@@ -69,7 +69,7 @@ function Run({ test, fonts, onDone }: { test: number; fonts: Fonts; onDone: (lin
 
 const system = (): string => {
   const engine = "HermesInternal" in globalThis ? "Hermes" : "autre moteur JavaScript";
-  const version = Platform.OS === "web" ? "navigateur" : `${Platform.OS === "ios" ? "iOS" : "Android"} ${Platform.Version}`;
+  const version = Platform.OS === "web" ? "navigateur" : Platform.OS === "android" ? `Android ${Platform.constants.Release}` : `iOS ${Platform.Version}`;
   return `${version}, ${engine}, ${__DEV__ ? "mode développement (plus lent)" : "mode normal"}, densité ${PixelRatio.get()}`;
 };
 

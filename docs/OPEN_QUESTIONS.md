@@ -12,15 +12,15 @@ Aucune ne bloque le moteur.
 - **Conséquences :** (a) une fonctionnalité nouvelle, qui n'est pas l'original ; (b) aucun travail.
 - **Blocage :** la reconstruction seulement. La piste est conservée.
 
-## Q6 — Valider le plan de la version 0.1.0 ?
+## Q8 — Que donne la démonstration sur de vrais téléphones ?
 
-- **Jalon :** livraison 0.1.0
-- **Question :** autorisez-vous les étapes 2 à 4 du [plan](RELEASE_PLAN.md) (accord A) ?
-- **Pourquoi :** la compatibilité est vérifiée par le calcul, pas sur un vrai téléphone.
-- **Choix :** (a) accord A ; (b) modifier le plan.
-- **Recommandation :** (a). La publication (B) et Lectio (C) resteront à autoriser séparément.
-- **Conséquences :** (a) aucun changement du moteur, rien de publié.
-- **Blocage :** la version 0.1.0.
+- **Jalon :** M7
+- **Question :** quels sont les résultats de la page Vitesse sur votre Android et votre iPhone ?
+- **Pourquoi :** les simulateurs prouvent l'affichage, pas la fluidité.
+- **Choix :** suivre [le guide](../apps/mobile/README.md), avec un ordinateur ; ou demander une autre façon d'installer l'application.
+- **Recommandation :** commencer par le téléphone le moins puissant.
+- **Conséquences :** décider s'il faut optimiser avant Lectio.
+- **Blocage :** la fin de M7 et la décision sur Lectio.
 
 ## Q7 — Qui est le titulaire des droits ?
 
@@ -30,7 +30,7 @@ Aucune ne bloque le moteur.
 - **Choix :** le nom d'une personne, ou celui d'une société existante.
 - **Recommandation :** décider avec un juriste avant la première vente. Ce nom sera public.
 - **Conséquences :** une ligne à modifier.
-- **Blocage :** la version 0.1.0, car la licence est dans le paquet.
+- **Blocage :** la version 0.1.0. L'action de publication refuse de continuer sans ce nom (D29).
 
 # Questions résolues
 
@@ -38,3 +38,4 @@ Aucune ne bloque le moteur.
 - **Q4 — Tests automatiques sur GitHub ?** Oui. Voir D13.
 - **Q3 — Licence et visibilité ?** Licence propriétaire (D21) ; dépôts publics pour le moment (D23).
 - **Q5 — Livraison à Lectio ?** Paquet versionné dans une GitHub Release. Voir D20 et D23.
+- **Q6 — Valider le plan de la version 0.1.0 ?** Oui, sous conditions : ni publication, ni intégration. Voir D29 et D30.

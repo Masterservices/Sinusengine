@@ -32,3 +32,6 @@ Les choix techniques détaillés sont dans [SINUS_ARCHITECTURE.md](SINUS_ARCHITE
 | D26 | 2026-12-28 | Conserver la recherche `ecris()` et ne pas tenir le besoin initial pour entièrement satisfait | Décision de l'utilisateur | Reconstruction possible plus tard |
 | D27 | 2026-12-28 | Licence propriétaire provisoire, avec un champ réservé au titulaire. « Masterservices » n'est pas un nom légal confirmé | Décision de l'utilisateur | Le titulaire reste à décider |
 | D28 | 2026-12-28 | Paquet public téléchargé sans jeton. Valider le plan avant toute publication ou intégration | Décision de l'utilisateur | Une Release publique ne demande aucun accès |
+| D29 | 2026-12-28 | Bloquer la publication tant que le titulaire des droits n'est pas confirmé dans `LICENSE` | Décision de l'utilisateur | L'action de publication le vérifie, dans le dépôt puis dans le paquet |
+| D30 | 2026-12-28 | Une application de démonstration indépendante, qui utilise le paquet réel. Ni Lectio, ni partie du paquet | Décision de l'utilisateur | Voir ce que le moteur sait faire avant de décider d'une intégration |
+| D31 | 2026-12-28 | Mêmes contrôles sur Node, Hermes, simulateurs et téléphones, avec un écart admis d'un milliardième | Technique | Deux appareils peuvent arrondir différemment le dernier chiffre d'un sinus |
