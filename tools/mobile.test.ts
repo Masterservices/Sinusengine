@@ -38,10 +38,14 @@ function bundle(entry: string, platform: string): string[] {
 
 const runner = (print: string) => `import { fontBytes } from "./src/generated/fonts";
 import { failures, runChecks } from "./src/checks";
+import { differences } from "./src/methods";
 import { SinusFont } from "${NAME}/typography";
 import expected from "./src/expected.json";
-const results = runChecks({ literata: new SinusFont(fontBytes("literata")), inter: new SinusFont(fontBytes("inter")) });
-${print}(JSON.stringify({ results, failed: failures(results, expected as any) }));
+const fonts = { literata: new SinusFont(fontBytes("literata")), inter: new SinusFont(fontBytes("inter")) };
+const results = runChecks(fonts);
+// Chaque optimisation, seule puis combinée, contre les tracés de la version 82bd262.
+const changed = differences(fonts, Array.from({ length: 25 }, (_, i) => i * 0.37));
+${print}(JSON.stringify({ results, failed: [...failures(results, expected as any), ...changed] }));
 `;
 
 test("versions prévues, et aucune dépendance ajoutée par le moteur", () => {

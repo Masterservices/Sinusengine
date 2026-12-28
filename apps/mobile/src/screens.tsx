@@ -95,6 +95,8 @@ export function Letters({ fonts }: { fonts: Fonts }) {
     Globale: ([x, y], i) => [x, y + 1.6 * amplitude * Math.sin(phase - i * 1.5)],
     Locale: (p) => undulate(p, { amplitude, frequency: 1.1, phase }),
   };
+  // Le contour rouge ne bouge pas : inutile de le réécrire à chaque image.
+  const still = useMemo(() => draw(moved.Origine), [glyphs]);
   const box = `-10 -105 ${layout.width + 20} 150`;
   return (
     <>
@@ -103,7 +105,7 @@ export function Letters({ fonts }: { fonts: Fonts }) {
         <Svg width="100%" height="100%" viewBox={box}>
           <Line x1={-10} x2={layout.width + 10} y1={0} y2={0} stroke="#b9c0c8" strokeWidth={0.6} />
           <Path d={draw(moved[mode])} fill={INK} opacity={0.85} />
-          {mode !== "Origine" && <Path d={draw(moved.Origine)} fill="none" stroke={RED} strokeWidth={0.7} />}
+          {mode !== "Origine" && <Path d={still} fill="none" stroke={RED} strokeWidth={0.7} />}
         </Svg>
       </View>
       <Choice label="Déformation" options={["Origine", "Globale", "Locale"]} value={mode} onChange={setMode} />

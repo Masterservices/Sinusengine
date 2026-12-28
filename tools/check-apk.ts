@@ -65,14 +65,17 @@ for (const [i, page] of PAGES.entries()) {
   console.log(`Page ${page} : ouverte`);
 }
 
-tap(screen().get("Mesurer"), "Mesurer");
-await until("résultats", 120, () => log().includes("SINUS_RESULTATS"));
+tap(screen().get("Mesure complète (2 min)"), "Mesure complète");
+await until("résultats", 420, () => log().includes("SINUS_RESULTATS"));
 await sleep(1000);
 capture("7-resultats");
-const results = log().match(/SINUS_RESULTATS (.*)/)![1]!;
-console.log(results.replaceAll(" | ", "\n"));
-writeFileSync(join(folder, "resultats.txt"), results.replaceAll(" | ", "\n") + "\n");
+const results = [...log().matchAll(/SINUS_LIGNE (.*)/g)].map((m) => m[1]!).join("\n");
+console.log(results);
+writeFileSync(join(folder, "resultats.txt"), results + "\n");
 assert.match(results, /Contrôles : (\d+) sur \1 identiques/);
+assert.match(results, /exactement comme la version d’avant/);
+assert.match(results, /images affichées par seconde/);
+assert.match(results, /mémoire créée/);
 
 // Les résultats restent consultables après un détour par une autre page.
 tap(tabs.get("Formes"), "Formes");
