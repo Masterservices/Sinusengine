@@ -2,7 +2,7 @@
 
 ## 1. État
 
-Niveaux 0 (mesures détaillées) et 1 (calcul, sans perte de précision) terminés. **La fluidité sur un vrai téléphone n'est pas encore prouvée :** l'APK attend d'être essayé sur le HUAWEI MAO-LX9N.
+Niveaux 0 (mesures détaillées) et 1 (calcul, sans perte de précision) terminés. **Sur le HUAWEI MAO-LX9N, le mot progresse, mais la phrase reste saccadée : 14 images par seconde.** Le frein principal est maintenant l'affichage.
 
 Aucune version publiée. Pas de React Native Skia, pas de réduction de qualité, Lectio non touché.
 
@@ -102,16 +102,40 @@ Un essai par appareil, au commit `763c6da`. **Un simulateur n'est pas un télép
 
 Prises séparément, 1a et 1c n'accélèrent pas toujours l'animation sur simulateur : 13 → 12 images par seconde pour 1a sur Android 15, 24 → 23 pour 1c sur Android 10. Ces écarts sont dans la variation habituelle.
 
+### Vitesse sur un vrai téléphone
+
+HUAWEI MAO-LX9N, Android 12, commit `763c6da`, **une seule mesure complète**, en ordre inversé (« après » mesuré avant « avant »). 20 contrôles sur 20, tracés identiques.
+
+| Images par seconde | Avant | 1a | 1a + 1b | 1c | Après | Affichage seul |
+|---|---|---|---|---|---|---|
+| Bateau | 60 | — | — | — | 57 | 60 |
+| Mot | 32 | 38 | 38 | 33 | **49** | 60 |
+| Phrase | 11 | 13 | 12 | 7 | **14** | **34** |
+
+Durées médianes d'une image de la phrase :
+
+| | Avant | Après | Affichage seul |
+|---|---|---|---|
+| Calcul, pendant l'animation | 46,0 ms | 22,2 ms | — |
+| Préparation, qui comprend la lecture du tracé | 33,6 ms | 31,5 ms | 14,7 ms |
+| Dessin | 3,9 ms | 5,4 ms | 3,2 ms |
+| Envoi à l'écran | 5,7 ms | 19,5 ms | 4,5 ms |
+
+- **La phrase plafonne à 34 images par seconde sans aucun calcul.** Optimiser encore le calcul ne peut pas suffire.
+- **Hypothèse H1 du diagnostic écartée :** le dessin par le processeur ne prend que 3 à 5 ms. Le poste le plus lourd est la préparation, où React Native transmet le tracé et où react-native-svg relit ses 95 551 caractères.
+- **La vitesse du processeur varie beaucoup.** Le calcul du bateau prend 3 ms pendant l'animation, mais 10 à 11 ms seul. Avec le même code d'origine, la phrase est passée de 75 à 46 ms entre deux mesures. Un écart de quelques images par seconde, comme 60 à 57 pour le bateau ou 7 pour 1c seule, ne prouve donc rien sur une seule mesure.
+- **L'estimation du diagnostic était trop optimiste :** environ 10 ms annoncées pour le calcul de la phrase, 22 mesurées.
+- **Non expliqué :** la préparation double quand le calcul tourne en même temps, et varie de 0,2 à 8,1 ms pour le mot.
+
 ### Non exécuté
 
-- Tout essai de cette version sur un vrai téléphone.
-- L'exécution de l'APK sur un processeur `arm64` : les simulateurs utilisent `x86_64`.
-- L'iPhone simulé, en attente d'un Mac chez GitHub au moment de ce rapport.
+- Une deuxième mesure sur le téléphone, en ordre normal.
+- Un vrai iPhone. L'iPhone simulé a réussi son essai au commit `763c6da`.
 
 ## 6. Problèmes et limites
 
 - **La phrase n'atteint 60 images par seconde sur aucun Android simulé.** Le niveau 1 réduit le calcul, pas l'affichage.
-- Sur ordinateur, le mot animé coûtait 2 fois le bateau ; sur le téléphone, 7 fois. Cause inconnue. La mesure « calcul seul » doit aider à la trouver.
+- Le mot animé coûtait 7 fois le bateau sur le téléphone lors de la première mesure, 4 fois à la seconde, 2 fois sur ordinateur. La vitesse variable du processeur est une explication probable, non prouvée.
 - Mesurer coûte aussi un peu de temps : les compteurs d'Android ajoutent un léger travail, identique pour toutes les méthodes.
 - `Partager les résultats` donne toutes les lignes ; l'écran en affiche beaucoup.
 
@@ -121,9 +145,8 @@ Q8 (résultats sur téléphone) dans [OPEN_QUESTIONS.md](../OPEN_QUESTIONS.md).
 
 ## 8. Prochain travail recommandé
 
-1. Essayer l'APK sur le HUAWEI MAO-LX9N, deux fois, avec **Mesure complète**.
-2. Comparer « après » et « affichage seul ». S'ils sont proches et saccadés, seul un autre mode de dessin peut aider.
-3. Décider alors d'un essai avec React Native Skia, ou non.
+1. Refaire une mesure complète, en ordre normal, pour vérifier le bateau et la variation.
+2. Après accord, essayer dans la démonstration un affichage qui ne passe plus par du texte : petit composant Android propre au projet, ou React Native Skia.
 
 ## 9. GitHub
 

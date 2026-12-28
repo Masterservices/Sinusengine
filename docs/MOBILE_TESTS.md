@@ -43,7 +43,7 @@ SDK=58 HERMES=~/hermes-58/hermes npm run test:mobile
 ## Ce qui demande un appareil physique
 
 - [x] Android, version `82bd262` : page Vitesse, en mode normal (HUAWEI MAO-LX9N)
-- [ ] Android, version `763c6da` : page Vitesse, mesure complète
+- [x] Android, version `763c6da` : page Vitesse, mesure complète
 - [ ] iPhone : page Vitesse, en mode normal
 - [ ] Fluidité ressentie, réglages au doigt, rotation de l'écran
 - [ ] Mémoire, chauffe et batterie après dix minutes d'animation
@@ -53,7 +53,7 @@ SDK=58 HERMES=~/hermes-58/hermes npm run test:mobile
 
 Sur un vrai téléphone (HUAWEI MAO-LX9N, Android 12), le 28 décembre 2026 : bateau 60 images par seconde, mot 21, phrase **7**. Il faut environ 16 ms par image pour en afficher 60 ; le calcul de la phrase en prenait 75 à lui seul.
 
-Le calcul a depuis été réduit, sans changer aucun tracé. **Le problème reste ouvert et l'animation n'est pas validée** tant que cette version n'est pas essayée sur le téléphone. Mesures, méthode et limites : [rapport](reports/M7_ANIMATION_PERFORMANCE_REPORT.md).
+Le calcul a depuis été réduit, sans changer aucun tracé. Sur le même téléphone, le mot atteint 49 images par seconde, mais la phrase seulement 14, et 34 sans aucun calcul. **Le problème reste ouvert et l'animation n'est pas validée :** le frein principal est maintenant l'affichage. Mesures, méthode et limites : [rapport](reports/M7_ANIMATION_PERFORMANCE_REPORT.md).
 
 ## Marche à suivre
 

@@ -16,7 +16,7 @@ Aucune ne bloque le moteur.
 
 - **Jalon :** M7
 - **Question :** quels sont les résultats de la page Vitesse sur votre Android et votre iPhone ?
-- **Première réponse :** HUAWEI MAO-LX9N, Android 12, version `82bd262` : bateau 60 images par seconde, mot 21, phrase 7. À refaire avec [la version optimisée](reports/M7_ANIMATION_PERFORMANCE_REPORT.md).
+- **Première réponse :** HUAWEI MAO-LX9N, Android 12, version `82bd262` : bateau 60 images par seconde, mot 21, phrase 7. Version optimisée `763c6da` : 57, 49 et 14. [Détails](reports/M7_ANIMATION_PERFORMANCE_REPORT.md).
 - **Pourquoi :** les simulateurs prouvent l'affichage, pas la fluidité.
 - **Choix :** sur Android, installer l'APK en suivant [le guide](../apps/mobile/README.md). Sur iPhone, il faut encore un ordinateur.
 - **Recommandation :** commencer par le téléphone le moins puissant.

@@ -10,7 +10,7 @@ L'avancement par jalon (M0 à M8) est suivi dans [ROADMAP_STATUS.md](ROADMAP_STA
 
 ## Mobile
 
-- **Problème de performance ouvert :** animer chaque lettre d'une phrase donnait 7 images par seconde sur un vrai téléphone. Calcul optimisé depuis, à remesurer. Voir [les essais mobiles](MOBILE_TESTS.md#problème-ouvert--animer-chaque-lettre-dune-phrase).
+- **Problème de performance ouvert :** animer chaque lettre d'une phrase donnait 7 images par seconde sur un vrai téléphone. Calcul optimisé depuis : 14, l'affichage étant devenu le frein principal. Voir [les essais mobiles](MOBILE_TESTS.md#problème-ouvert--animer-chaque-lettre-dune-phrase).
 - `CanvasTextRenderer` ne fonctionne que dans un navigateur. La démonstration dessine avec `react-native-svg` ; un module de dessin mobile serait une fonctionnalité nouvelle, à décider après les mesures.
 
 ## Limites connues de Shape et Typography
