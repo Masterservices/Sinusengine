@@ -6,6 +6,7 @@ import * as core from "../src/index.ts";
 /** Ce que chaque paquet a le droit d'utiliser. Un nouveau paquet doit être déclaré ici. */
 const ALLOWED: Record<string, readonly string[]> = {
   core: [],
+  motion: ["@sinus/core", "@sinus/shape"],
   shape: ["@sinus/core"],
   typography: ["@sinus/core", "@sinus/shape"],
 };
@@ -28,10 +29,12 @@ test("chaque paquet ne dépend que de ce qui lui est permis", () => {
   }
 });
 
-test("le Core n'utilise ni page web, ni hasard, ni horloge", () => {
-  const source = new URL("core/src/", packages);
-  for (const file of readdirSync(source)) {
-    assert.doesNotMatch(readFileSync(new URL(file, source), "utf8"), /\b(document|window|navigator|process|fetch|Date|performance)\s*[.(]|Math\.random/, file);
+test("Core, Shape et Motion n'utilisent ni page web, ni hasard, ni horloge", () => {
+  for (const name of ["core", "shape", "motion"]) {
+    const source = new URL(`${name}/src/`, packages);
+    for (const file of readdirSync(source)) {
+      assert.doesNotMatch(readFileSync(new URL(file, source), "utf8"), /\b(document|window|navigator|process|fetch|Date|performance)\s*[.(]|Math\.random/, file);
+    }
   }
 });
 

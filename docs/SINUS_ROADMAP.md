@@ -17,6 +17,13 @@ L'avancement par jalon (M0 à M8) est suivi dans [ROADMAP_STATUS.md](ROADMAP_STA
 - Le style calligraphique penche et ondule les lettres ; il ne crée pas de pleins et de déliés.
 - Les fichiers `.sin` complets (couleurs, dégradés, découpes, plume) ne sont pas encore lus.
 
+## Limites connues des formes déformées et de Motion
+
+- Une forme déformée est une suite de points, à recalculer à chaque image. Elle ne s'enregistre pas en `.snh` ; la forme et sa déformation, si.
+- `strain` donne un plafond prudent : une forme peut rester sans repli au-delà de 1.
+- Quand plusieurs mouvements se combinent, leurs déformations agissent toutes avant les transformations.
+- Animer un texte lettre par lettre avec Motion demande encore d'assembler soi-même les deux modules : c'est le rôle prévu de Composition.
+
 ## Limites connues du Core
 
 - `analyze` a un coût proportionnel à échantillons × harmoniques ; une FFT sera utile pour l'audio.

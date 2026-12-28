@@ -78,10 +78,36 @@ shapeToSvg(decodeShape(bytes), { tolerance: 0.1 });
 | `transformShape(shape, matrix)` | Transformation affine, sans perte |
 | `limitHarmonics(shape, count)` | Simplifie en gardant les extrémités |
 | `composeShapes`, `fitShape`, `shapeBounds` | Assembler, cadrer, mesurer |
-| `ellipse`, `polygon`, `quadratic` | Construire |
+| `ellipse`, `arc`, `polygon`, `polyline`, `quadratic` | Construire |
+| `exactShape(path)` | Contours exacts vers ondes, sans perte ni octets. `shapeFromPath` passe par le format réduit |
+| `deformShape(shape, { x, y }, { tolerance })` | Lignes brisées déformées. Chaque axe est une liste d'ondes `{ frequency: [fx, fy], amplitude, phase }` |
+| `strain(deformation)`, `deformPoint(point, deformation)` | Étirement maximal ; un seul point |
+| `layerLines(layer, { tolerance })`, `layersToSvg(layers, options)` | Calques : `{ shape, deformation, transform, fill, stroke, opacity }`. La déformation agit avant la transformation |
+| `multiply(outer, inner)`, `applyMatrix(m, point)` | Transformations affines |
 | `shapeToSvg(shape, { tolerance, fill })` | Document SVG |
 
 `tolerance` vaut pour chaque axe. L'erreur totale peut donc la dépasser légèrement (jusqu'à √2 fois, plus l'arrondi des coordonnées).
+
+# API de `@sinus/motion`
+
+```ts
+import { animateLayer } from "@sinus/motion";
+
+const swing = { rotation: { waves: [{ frequency: 0.5, amplitude: 0.2, phase: 0 }] }, pivot: [50, 0] } as const;
+animateLayer(layer, [swing], 1.25); // le calque à l'instant 1,25
+```
+
+| Élément | Effet |
+|---|---|
+| `Motion` | `x`, `y`, `rotation` (radians), `scaleX`, `scaleY`, `pivot`, `deformation`, `clock`. Chaque valeur est un nombre ou une piste |
+| `Track` | Un signal, plus `slope` par unité de temps |
+| `poseAt(motion, t)` | `{ transform, deformation }` à l'instant t |
+| `combinedPose(motions, t)` | Plusieurs mouvements ; le premier est le plus proche de la forme |
+| `animateLayer(layer, motions, t)` | Le calque à l'instant t |
+| `transition(from, to, duration)` | Piste douce de `from` à `to`, à jouer avec une horloge `once` |
+| `Clock` | `start`, `speed`, `duration`, `mode` : `once`, `loop` ou `alternate` |
+
+Une onde de déformation avance de `rate` cycles par unité de temps.
 
 # API de `@sinus/typography`
 

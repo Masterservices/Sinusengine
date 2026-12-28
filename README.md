@@ -2,7 +2,7 @@
 
 Moteur génératif universel fondé sur une seule fonction : `S(t, f, a, p) = a · sin(2πft + p)`.
 
-État : le Core, Shape et Typography sont écrits et testés. Motion et Audio n'existent pas encore.
+État : le Core, Shape, Typography et Motion sont écrits et testés. Audio et Composition n'existent pas encore.
 
 C'est un moteur indépendant : le lecteur de documents Lectio est développé dans un dépôt séparé.
 
@@ -15,6 +15,8 @@ npm run bench         # performances du Core
 npm run bench:formats # pertes et tailles des formats
 npm run bench:fonts   # fidélité et taille des polices
 npm run fonts         # reconvertit les polices dans fonts/
+npm run bench:motion  # coût d'une image animée
+npm run motion        # produit la démonstration apps/motion/dist/index.html
 npm run images        # réécrit les images de référence des tests, à regarder avant de les enregistrer
 npm run specimen      # produit la page de test apps/specimen/dist/index.html
 ```

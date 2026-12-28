@@ -1,4 +1,4 @@
-export { boundsOf, quadratic } from "./geometry.ts";
+export { applyMatrix, boundsOf, multiply, quadratic } from "./geometry.ts";
 export type { Box, Cubic, Line, Matrix, PathContour, Point, Polyline, Segment } from "./geometry.ts";
 export { arcSignal, composeShapes, fitShape, flatten, limitHarmonics, pointAt, shapeBounds, transformShape } from "./shape.ts";
 export type { FlattenOptions, WaveArc, WaveContour, WaveShape } from "./shape.ts";
@@ -6,6 +6,10 @@ export { encodeOutline } from "./encode.ts";
 export type { OutlineOptions } from "./encode.ts";
 export { decodeOutline, decodeShape, encodeShape, SHAPE_FORMAT_VERSION, shapeFromPath } from "./format.ts";
 export type { EncodeShapeOptions } from "./format.ts";
-export { ellipse, polygon } from "./build.ts";
+export { arc, ellipse, exactShape, polygon, polyline } from "./build.ts";
+export { deformPoint, deformShape, strain } from "./deform.ts";
+export type { Deformation, PlaneWave } from "./deform.ts";
+export { layerLines, layersToSvg } from "./layers.ts";
+export type { Layer, LayersSvgOptions } from "./layers.ts";
 export { polylinesToPathData, shapeToSvg } from "./svg.ts";
 export type { SvgOptions } from "./svg.ts";

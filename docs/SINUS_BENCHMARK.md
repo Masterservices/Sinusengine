@@ -103,3 +103,16 @@ Mesures ponctuelles, non automatisées, sur un serveur sans carte graphique et u
 | Une image animée | 28 à 33 ms |
 
 Largeur des lignes par rapport au texte natif du navigateur : écart de 0,001 % avec Literata et de 0,15 % avec Inter.
+
+## Formes déformées et mouvement
+
+Produites par `npm run bench:motion`. Calcul des contours seulement, sans le dessin, sur un serveur : aucune mesure sur téléphone.
+
+Node v22.24.0, tolérance de 0,2 unité.
+
+| Calcul | Durée | Points |
+|---|---:|---:|
+| Pose complète, une onde de déformation | 0.5 µs |  |
+| Carré de 400 unités, deux ondes | 15.9 µs | 269 |
+| 200 ellipses, deux ondes | 1.68 ms | 8800 |
+| Scène de démonstration (800 × 450, 10 calques) | 66.0 µs | 722 |

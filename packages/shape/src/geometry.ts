@@ -54,3 +54,17 @@ export function boundsOf(lines: readonly Polyline[]): Box | null {
   }
   return minX <= maxX ? { minX, minY, maxX, maxY } : null;
 }
+
+export const applyMatrix = (m: Matrix, [x, y]: Point): Point => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+
+/** Une seule transformation, égale à `inner` puis `outer`. */
+export const multiply = (outer: Matrix, inner: Matrix): Matrix => {
+  const [[a, b], [c, d], [e, f]] = [[inner[0], inner[1]], [inner[2], inner[3]], [inner[4], inner[5]]] as [Point, Point, Point];
+  const [p, q, r, s, u, v] = outer;
+  return [p * a + r * b, q * a + s * b, p * c + r * d, q * c + s * d, p * e + r * f + u, q * e + s * f + v];
+};
+
+/** Plus grand agrandissement d'une longueur par la transformation. */
+export function stretchOf([a, b, c, d]: Matrix): number {
+  return (Math.hypot(a + d, b - c) + Math.hypot(a - d, b + c)) / 2;
+}

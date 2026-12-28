@@ -21,3 +21,5 @@ Les choix techniques détaillés sont dans [SINUS_ARCHITECTURE.md](SINUS_ARCHITE
 | D15 | 2026-12-28 | Ligatures actives par défaut seulement si le style n'écarte pas les lettres | Technique | Une ligature ne s'étire pas ; c'est aussi la règle de CSS. L'aspect des quatre autres styles ne change pas |
 | D16 | 2026-12-28 | Tests d'images par un traceur logiciel, sans navigateur | Technique | Résultat identique partout, aucune dépendance ; comparé une fois à Chromium |
 | D17 | 2026-12-28 | Ne pas intégrer la grille 4×6 à Typography | Technique | 38 signes, ni accents ni ponctuation, « O » et « 0 » identiques. Voir [l'évaluation](SINUS_GLYPH_SPEC.md#évaluation-de-la-grille-46) |
+| D18 | 2026-12-28 | Un mouvement est une donnée sans état ; l'application fournit l'instant | Technique | Reproductible, enregistrable en JSON, lisible dans n'importe quel ordre |
+| D19 | 2026-12-28 | Laisser l'ondulation de Typography telle quelle, à côté de la déformation générale de Shape | Technique | Elle est testée et rapide ; la remplacer ne changerait rien au résultat |

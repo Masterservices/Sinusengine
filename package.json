@@ -9,15 +9,17 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "build": "tsc -p packages/core/tsconfig.build.json && tsc -p packages/shape/tsconfig.build.json && tsc -p packages/typography/tsconfig.build.json",
-    "check": "tsc -p packages/core && tsc -p packages/shape && tsc -p packages/typography && tsc -p apps/specimen",
+    "build": "tsc -p packages/core/tsconfig.build.json && tsc -p packages/shape/tsconfig.build.json && tsc -p packages/motion/tsconfig.build.json && tsc -p packages/typography/tsconfig.build.json",
+    "check": "tsc -p packages/core && tsc -p packages/shape && tsc -p packages/motion && tsc -p packages/typography && tsc -p apps/specimen && tsc -p apps/motion",
     "test": "node --conditions=source --test \"packages/*/test/*.test.ts\"",
     "bench": "node --conditions=source packages/core/bench/core.bench.ts",
     "fonts": "node --conditions=source tools/build-fonts.ts",
     "specimen": "node apps/specimen/build.ts",
     "bench:fonts": "node --conditions=source tools/measure-fonts.ts",
     "bench:formats": "node --conditions=source packages/core/bench/formats.bench.ts",
-    "images": "UPDATE_IMAGES=1 node --conditions=source --test \"packages/*/test/images.test.ts\""
+    "images": "UPDATE_IMAGES=1 node --conditions=source --test \"packages/*/test/images.test.ts\"",
+    "motion": "node apps/motion/build.ts",
+    "bench:motion": "node --conditions=source packages/motion/bench/motion.bench.ts"
   },
   "devDependencies": {
     "@fontsource/inter": "^5.3.2",

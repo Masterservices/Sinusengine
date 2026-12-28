@@ -26,7 +26,20 @@
 | `encode.ts` | Contours vers ondes, porté de `trait.js` |
 | `decode.ts`, `format.ts` | Lecture et format versionné |
 | `shape.ts` | Formes en ondes : évaluer, transformer, simplifier, tracer |
-| `build.ts`, `svg.ts` | Ellipse, polygone, export SVG |
+| `build.ts` | Ellipse, arc, polygone, ligne ouverte ; contours exacts vers ondes sans perte |
+| `deform.ts` | Déformation par des ondes qui traversent le plan |
+| `layers.ts`, `svg.ts` | Calques, export SVG |
+
+Droites, angles et courbes gardent leurs propres primitives (`PathContour`) ; seule la déformation est toujours une somme de sinus. L'étirement `strain` dit si une déformation peut replier la forme : sous 1, jamais.
+
+## Existant : `packages/motion`
+
+| Fichier | Contenu |
+|---|---|
+| `time.ts` | Pistes (signal et progression régulière), transitions, horloges |
+| `motion.ts` | Position, rotation, échelle, déformation ; combinaison ; calques animés |
+
+Un mouvement est une donnée, sans état ni horloge interne : l'instant est toujours donné par l'application. Deux mouvements qui partagent une horloge, ou les mêmes nombres, restent synchronisés.
 
 ## Existant : `packages/typography`
 
@@ -37,7 +50,7 @@
 | `style.ts` | Cinq styles et ondulation |
 | `render.ts` | Tracés en mémoire, Canvas 2D, SVG |
 
-`apps/specimen` est une page de test, pas un produit. `tools/` convertit et mesure les polices.
+`apps/specimen` (lettres) et `apps/motion` (formes et mouvement) sont des démonstrations, pas des produits. `tools/` convertit et mesure les polices.
 
 ## Séparation avec Lectio
 

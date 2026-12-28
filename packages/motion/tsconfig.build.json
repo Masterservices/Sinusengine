@@ -1,0 +1,17 @@
+{
+  "extends": [
+    "./tsconfig.json",
+    "../core/tsconfig.build.json"
+  ],
+  "compilerOptions": {
+    "lib": [
+      "ES2023"
+    ],
+    "customConditions": [],
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": [
+    "src"
+  ]
+}
