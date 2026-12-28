@@ -16,7 +16,8 @@
     "fonts": "node --conditions=source tools/build-fonts.ts",
     "specimen": "node apps/specimen/build.ts",
     "bench:fonts": "node --conditions=source tools/measure-fonts.ts",
-    "bench:formats": "node --conditions=source packages/core/bench/formats.bench.ts"
+    "bench:formats": "node --conditions=source packages/core/bench/formats.bench.ts",
+    "images": "UPDATE_IMAGES=1 node --conditions=source --test \"packages/*/test/images.test.ts\""
   },
   "devDependencies": {
     "@fontsource/inter": "^5.3.2",

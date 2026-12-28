@@ -192,3 +192,41 @@ test("une police abîmée lève une RangeError", () => {
     }
   }
 });
+
+const covered = (text: string, options: Partial<LayoutOptions> = {}) => {
+  const l = layout(text, options);
+  return l.lines.flatMap((line) => line.glyphs.map((g) => text.slice(g.start, g.end)));
+};
+
+test("ligatures : un seul dessin, texte intact", () => {
+  assert.deepEqual(covered("Thé fin, efficace, à flot"), ["Th", "é", " ", "fi", "n", ",", " ", "e", "ffi", "c", "a", "c", "e", ",", " ", "à", " ", "fl", "o", "t"]);
+  const l = layout("office");
+  assert.equal(l.text, "office");
+  assert.equal(l.lines[0]!.glyphs.length, 4);
+  assert.ok(l.lines[0]!.glyphs[1]!.glyph !== layout("ffl").lines[0]!.glyphs[0]!.glyph);
+  assert.deepEqual(font.missing("ﬁ"), ["ﬁ"]); // le caractère U+FB01, lui, n'est pas remplacé
+});
+
+test("ligatures : jamais quand les lettres sont écartées, sauf demande", () => {
+  assert.deepEqual(covered("fi", { style: STYLES.reading }), ["f", "i"]);
+  assert.deepEqual(covered("fi", { style: STYLES.reading, ligatures: true }), ["fi"]);
+  assert.deepEqual(covered("fi", { ligatures: false }), ["f", "i"]);
+  assert.equal(layoutText(fonts[1]!.sinus, "fi", { size: 20, style: plain }).lines[0]!.glyphs.length, 2);
+});
+
+test("ligatures : accents, signes invisibles et coupures sont respectés", () => {
+  assert.deepEqual(covered("f\u200ci").filter((c) => c !== "\u200c"), ["f", "i"]);
+  assert.deepEqual(covered("f\u00adi"), ["f", "i"]);
+  assert.deepEqual(covered("fi\u0301"), covered("fí").map((c) => c.normalize("NFD")));
+  assert.deepEqual(covered("fi\u0323")[0], "f");
+  assert.deepEqual(covered("f\ni"), ["f", "i"]);
+  for (let width = 5; width < 120; width += 5) {
+    const l = layout("affluent efficace", { width });
+    assert.equal(shown(l).join(""), "affluent efficace");
+  }
+});
+
+test("une police sans ligature reste en version 1", () => {
+  assert.equal(load("literata")[3], 2);
+  assert.equal(load("inter")[3], 1);
+});

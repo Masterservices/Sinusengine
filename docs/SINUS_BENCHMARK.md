@@ -84,7 +84,7 @@ Produites par `npm run bench:fonts`, avec une tolérance de 0,1 % du corps, sur 
 
 | Fichier | Octets | Compressé (gzip) | WOFF d'origine |
 |---|---:|---:|---:|
-| `literata.snf` | 43315 | 23217 | 25100 |
+| `literata.snf` | 47921 | 25400 | 25100 |
 | `inter.snf` | 32968 | 17323 | 30696 |
 
 L'encodeur vérifié coûte environ 5 % d'octets de plus et supprime les plus gros écarts.

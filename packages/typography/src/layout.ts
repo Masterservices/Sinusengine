@@ -9,6 +9,11 @@ export interface LayoutOptions {
   readonly width?: number;
   readonly style: TextStyle;
   /** "justify" étire les espaces, sauf sur la dernière ligne d'un paragraphe. */
+  /**
+   * Fondre « fi », « ffl »… en un seul dessin, si la police le prévoit. Le texte ne change pas.
+   * Par défaut, seulement quand le style n'écarte pas les lettres : une ligature ne peut pas s'étirer.
+   */
+  readonly ligatures?: boolean;
   readonly align?: "start" | "center" | "end" | "justify";
 }
 
@@ -16,7 +21,7 @@ export interface PlacedGlyph {
   readonly glyph: number;
   readonly x: number;
   readonly advance: number;
-  /** Place dans le texte d'origine : text.slice(start, end). */
+  /** Place dans le texte d'origine : text.slice(start, end). Une ligature couvre plusieurs caractères. */
   readonly start: number;
   readonly end: number;
 }
@@ -55,8 +60,8 @@ const SPACES: Record<string, number> = { "\u00a0": 1, "\u202f": 0.6, "\u2009": 0
 const NO_BREAK_SPACES = new Set(["\u00a0", "\u202f"]);
 
 /** Découpe le texte sans jamais le modifier : chaque élément garde sa place d'origine. */
-function itemize(font: SinusFont, text: string): Item[] {
-  const items: Item[] = [];
+function itemize(font: SinusFont, text: string, ligatures: boolean): Item[] {
+  let items: Item[] = [];
   // Une lettre et ses accents combinants forment un seul élément.
   for (const match of text.matchAll(/\r\n|\P{M}\p{M}*|\p{M}+/gsu)) {
     const cluster = match[0];
@@ -79,6 +84,7 @@ function itemize(font: SinusFont, text: string): Item[] {
       items.push({ ...base, glyphs, kind: "text", breakAfter: /^[-‐–—]/.test(cluster) });
     }
   }
+  if (ligatures) items = joinLigatures(font, items);
   // En français, une espace ordinaire devant « ; : ! ? » ne doit pas rejeter le signe à la ligne.
   items.forEach((item, i) => {
     if (item.kind !== "space") return;
@@ -87,6 +93,24 @@ function itemize(font: SinusFont, text: string): Item[] {
     if (/[;:!?»%]/.test(next) || (previous === "«" && items[i - 1]?.kind === "text")) item.breakAfter = false;
   });
   return items;
+}
+
+/** Remplace les lettres qui se suivent par leur ligature. Un accent, un signe invisible ou une coupure l'empêche. */
+function joinLigatures(font: SinusFont, items: readonly Item[]): Item[] {
+  const joinable = (item: Item) => item.kind === "text" && item.glyphs.length === 1;
+  // -1 n'est jamais un glyphe : il arrête la recherche.
+  const glyphs = items.map((item) => (joinable(item) ? item.glyphs[0]! : -1));
+  const joined: Item[] = [];
+  for (let i = 0; i < items.length; ) {
+    const found = font.ligature(glyphs, i);
+    const parts = items.slice(i, i + (found?.glyphs.length ?? 1));
+    const [first, last] = [parts[0]!, parts.at(-1)!];
+    const keep = found && !parts.slice(0, -1).some((p) => p.breakAfter);
+    if (keep) joined.push({ ...first, glyphs: [found.result], end: last.end, breakAfter: last.breakAfter });
+    else joined.push(first);
+    i += keep ? parts.length : 1;
+  }
+  return joined;
 }
 
 /** Compose des lignes et des paragraphes. Les positions sont en pixels, l'origine en haut à gauche. */
@@ -100,7 +124,7 @@ export function layoutText(font: SinusFont, text: string, options: LayoutOptions
   const spacing = style.letterSpacing * size;
   const leading = style.lineHeight * size;
   const firstBaseline = (leading + (ascender + descender) * scale) / 2;
-  const items = itemize(font, text);
+  const items = itemize(font, text, options.ligatures ?? style.letterSpacing === 0);
   const lines: Line[] = [];
 
   /** Place les éléments de [from, to[ ; rend aussi la largeur sans les espaces de fin. */

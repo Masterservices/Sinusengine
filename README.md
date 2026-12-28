@@ -2,7 +2,9 @@
 
 Moteur génératif universel fondé sur une seule fonction : `S(t, f, a, p) = a · sin(2πft + p)`.
 
-État : le Core, Shape et Typography sont écrits et testés. Audio, Motion et le lecteur PDF n'existent pas encore.
+État : le Core, Shape et Typography sont écrits et testés. Motion et Audio n'existent pas encore.
+
+C'est un moteur indépendant : le lecteur de documents Lectio est développé dans un dépôt séparé.
 
 ```sh
 npm install
@@ -13,6 +15,7 @@ npm run bench         # performances du Core
 npm run bench:formats # pertes et tailles des formats
 npm run bench:fonts   # fidélité et taille des polices
 npm run fonts         # reconvertit les polices dans fonts/
+npm run images        # réécrit les images de référence des tests, à regarder avant de les enregistrer
 npm run specimen      # produit la page de test apps/specimen/dist/index.html
 ```
 
@@ -20,6 +23,7 @@ Node 22.18 ou plus récent est requis pour développer : il exécute le TypeScri
 
 - [Architecture](docs/SINUS_ARCHITECTURE.md)
 - [API](docs/SINUS_API.md)
+- [Données des glyphes](docs/SINUS_GLYPH_SPEC.md)
 - [Mesures](docs/SINUS_BENCHMARK.md)
 - [Limites et travaux restants](docs/SINUS_ROADMAP.md)
 - [État des jalons](docs/ROADMAP_STATUS.md), [décisions](docs/DECISIONS.md), [questions ouvertes](docs/OPEN_QUESTIONS.md), [rapports](docs/reports/)

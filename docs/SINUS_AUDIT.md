@@ -1,6 +1,6 @@
 # Audit M0
 
-Réalisé le 28 décembre 2026 sur le commit `91f9ff3`. Chaque constat est marqué **Vérifié** (code lu ou exécuté) ou **Hypothèse**.
+Réalisé le 28 décembre 2026 sur le commit `91f9ff3`, et laissé tel quel depuis. Les passages sur le lecteur PDF précèdent sa séparation dans Lectio (décision D14). Chaque constat est marqué **Vérifié** (code lu ou exécuté) ou **Hypothèse**.
 
 ## Périmètre
 

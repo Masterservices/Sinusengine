@@ -5,11 +5,13 @@
 | M0 Audit | Terminé | [M0](reports/M0_AUDIT_REPORT.md) |
 | M1 Architecture du Core | Terminé | [M1](reports/M1_CORE_ARCHITECTURE_REPORT.md) |
 | M2 Ondes et formats | Terminé | [M2](reports/M2_WAVE_FORMATS_REPORT.md) |
-| M3 Typographie | Partiel : ligatures, tests d'images et mesures sur téléphone à faire | |
+| M3 Typographie | Terminé | [M3](reports/M3_TYPOGRAPHY_REPORT.md) |
 | M4 Formes et mouvement | Partiel : Shape existe, Motion non | |
-| M5 Base du lecteur PDF | Non commencé | |
-| M6 Lecture adaptative | Non commencé | |
-| M7 Mobile et optimisation | Non commencé | |
-| M8 Validation et version candidate | Non commencé | |
+| M5 Base du lecteur PDF | Hors dépôt : Lectio | |
+| M6 Lecture adaptative | Hors dépôt : Lectio | |
+| M7 Mobile et optimisation | Non commencé, pour la partie moteur | |
+| M8 Validation et version candidate | Non commencé, pour la partie moteur | |
+
+M5 et M6 concernent le lecteur, développé dans le dépôt séparé Lectio (décision D14). Les mesures sur téléphone relèvent de M7.
 
 « Partiel » signifie que du code testé existe, pas que les critères du jalon ont été validés. Le détail des écarts est dans [SINUS_AUDIT.md](SINUS_AUDIT.md).

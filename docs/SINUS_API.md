@@ -98,8 +98,9 @@ new CanvasTextRenderer(new GlyphOutlines(font, style)).draw(context, layout);
 |---|---|
 | `encodeFont(source, tolerance)` | Crée un fichier de police |
 | `font.find(code)`, `glyph(id)`, `advance(id)`, `kerning(a, b)` | Numéro, tracé, chasse, crénage |
+| `font.ligature(glyphs, at)` | La plus longue ligature à cette place, ou `null` |
 | `font.missing(text)` | Caractères que la police ne sait pas dessiner |
-| `layoutText(font, text, { size, width, style, align })` | Lignes et positions. `start` et `end` renvoient au texte d'origine |
+| `layoutText(font, text, { size, width, style, align, ligatures })` | Lignes et positions. `start` et `end` renvoient au texte d'origine. Ligatures : par défaut, seulement si `letterSpacing` vaut 0 |
 | `STYLES` | `reading`, `natural`, `geometric`, `calligraphic`, `simplified` |
 | `outlines.withPhase(phase)` | Même texte, ondes décalées : à appeler à chaque image d'une animation |
 | `renderer.draw(context, layout, x, y, [début, fin])` | Dessine, au besoin seulement certaines lignes |

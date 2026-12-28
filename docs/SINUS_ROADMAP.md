@@ -2,22 +2,17 @@
 
 L'avancement par jalon (M0 à M8) est suivi dans [ROADMAP_STATUS.md](ROADMAP_STATUS.md), qui remplace l'ancien découpage en étapes.
 
-## Typography (M3)
+## Typography
 
 - Relever les mesures sur un vrai téléphone, puis décider s'il faut un cache d'images des mots.
-- Faire lire de vrais lecteurs : les tests automatiques vérifient la forme des lettres, pas le confort de lecture.
-
-## Lecteur PDF (M5)
-
-- Extraire le texte des PDF, repérer colonnes, titres, paragraphes et listes.
-- Naviguer par phrase et par paragraphe.
-- Afficher le rendu classique et le rendu Sinus.
+- Les tests vérifient la forme des lettres, pas le confort de lecture ; ce dernier s'évalue dans Lectio.
 
 ## Limites connues de Shape et Typography
 
 - Animer une page entière est coûteux : à réserver à un mot ou à quelques lignes.
 - Polices : jeu latin de base, graisse normale. Il manque par exemple « Ÿ » et une partie de l'Europe centrale.
-- Pas de ligatures, d'écriture de droite à gauche ni de césure automatique ; les traits d'union conditionnels sont respectés.
+- Une ligature se dessine d'un bloc : pour colorer ou déplacer une seule de ses lettres, demander `ligatures: false`. Inter, dans la version utilisée, n'en contient pas.
+- Pas d'écriture de droite à gauche ni de césure automatique ; les traits d'union conditionnels sont respectés.
 - Un accent combinant sans lettre composée équivalente est posé sans ancrage précis.
 - Le style calligraphique penche et ondule les lettres ; il ne crée pas de pleins et de déliés.
 - Les fichiers `.sin` complets (couleurs, dégradés, découpes, plume) ne sont pas encore lus.

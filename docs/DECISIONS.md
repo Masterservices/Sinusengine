@@ -12,8 +12,12 @@ Les choix techniques détaillés sont dans [SINUS_ARCHITECTURE.md](SINUS_ARCHITE
 | D6 | 2026-12-28 | Garder Core, Shape et Typography, écrits avant M0, et combler leurs écarts jalon par jalon | Technique | Règle « préserver le code qui fonctionne » |
 | D7 | 2026-12-28 | Regrouper la documentation dans `docs/` | Spécification | Chemins demandés |
 | D8 | 2026-12-28 | Rédiger la documentation en français | Technique | Langue de travail de l'utilisateur et des documents existants |
-| D9 | 2026-12-28 | Construire le lecteur PDF dans ce dépôt, dans `apps/reader` | Réponse de l'utilisateur à Q2 | Le moteur change encore souvent |
+| D9 | 2026-12-28 | ~~Construire le lecteur PDF dans ce dépôt, dans `apps/reader`~~ **Annulée, remplacée par D14** | Réponse à Q2 mal interprétée | La réponse « Sinusengine » désignait le moteur, pas la place du lecteur |
 | D10 | 2026-12-28 | Métadonnées au niveau du signal, en JSON, dans une version 2 de Precision | Technique | Extensible sans dépendance ; les fichiers sans métadonnées restent en version 1 |
 | D11 | 2026-12-28 | Blocs pairs ignorables, impairs indispensables | Technique | Un ancien lecteur ne se trompe jamais en silence |
 | D12 | 2026-12-28 | Garder le format de 3 octets à part, pour l'échange avec `legacy/`, et Compact comme format compact officiel | Technique | À garantie égale, même taille par onde ; Compact a une version et accepte toutes les fréquences |
 | D13 | 2026-12-28 | Lancer types, compilation et tests sur GitHub à chaque envoi | Réponse de l'utilisateur à Q4 | Détecter une erreur dès l'envoi |
+| D14 | 2026-12-28 | Sinusengine est un moteur mathématique universel et indépendant. Lectio est développé dans un dépôt GitHub séparé. Aucun lecteur PDF ici | Décision de l'utilisateur | Voir [la séparation avec Lectio](SINUS_ARCHITECTURE.md#séparation-avec-lectio) |
+| D15 | 2026-12-28 | Ligatures actives par défaut seulement si le style n'écarte pas les lettres | Technique | Une ligature ne s'étire pas ; c'est aussi la règle de CSS. L'aspect des quatre autres styles ne change pas |
+| D16 | 2026-12-28 | Tests d'images par un traceur logiciel, sans navigateur | Technique | Résultat identique partout, aucune dépendance ; comparé une fois à Chromium |
+| D17 | 2026-12-28 | Ne pas intégrer la grille 4×6 à Typography | Technique | 38 signes, ni accents ni ponctuation, « O » et « 0 » identiques. Voir [l'évaluation](SINUS_GLYPH_SPEC.md#évaluation-de-la-grille-46) |

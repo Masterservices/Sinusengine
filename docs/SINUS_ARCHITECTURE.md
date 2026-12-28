@@ -33,18 +33,25 @@
 | Fichier | Contenu |
 |---|---|
 | `font.ts` | Fichier de police, glyphes, métriques, ancres, crénage |
-| `layout.ts` | Lignes et paragraphes ; chaque glyphe garde sa place dans le texte d'origine |
+| `layout.ts` | Lignes, paragraphes et ligatures ; chaque glyphe garde sa place dans le texte d'origine |
 | `style.ts` | Cinq styles et ondulation |
 | `render.ts` | Tracés en mémoire, Canvas 2D, SVG |
 
 `apps/specimen` est une page de test, pas un produit. `tools/` convertit et mesure les polices.
 
-## Prévu
+## Séparation avec Lectio
 
-| Paquet | Dépend de |
+Sinusengine est un moteur mathématique universel et indépendant. Lectio, le lecteur de documents, est un produit développé dans son propre dépôt GitHub.
+
+| Ici | Dans Lectio |
 |---|---|
-| `packages/reader-core` : texte, tempo, navigation | rien |
-| `apps/reader` : PWA, extraction du texte par pdf.js | les précédents |
+| Ondes, formats, formes, typographie, mouvement | Import de PDF, extraction du texte, colonnes, titres, tableaux |
+| Mise en page d'un texte donné | Navigation, RSVP, tempo, profils de lecture |
+| Pages de démonstration du moteur | Interface, installation, hors ligne, essais avec des lecteurs |
+
+- Lectio dépend du moteur ; le moteur ne connaît pas Lectio.
+- Un besoin de Lectio n'entre ici que s'il est utile à d'autres applications.
+- `legacy/papier.js`, qui lit les courbes d'un PDF, reste une archive de référence : aucun code ne l'utilise.
 
 ## Frontières et extensions du Core
 
@@ -115,4 +122,4 @@ Tout changement incompatible devra augmenter la version. Des tests figent les oc
 - *Arcs* : nombre (`varuint`), départ, puis par arc l'arrivée, un octet (termes en x × 16 + termes en y) et un octet par terme. Avec q = (octet − 128) / 127, le terme vaut q·|q| · 2 · corde ; il s'ajoute à cos(kπt), k partant de 2.
 - *Série* : centre, échelle − 1, nombre d'ondes en x et en y, puis 3 octets par onde (fréquence, amplitude, phase).
 
-**Police** : `"SNF"`, version, nom, licence, corps, unité, cinq métriques, glyphes (chasse, longueur, groupe de tracés), table des caractères, puis crénage par classes. Les champs sont écrits dans l'ordre de `encodeFont`.
+**Police** : `"SNF"`, version (1, ou 2 s'il y a des ligatures), nom, licence, corps, unité, cinq métriques, glyphes (chasse, longueur, groupe de tracés), table des caractères, puis crénage par classes. Les champs sont écrits dans l'ordre de `encodeFont`. Détail dans [SINUS_GLYPH_SPEC.md](SINUS_GLYPH_SPEC.md).
