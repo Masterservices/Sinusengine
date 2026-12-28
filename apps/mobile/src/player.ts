@@ -28,7 +28,7 @@ export function play({ from = 0, ahead, make, show }: { from?: number; ahead: bo
   let timer: ReturnType<typeof setTimeout> | undefined;
   const prepare = () => {
     // L'image paraîtra au prochain passage : on vise cet instant, sans jamais revenir en arrière.
-    latest = Math.max(latest, clock(performance.now()) + interval);
+    latest = Math.max(latest, clock(last) + interval);
     ready = { t: latest, frames: make(latest) };
   };
   if (ahead) prepare();

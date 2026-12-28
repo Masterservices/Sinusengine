@@ -119,7 +119,7 @@ function androidText({ frames, mounts, samples, drawings }: Taken): string {
   if (samples.length) {
     const fast = Math.max(...samples.flatMap((s) => [s[2]!, s[5]!]));
     const thread = (from: number) => {
-      const known = samples.filter((s) => s[from + 1]! > 0);
+      const known = samples.filter((s) => s[from + 1]! >= 1);
       return known.length ? `${Math.round(middle(known.map((s) => s[from + 1]!)))} MHz, cœurs rapides ${Math.round((100 * known.filter((s) => s[from + 2] === fast).length) / known.length)} %` : "illisible";
     };
     parts.push(`processeur : fil d’affichage ${thread(0)} ; fil JavaScript ${thread(3)}`);

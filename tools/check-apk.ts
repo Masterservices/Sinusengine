@@ -134,10 +134,12 @@ async function shot(method: string, scene: string): Promise<Buffer> {
 async function measure(button: string, seconds: number, name: string): Promise<string> {
   adb("logcat", "-c");
   tap(await reach(button), button);
-  await until(`résultats : ${button}`, seconds, () => log().includes("SINUS_RESULTATS"));
+  // `logcat -c` ne vide pas toujours tout : prendre le bloc terminé qui porte le nom de cette mesure.
+  const block = () => log().split("SINUS_RESULTATS").slice(0, -1).find((part) => part.includes(`Mesure « ${button} »`));
+  await until(`résultats : ${button}`, seconds, () => block() !== undefined);
   await sleep(1000);
   capture(name);
-  const results = [...log().matchAll(/SINUS_LIGNE (.*)/g)].map((m) => m[1]!).join("\n");
+  const results = [...block()!.matchAll(/SINUS_LIGNE (.*)/g)].map((m) => m[1]!).join("\n");
   console.log(results);
   writeFileSync(join(folder, `${name}.txt`), results + "\n");
   assert.match(results, /Contrôles : (\d+) sur \1 identiques/);
