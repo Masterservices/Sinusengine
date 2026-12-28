@@ -1,0 +1,21 @@
+{
+  "name": "sinus",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "tsc -p packages/core/tsconfig.build.json",
+    "check": "tsc -p packages/core",
+    "test": "node --test \"packages/*/test/*.test.ts\"",
+    "bench": "node packages/core/bench/core.bench.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2"
+  }
+}
