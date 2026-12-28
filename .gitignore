@@ -1,3 +1,11 @@
 node_modules/
 dist/
 test-results/
+# Secrets et réglages personnels : jamais dans le dépôt, qui est public
+.env
+.env.*
+.npmrc
+*.pem
+*.key
+.claude/
+release/

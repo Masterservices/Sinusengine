@@ -12,14 +12,14 @@ Aucune ne bloque le moteur.
 - **Conséquences :** (a) aucun coût pour le moteur ; (b) la recherche reste documentée ; (c) le résultat sera une interprétation, à nommer comme telle.
 - **Blocage :** la reconstruction seulement. Aucune ne sera faite sans accord.
 
-## Q6 — Valider le plan de livraison
+## Q6 — Créer la version 0.1.0 ?
 
 - **Jalon :** livraison 0.1.0
-- **Question :** le plan de [RELEASE_PLAN.md](RELEASE_PLAN.md) convient-il, et avec quel accès pour Lectio ?
-- **Pourquoi :** il crée un tag, une version GitHub et un accès entre deux dépôts.
-- **Choix d'accès :** (a) jeton personnel limité en lecture à Sinusengine ; (b) application GitHub à jetons d'une heure.
-- **Recommandation :** (a) pour commencer, (b) avant d'ouvrir le projet à d'autres personnes.
-- **Conséquences :** (a) simple, mais à renouveler ; (b) plus sûr, plus long à installer.
+- **Question :** autorisez-vous la création de la version 0.1.0 ?
+- **Pourquoi :** le dépôt est public : le paquet sera téléchargeable par tous, et une version ne se reprend pas.
+- **Choix :** (a) la créer maintenant ; (b) attendre le nom légal (Q7) ou la décision sur la visibilité.
+- **Recommandation :** (a) si Lectio a besoin du moteur ; le code source est déjà visible.
+- **Conséquences :** (a) Lectio peut l'installer ; (b) Lectio attend.
 - **Blocage :** la livraison à Lectio.
 
 ## Q7 — Qui est le titulaire des droits ?
@@ -36,5 +36,5 @@ Aucune ne bloque le moteur.
 
 - **Q2 — Où construire le lecteur PDF ?** Dans le dépôt séparé `Lectio`. Voir D14, qui annule D9.
 - **Q4 — Tests automatiques sur GitHub ?** Oui. Voir D13.
-- **Q3 — Licence et visibilité ?** Propriétaire, dépôt privé. Voir D21.
-- **Q5 — Livraison à Lectio ?** Paquet versionné dans une version GitHub privée. Voir D20.
+- **Q3 — Licence et visibilité ?** Licence propriétaire (D21) ; dépôts publics pour le moment (D23).
+- **Q5 — Livraison à Lectio ?** Paquet versionné dans une GitHub Release. Voir D20 et D23.

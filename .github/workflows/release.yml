@@ -1,0 +1,73 @@
+# Lancée à la main seulement : onglet Actions, « Publier une version ».
+name: Publier une version
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Numéro à publier, identique à celui de package.json (exemple 0.1.0)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency: release
+
+jobs:
+  # Le code du projet s'exécute ici, sans droit d'écriture.
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Vérifier le numéro
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Numéro invalide"; exit 1; }
+          [ "$VERSION" = "$(node -p 'require("./package.json").version')" ] || { echo "package.json porte un autre numéro"; exit 1; }
+          grep -qxF "## $VERSION" CHANGELOG.md || { echo "Version absente de CHANGELOG.md"; exit 1; }
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run test:package
+      - name: Extraire les notes
+        env:
+          VERSION: ${{ inputs.version }}
+        run: awk -v title="## $VERSION" '$0 == title { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > release/notes.md
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: |
+            release/*.tgz
+            release/SHA256SUMS
+            release/notes.md
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+      - name: Créer la version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          sha256sum --check SHA256SUMS
+          if gh api "repos/$GH_REPO/git/ref/tags/v$VERSION" --silent 2>/dev/null; then echo "Le tag v$VERSION existe déjà"; exit 1; fi
+          # Un brouillon d'abord : la version n'apparaît qu'une fois complète.
+          gh release create "v$VERSION" ./*.tgz SHA256SUMS --draft --target "$GITHUB_SHA" --title "Sinusengine $VERSION" --notes-file notes.md
+          gh release edit "v$VERSION" --draft=false
