@@ -35,14 +35,35 @@ Taille pour 32 ondes, en-tête compris
 
 Les tailles concernent 32 ondes aléatoires. Les 29 à 31 octets d'en-tête pèsent lourd sur les petits signaux.
 
-## Glyphes, avec le code d'origine
+## Glyphes et polices
 
-Mesure ponctuelle de `trait.js` et `onde.js`, faite pendant l'audit ; elle n'est pas encore automatisée dans ce dépôt. 63 lettres et chiffres de DejaVu Sans, comparés aux contours de la police. Taille TrueType sans hinting : 4 753 octets.
+Produites par `npm run bench:fonts`, avec une tolérance de 0,1 % du corps, sur tous les glyphes dont le tracé est visible.
 
-| Réglage `eps` | Erreur maximale médiane (% du corps) | Octets |
-|---:|---:|---:|
-| 0,002 | 0,18 | 4 880 |
-| 0,001 | 0,10 | 5 796 |
-| 0,0005 | 0,05 | 6 959 |
+| Police | Encodeur | Octets des tracés | Erreur médiane (% du corps) | Pire erreur (% du corps) |
+|---|---|---:|---:|---:|
+| Literata | d'origine | 42130 | 0.109 | 0.446 |
+| Literata | vérifié | 44100 | 0.107 | 0.141 |
+| Inter | d'origine | 50366 | 0.091 | 0.237 |
+| Inter | vérifié | 52761 | 0.087 | 0.139 |
 
-La police contient, dans le « u », un contour réduit à un point invisible. L'encodeur le supprime, ce qui fausse la mesure de ce seul glyphe.
+| Fichier | Octets | Compressé (gzip) | WOFF d'origine |
+|---|---:|---:|---:|
+| `literata.snf` | 43315 | 23217 | 25100 |
+| `inter.snf` | 32968 | 17323 | 30696 |
+
+L'encodeur vérifié coûte environ 5 % d'octets de plus et supprime les plus gros écarts.
+
+Lors de l'audit, sur 63 lettres et chiffres de DejaVu Sans, l'encodeur d'origine donnait 5 796 octets, contre 4 753 en TrueType sans hinting.
+
+## Rendu dans Chromium
+
+Mesures ponctuelles, non automatisées, sur un serveur sans carte graphique et un écran de téléphone simulé (densité 3). **Elles ne prédisent pas la vitesse d'un vrai téléphone** ; la page de test donne la mesure sur l'appareil.
+
+| Opération sur 2 000 caractères | Durée |
+|---|---:|
+| Ouvrir la police et préparer les lettres | 5 ms |
+| Mettre en page | 1 ms |
+| Dessiner | 21 à 26 ms |
+| Une image animée | 28 à 33 ms |
+
+Largeur des lignes par rapport au texte natif du navigateur : écart de 0,001 % avec Literata et de 0,15 % avec Inter.

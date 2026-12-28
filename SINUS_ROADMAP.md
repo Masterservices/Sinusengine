@@ -4,17 +4,30 @@
 |---|---|
 | 0. Audit | Fait |
 | 1. Core | Écrit et testé ; mesures sur téléphone à faire |
-| 2. Shape et Typography | À faire |
+| 2. Shape et Typography | Écrits et testés ; mesures sur téléphone et test de lisibilité auprès de lecteurs à faire |
 | 3. Lecteur PDF (PWA) | À faire |
 | 4. Adaptation | À faire |
 | 5. Studio et extensions | À faire |
 
-## Étape 2
+## Reste à faire pour l'étape 2
 
-- Porter le décodeur puis l'encodeur `.sin` de `onde.js` et `trait.js`, comparés à l'original par des tests.
-- Donner un numéro de version au format des formes.
-- Produire les glyphes et automatiser la mesure d'erreur par rapport à la police.
-- Mesurer sur un téléphone.
+- Relever les mesures sur un vrai téléphone, puis décider s'il faut un cache d'images des mots.
+- Faire lire de vrais lecteurs : les tests automatiques vérifient la forme des lettres, pas le confort de lecture.
+
+## Étape 3
+
+- Extraire le texte des PDF, repérer colonnes, titres, paragraphes et listes.
+- Naviguer par phrase et par paragraphe.
+- Afficher le rendu classique et le rendu Sinus.
+
+## Limites connues de Shape et Typography
+
+- Animer une page entière est coûteux : à réserver à un mot ou à quelques lignes.
+- Polices : jeu latin de base, graisse normale. Il manque par exemple « Ÿ » et une partie de l'Europe centrale.
+- Pas de ligatures, d'écriture de droite à gauche ni de césure automatique ; les traits d'union conditionnels sont respectés.
+- Un accent combinant sans lettre composée équivalente est posé sans ancrage précis.
+- Le style calligraphique penche et ondule les lettres ; il ne crée pas de pleins et de déliés.
+- Les fichiers `.sin` complets (couleurs, dégradés, découpes, plume) ne sont pas encore lus.
 
 ## Limites connues du Core
 

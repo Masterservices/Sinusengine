@@ -34,6 +34,10 @@ export class ByteWriter {
     }
   }
 
+  bytes(values: Uint8Array): void {
+    for (const value of values) this.u8(value);
+  }
+
   finish(): Uint8Array {
     return Uint8Array.from(this.#bytes);
   }
@@ -74,6 +78,13 @@ export class ByteReader {
       if (!Number.isSafeInteger(value)) throw new RangeError("entier Sinus trop grand");
       if (byte < 128) return value;
     }
+  }
+
+  /** Vue sur les `count` octets suivants, sans copie. */
+  bytes(count: number): Uint8Array {
+    this.#bit = 0;
+    const at = this.#take(count);
+    return this.#data.subarray(at, at + count);
   }
 
   float(bits: 32 | 64): number {

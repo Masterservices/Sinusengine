@@ -49,8 +49,54 @@ deserialize(bytes); // le même signal, à maxError près
 | `fromRadianSeries([f, a, p, …])` | Série de `noyau.js` |
 | `decodeLegacyWaves(bytes)` | Ondes de 3 octets de `onde.js` |
 
-Ces fonctions ne lisent pas un fichier `.sin` entier : ce sera le rôle de Shape.
+Ces fonctions ne lisent pas un fichier `.sin` entier. Shape lit et écrit ses groupes de tracés, mais pas encore les couleurs, dégradés, découpes et traits de plume.
 
 ## Erreurs
 
 Arguments invalides et données abîmées lèvent une `RangeError`. Par souci de vitesse, `wave`, `sample`, `sampleRange`, `compose` et `transform` ne vérifient pas que les paramètres des ondes sont finis.
+
+# API de `@sinus/shape`
+
+```ts
+import { decodeShape, encodeShape, polygon, shapeToSvg } from "@sinus/shape";
+
+const bytes = encodeShape([polygon([[0, 0], [100, 0], [50, 80]])]);
+shapeToSvg(decodeShape(bytes), { tolerance: 0.1 });
+```
+
+| Fonction | Effet |
+|---|---|
+| `encodeShape(path, { tolerance })`, `decodeShape(bytes)` | Contours exacts vers octets, octets vers ondes |
+| `shapeFromPath(path, options)` | Les deux à la suite |
+| `encodeOutline(path, { unit, tolerance, legacy })`, `decodeOutline(bytes, unit)` | Sans en-tête, pour les inclure dans un autre format |
+| `flatten(shape, { tolerance })` | Lignes brisées à dessiner |
+| `pointAt(contour, t)` | Un point, t de 0 à 1 |
+| `transformShape(shape, matrix)` | Transformation affine, sans perte |
+| `limitHarmonics(shape, count)` | Simplifie en gardant les extrémités |
+| `composeShapes`, `fitShape`, `shapeBounds` | Assembler, cadrer, mesurer |
+| `ellipse`, `polygon`, `quadratic` | Construire |
+| `shapeToSvg(shape, { tolerance, fill })` | Document SVG |
+
+`tolerance` vaut pour chaque axe. L'erreur totale peut donc la dépasser légèrement (jusqu'à √2 fois, plus l'arrondi des coordonnées).
+
+# API de `@sinus/typography`
+
+```ts
+import { CanvasTextRenderer, GlyphOutlines, layoutText, SinusFont, STYLES } from "@sinus/typography";
+
+const font = new SinusFont(bytes); // un fichier de fonts/
+const style = STYLES.reading;
+const layout = layoutText(font, "Où ça ?", { size: 20, width: 320, style });
+new CanvasTextRenderer(new GlyphOutlines(font, style)).draw(context, layout);
+```
+
+| Élément | Effet |
+|---|---|
+| `encodeFont(source, tolerance)` | Crée un fichier de police |
+| `font.find(code)`, `glyph(id)`, `advance(id)`, `kerning(a, b)` | Numéro, tracé, chasse, crénage |
+| `font.missing(text)` | Caractères que la police ne sait pas dessiner |
+| `layoutText(font, text, { size, width, style, align })` | Lignes et positions. `start` et `end` renvoient au texte d'origine |
+| `STYLES` | `reading`, `natural`, `geometric`, `calligraphic`, `simplified` |
+| `outlines.withPhase(phase)` | Même texte, ondes décalées : à appeler à chaque image d'une animation |
+| `renderer.draw(context, layout, x, y, [début, fin])` | Dessine, au besoin seulement certaines lignes |
+| `layoutToSvg(layout, outlines, fill)` | Document SVG, avec le texte d'origine en titre |
