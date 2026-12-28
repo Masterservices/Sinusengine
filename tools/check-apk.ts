@@ -1,5 +1,5 @@
 /*
- * node tools/check-apk.ts demo.apk captures/ [limites] : essaie l'APK sur l'Android branché ou simulé, comme le ferait une personne.
+ * node tools/check-apk.ts demo.apk captures/ [limites | audit | duree-<caractères>] : essaie l'APK sur l'Android branché ou simulé, comme le ferait une personne.
  * Installation, ouverture par l'icône, passage par les six pages au toucher, comparaison des méthodes au pixel près,
  * mesures, retour aux résultats, puis panne provoquée du composant natif.
  */
@@ -103,6 +103,10 @@ const tabs = screen();
 capture("1-formes");
 if (suite === "limites") {
   await limits();
+  process.exit(0);
+}
+if (suite === "audit" || suite?.startsWith("duree-")) {
+  await audit(suite);
   process.exit(0);
 }
 for (const [i, page] of PAGES.entries()) {
@@ -220,6 +224,73 @@ async function limits(): Promise<void> {
   }
   assert.ok([...seen].some((t) => /ouverture 1 : interrompue pendant/.test(t)), "la mesure coupée n'est pas signalée");
   console.log("Fermetures et réouvertures : résultats conservés, mesure coupée signalée, rendu identique");
+}
+
+/** Audit des textes longs : la référence contre les trois optimisations. */
+async function audit(suite: string): Promise<void> {
+  const open = async () => {
+    adb("shell", "am", "start", "-W", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-n", `${APP}/.MainActivity`);
+    await sleep(6000);
+    tap(screen().get("Audit"), "Audit");
+    await until("page Audit", 20, () => pageShown("Audit"));
+    await sleep(1500);
+  };
+  const run = async (name: string, seconds: number, file: string): Promise<string> => {
+    adb("logcat", "-c");
+    tap(await reach(name), name);
+    const block = () => log().split("SINUS_RESULTATS").slice(0, -1).find((part) => part.includes(`Mesure « ${name} »`));
+    for (const end = Date.now() + seconds * 1000; !block(); await sleep(5000)) {
+      assert.ok(Date.now() < end, `rien après ${seconds} s : ${name}\n${log()}`);
+      assert.doesNotMatch(log(), /SINUS_ERREUR|FATAL EXCEPTION/);
+      assert.notEqual(adb("shell", `pidof ${APP} || true`).trim(), "", "application fermée pendant la mesure");
+    }
+    const results = [...block()!.matchAll(/SINUS_LIGNE (.*)/g)].map((m) => m[1]!).join("\n");
+    console.log(results);
+    writeFileSync(join(folder!, `${file}.txt`), results + "\n");
+    assert.doesNotMatch(results, /échec|Infinity|NaN|undefined/);
+    return results;
+  };
+  const identical = (results: string) => {
+    assert.match(results, /Variantes : (\d+) coordonnées sur \1 identiques/);
+    assert.equal([...results.matchAll(/pixels : Référence 0, 1\. Lettres 0, 2\. Lignes 0, 3\. Hors écran 0 pixel/g)].length, 7);
+  };
+  await open();
+  if (suite.startsWith("duree-")) {
+    tap(await reach(suite.slice(6)), suite);
+    for (const version of ["Référence", "3. Hors écran"]) {
+      tap(await reach(version), version);
+      const results = await run("Dix minutes", 900, `${suite}-${version[0]}`);
+      assert.equal([...results.matchAll(/^Minute \d+ :/gm)].length, 10);
+      assert.match(results, /10 minutes complètes/);
+      capture(`duree-${version[0]}`);
+      // La page remonte seule : le bouton suivant est de nouveau visible.
+      adb("shell", "input", "swipe", "500", "800", "500", "2000", "300");
+      await sleep(1000);
+    }
+    return;
+  }
+  const compared = await run("Comparer les versions (6 min)", 1200, "audit-versions");
+  identical(compared);
+  capture("audit-versions");
+  adb("shell", "input", "swipe", "500", "800", "500", "2000", "300");
+  await sleep(1000);
+  // Une fermeture brutale pendant les dix minutes doit être signalée à la réouverture.
+  tap(await reach("Dix minutes"), "dix minutes");
+  await sleep(15000);
+  adb("shell", "am", "force-stop", APP);
+  await open();
+  await reach("Partager l’audit");
+  for (let i = 0; i < 6 && ![...screen().keys()].some((t) => /INTERROMPU pendant « Dix minutes, 2 000 caractères, Référence/.test(t)); i++) {
+    adb("shell", "input", "swipe", "500", "1700", "500", "900", "300");
+    await sleep(800);
+  }
+  const seen = [...screen().keys()];
+  assert.ok(seen.some((t) => /INTERROMPU pendant « Dix minutes, 2 000 caractères, Référence/.test(t)), seen.join("\n"));
+  console.log(seen.filter((t) => /INTERROMPU|Fermeture|début|exception/.test(t)).join("\n"));
+  capture("audit-interrompu");
+  for (let i = 0; i < 4; i++) adb("shell", "input", "swipe", "500", "800", "500", "2000", "200");
+  await sleep(1000);
+  identical(await run("Vérifier les pixels (1 min)", 400, "audit-reouverture"));
 }
 
 async function measure(button: string, seconds: number, name: string): Promise<string> {
