@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - apps/mobile/**
+      - "!apps/mobile/**/*.md"
       - .github/workflows/iphone.yml
 
 permissions:

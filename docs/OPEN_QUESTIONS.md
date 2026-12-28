@@ -17,7 +17,7 @@ Aucune ne bloque le moteur.
 - **Jalon :** M7
 - **Question :** quels sont les résultats de la page Vitesse sur votre Android et votre iPhone ?
 - **Pourquoi :** les simulateurs prouvent l'affichage, pas la fluidité.
-- **Choix :** suivre [le guide](../apps/mobile/README.md), avec un ordinateur ; ou demander une autre façon d'installer l'application.
+- **Choix :** sur Android, installer l'APK en suivant [le guide](../apps/mobile/README.md). Sur iPhone, il faut encore un ordinateur.
 - **Recommandation :** commencer par le téléphone le moins puissant.
 - **Conséquences :** décider s'il faut optimiser avant Lectio.
 - **Blocage :** la fin de M7 et la décision sur Lectio.

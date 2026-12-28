@@ -15,7 +15,10 @@ Quatre niveaux, du plus rapide au plus proche de la réalité. Chacun prouve des
 |---|---|---|
 | `tests.yml` | À chaque envoi | Niveau 1 : 108 tests du moteur, 6 du paquet |
 | `mobile.yml` | À chaque envoi | Niveau 2 : 7 essais avec Expo 54, 7 avec Expo 58 |
-| `simulators.yml` | Quand la démonstration change, ou à la demande | Niveau 3, avec Expo 58 seulement |
+| `apk.yml` | Quand le moteur ou la démonstration change, ou à la demande | Niveau 3 : l'APK fourni, essayé au toucher sur Android 10 et 15 simulés |
+| `iphone.yml` | Quand la démonstration change, ou à la demande | Niveau 3 : iPhone simulé |
+
+Le niveau 3 n'utilise qu'Expo 58. **Un simulateur n'est pas un téléphone :** ses mesures de vitesse ne valident rien.
 
 Au niveau 2, Android et iOS ont chacun leur assemblage, mais les deux résultats sont exécutés par le même Hermes, compilé pour Linux.
 
@@ -45,4 +48,12 @@ SDK=58 HERMES=~/hermes-58/hermes npm run test:mobile
 - [ ] Mémoire, chauffe et batterie après dix minutes d'animation
 - [ ] Un téléphone d'entrée de gamme, le cas le plus exigeant
 
-La marche à suivre est dans [le guide de la démonstration](../apps/mobile/README.md).
+## Problème ouvert : animer chaque lettre d'une phrase
+
+Mesuré entre 9 et 21 images par seconde sur Android simulé, le 28 décembre 2026. **Non résolu et non validé.** Il faut environ 16 ms par image pour 60 images par seconde ; le calcul en prenait 29 à 87 à lui seul, avant l'affichage.
+
+La page Vitesse compare un bateau, un mot et une phrase, pour séparer le coût du calcul de celui de l'affichage. Voir [les mesures](reports/M7_MOBILE_DEMO_REPORT.md#problème-de-performance-ouvert). Rien ne sera optimisé, ni déclaré acceptable, avant les mesures sur de vrais téléphones.
+
+## Marche à suivre
+
+Elle est dans [le guide de la démonstration](../apps/mobile/README.md).

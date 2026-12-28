@@ -9,7 +9,7 @@
 | M4 Formes et mouvement | Terminé | [M4](reports/M4_SHAPE_MOTION_REPORT.md) |
 | M5 Base du lecteur PDF | Hors dépôt : Lectio | |
 | M6 Lecture adaptative | Hors dépôt : Lectio | |
-| M7 Mobile et optimisation | En cours, pour la partie moteur : démonstration et essais automatiques prêts, mesures sur vrais téléphones à faire | [M7](reports/M7_MOBILE_DEMO_REPORT.md) |
+| M7 Mobile et optimisation | En cours, pour la partie moteur : APK et essais automatiques prêts, mesures sur vrais téléphones à faire, animation lettre par lettre non validée | [M7](reports/M7_MOBILE_DEMO_REPORT.md) |
 | M8 Validation et version candidate | Non commencé, pour la partie moteur | |
 
 **Livraison 0.1.0 :** [plan](RELEASE_PLAN.md) validé sous conditions. Publication bloquée tant que le titulaire des droits n'est pas confirmé. Intégration dans Lectio à décider après la démonstration.

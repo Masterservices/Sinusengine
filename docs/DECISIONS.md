@@ -35,3 +35,6 @@ Les choix techniques détaillés sont dans [SINUS_ARCHITECTURE.md](SINUS_ARCHITE
 | D29 | 2026-12-28 | Bloquer la publication tant que le titulaire des droits n'est pas confirmé dans `LICENSE` | Décision de l'utilisateur | L'action de publication le vérifie, dans le dépôt puis dans le paquet |
 | D30 | 2026-12-28 | Une application de démonstration indépendante, qui utilise le paquet réel. Ni Lectio, ni partie du paquet | Décision de l'utilisateur | Voir ce que le moteur sait faire avant de décider d'une intégration |
 | D31 | 2026-12-28 | Mêmes contrôles sur Node, Hermes, simulateurs et téléphones, avec un écart admis d'un milliardième | Technique | Deux appareils peuvent arrondir différemment le dernier chiffre d'un sinus |
+| D32 | 2026-12-28 | Fournir la démonstration en APK autonome, comme artefact GitHub Actions. Ni Release, ni tag | Décision de l'utilisateur | Essayer sur un vrai Android sans ordinateur |
+| D33 | 2026-12-28 | Garder les 21 images par seconde comme problème ouvert. L'animation lettre par lettre n'est pas validée avant les essais réels | Décision de l'utilisateur | Un simulateur n'est pas un téléphone |
+| D34 | 2026-12-28 | Signer l'APK d'essai avec la clé d'essai publique d'Expo, et ne demander aucune autorisation | Technique | Aucun secret à garder. Ne convient pas à une vraie version |

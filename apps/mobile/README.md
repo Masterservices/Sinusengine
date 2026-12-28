@@ -9,9 +9,40 @@ Petite application pour voir et mesurer ce que fait Sinusengine sur Android et i
 | Lettres | Déformation globale et locale des lettres, comparées à l'original |
 | Mouvement | Une scène animée, et des mouvements à combiner |
 | Polices | Votre texte en Literata ou Inter, cinq styles, avec ou sans ligatures |
-| Vitesse | 20 contrôles de calcul, puis la fluidité de deux animations |
+| Vitesse | 20 contrôles de calcul, puis la fluidité de trois animations |
 
-## Sur un téléphone
+## Sur Android, sans ordinateur
+
+Android 7 ou plus récent.
+
+1. Sur le téléphone, se connecter à [GitHub](https://github.com/login) dans le navigateur.
+2. Ouvrir [la liste des APK](https://github.com/Masterservices/Sinusengine/actions/workflows/apk.yml), puis la ligne la plus haute marquée d'une coche verte. Tout en bas, sous **Artifacts**, toucher `sinus-demo-….apk`.
+3. Ouvrir le fichier téléchargé. Android demande d'autoriser ce navigateur à installer des applications : accepter.
+4. Si Play Protect avertit que l'application est inconnue, choisir **Plus de détails**, puis **Installer quand même**. C'est normal : l'application ne vient pas du Play Store.
+5. Ouvrir **Sinus Démo**.
+
+On peut ensuite retirer l'autorisation : *Paramètres › Applications › Accès spécial › Installer des applis inconnues*. Les noms varient selon la marque.
+
+L'application ne demande aucune autorisation, pas même Internet. Elle n'envoie rien.
+
+### Faire la mesure
+
+1. Désactiver l'économie d'énergie, et fermer les autres applications.
+2. Ouvrir **Vitesse**, toucher **Mesurer**, et ne plus toucher l'écran pendant 15 secondes environ.
+3. Recommencer une deuxième fois : les résultats varient un peu.
+4. Toucher **Partager les résultats**, et les envoyer.
+5. Ajouter ce que vous voyez : saccades dans **Lettres** ou **Mouvement**, réglages difficiles au doigt, téléphone qui chauffe.
+
+Les résultats restent affichés tant que l'application est ouverte. La fermer les efface.
+
+### Bon à savoir
+
+- **Application d'essai**, pas une version de Sinusengine. Le fichier est supprimé par GitHub après 90 jours.
+- **Signature :** l'APK porte la clé d'essai publique d'Expo, que tout le monde possède. N'installer que le fichier pris à l'adresse ci-dessus, et ne pas le diffuser. Une vraie version demandera une clé privée.
+- **Mise à jour :** installer un APK plus récent par-dessus l'ancien.
+- **Désinstallation :** comme toute application.
+
+## Avec un ordinateur, sur Android ou iPhone
 
 Il faut un ordinateur avec Node 22.18 ou plus récent, sur le même Wi-Fi que le téléphone.
 

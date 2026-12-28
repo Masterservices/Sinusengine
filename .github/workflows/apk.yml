@@ -7,6 +7,7 @@ on:
   push:
     paths:
       - apps/mobile/**
+      - "!apps/mobile/**/*.md"
       - packages/*/src/**
       - fonts/**
       - tools/check-apk.ts
@@ -47,7 +48,7 @@ jobs:
         run: |
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
           "$tools/apksigner" verify --print-certs a-verifier.apk
-          "$tools/aapt2" dump badging a-verifier.apk | grep -E "^package|sdkVersion|targetSdk|native-code|uses-permission"
+          "$tools/aapt2" dump badging a-verifier.apk | grep -E "^package|[sS]dkVersion|targetSdk|native-code|uses-permission"
           ls -lh a-verifier.apk
       - uses: actions/upload-artifact@v7
         with:
