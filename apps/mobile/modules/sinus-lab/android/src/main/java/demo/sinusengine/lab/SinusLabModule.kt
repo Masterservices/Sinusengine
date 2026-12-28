@@ -57,7 +57,7 @@ class SinusLabModule : Module() {
       require(out.length == scene.pointCount * 2) { "place insuffisante" }
       val to = out.buffer().asDoubleBuffer()
       scene.deform(values)
-      for (group in scene.lines) scene.draw(group, values) { x, y, _, _ -> to.put(x).put(y) }
+      for (group in scene.pieces) scene.draw(group, values) { x, y, _, _ -> to.put(x).put(y) }
       Unit
     }
 

@@ -90,7 +90,7 @@ jobs:
           image="system-images;android-${{ matrix.api }};google_apis;x86_64"
           (yes || true) 2>/dev/null | sdkmanager --install emulator platform-tools "$image" | tail -n 2
           echo no | avdmanager create avd -n demo -k "$image" -d pixel_6
-          nohup emulator -avd demo -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
+          nohup emulator -avd demo -no-window -no-audio -no-boot-anim -no-snapshot -cores 4 -gpu swiftshader_indirect > emulator.log 2>&1 &
           timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { cat emulator.log; exit 1; }
       - name: Essayer l'application au toucher
         run: node tools/check-apk.ts a-verifier.apk captures "${{ matrix.essai }}"

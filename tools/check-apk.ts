@@ -252,7 +252,7 @@ async function audit(suite: string): Promise<void> {
   };
   const identical = (results: string) => {
     assert.match(results, /Variantes : (\d+) coordonnées sur \1 identiques/);
-    assert.equal([...results.matchAll(/pixels : Référence 0, 1\. Lettres 0, 2\. Lignes 0, 3\. Hors écran 0 pixel/g)].length, 7);
+    assert.equal([...results.matchAll(/pixels : Référence 0, 1\. Lettres 0, 2\. Tracé partagé 0, 3\. Hors écran 0 pixel/g)].length, 7);
   };
   await open();
   if (suite.startsWith("duree-")) {

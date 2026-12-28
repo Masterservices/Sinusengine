@@ -39,7 +39,7 @@ internal object LabTimes {
 
 /**
  * Essai d'optimisations, à côté de SinusDrawingView. Même image, aux mêmes instants.
- * level 1 : lettres déformées une seule fois. 2 : 1, avec les lignes de texte en parallèle. 3 : 2, hors du fil d'affichage.
+ * level 1 : lettres déformées une seule fois. 2 : 1, avec un tracé construit en parallèle. 3 : 2, hors du fil d'affichage.
  */
 class LabView(context: Context, appContext: AppContext) : ExpoView(context, appContext) {
   private val onFailure by EventDispatcher()

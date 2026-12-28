@@ -5,6 +5,9 @@ import java.math.RoundingMode
 import kotlin.math.abs
 import kotlin.math.floor
 
+/** Au-dessous, partager le travail coûterait plus qu'il ne rapporte. */
+private const val PIECE = 2000
+
 /**
  * Essai, à côté de la référence (modules/sinus-drawing), qui n'est pas modifiée. Mêmes données que Drawing.kt.
  *
@@ -18,8 +21,8 @@ internal class LabScene(
   private val layers: IntArray,
   val colors: IntArray
 ) {
-  /** Morceaux d'un calque que l'on peut dessiner à part : suite de morceaux et de contours, hauteurs au repos. */
-  class Group(val layer: Int, val fromPart: Int, val toPart: Int, val fromContour: Int, val firstPoint: Int, val points: Int, val top: Double, val bottom: Double, val width: Double)
+  /** Suite de morceaux d'un même calque, avec leurs contours. */
+  class Group(val layer: Int, val fromPart: Int, val toPart: Int, val fromContour: Int, val firstPoint: Int)
 
   private class Shape(val from: Int, val count: Int, val layer: Int, val at: Int)
 
@@ -32,8 +35,8 @@ internal class LabScene(
   private val paramCount: Int
   /** Chaque calque entier. */
   val whole: List<Group>
-  /** Chaque calque découpé en lignes de texte. */
-  val lines: List<Group>
+  /** Chaque calque coupé entre deux lettres, en parts à peu près égales. */
+  val pieces: List<Group>
 
   init {
     require(layers.size == colors.size * 3) { "calques incomplets" }
@@ -47,43 +50,27 @@ internal class LabScene(
       require(waves >= 0 && part + layers[l * 3 + 1] <= parts.size / 4) { "morceaux manquants" }
       val (firstPart, firstContour, firstPoint) = Triple(part, contour, points)
       var (startPart, startContour, startPoint) = Triple(part, contour, points)
-      var edges = doubleArrayOf(Double.MAX_VALUE, -Double.MAX_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE)
-      fun close(into: ArrayList<Group>, p: Int, c: Int, pt: Int) {
-        if (part > p) into.add(Group(l, p, part, c, pt, points - pt, edges[0], edges[1], edges[3] - edges[2]))
-      }
+      var total = 0
+      for (p in part until part + layers[l * 3 + 1]) total += parts[p * 4 + 1].toInt()
+      val enough = maxOf(PIECE, total / 16)
       repeat(layers[l * 3 + 1]) {
         val from = parts[part * 4].toInt()
         val count = parts[part * 4 + 1].toInt()
-        val (dx, dy) = Pair(parts[part * 4 + 2], parts[part * 4 + 3])
         require(from >= 0 && count >= 0 && from.toLong() + count.toLong() * stride <= fields.size) { "points manquants" }
-        if (part > startPart && dy != parts[part * 4 - 1]) {
-          close(small, startPart, startContour, startPoint)
+        if (points - startPoint >= enough) {
+          small.add(Group(l, startPart, part, startContour, startPoint))
           startPart = part
           startContour = contour
           startPoint = points
-          edges = doubleArrayOf(Double.MAX_VALUE, -Double.MAX_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE)
         }
         val shape = known.getOrPut(Triple(from, count, l)) { Shape(from, count, l, size).also { size += 2 * count; shapes.add(it) } }
         placeOf[part] = shape.at
-        for (k in 0 until count) {
-          val i = from + k * stride
-          // Le plus grand mouvement possible de ce point, toutes ondes au maximum.
-          var (reachX, reachY) = Pair(0.0, 0.0)
-          for (w in 0 until waves) {
-            reachX += abs(fields[i + 2 + 4 * w]) + abs(fields[i + 3 + 4 * w])
-            reachY += abs(fields[i + 4 + 4 * w]) + abs(fields[i + 5 + 4 * w])
-          }
-          edges[0] = minOf(edges[0], fields[i + 1] + dy - reachY)
-          edges[1] = maxOf(edges[1], fields[i + 1] + dy + reachY)
-          edges[2] = minOf(edges[2], fields[i] + dx - reachX)
-          edges[3] = maxOf(edges[3], fields[i] + dx + reachX)
-        }
         points += count
         while (contour < ends.size && ends[contour] <= points && contour < firstContour + layers[l * 3 + 2]) contour++
         part++
       }
-      close(small, startPart, startContour, startPoint)
-      if (part > firstPart) big.add(Group(l, firstPart, part, firstContour, firstPoint, points - firstPoint, 0.0, 0.0, 0.0))
+      if (part > startPart) small.add(Group(l, startPart, part, startContour, startPoint))
+      if (part > firstPart) big.add(Group(l, firstPart, part, firstContour, firstPoint))
       require(contour == firstContour + layers[l * 3 + 2] && (contour == 0 || ends[contour - 1] == points)) { "contours incomplets" }
       params += 6 + 2 * waves
     }
@@ -93,7 +80,7 @@ internal class LabScene(
     paramCount = params
     moved = DoubleArray(size)
     whole = big
-    lines = small
+    pieces = small
   }
 
   private fun stride(layer: Int) = 2 + 4 * layers[layer * 3]

@@ -30,7 +30,7 @@ export const lab = requireOptionalNativeModule<{
 export const LabView: ComponentType<ViewProps & { source: number; params: readonly number[]; level: number; onFailure: (e: { nativeEvent: { message: string } }) => void }> | null =
   lab && requireNativeView("SinusLab");
 
-export const VERSIONS = ["Référence", "1. Lettres", "2. Lignes", "3. Hors écran"] as const;
+export const VERSIONS = ["Référence", "1. Lettres", "2. Tracé partagé", "3. Hors écran"] as const;
 export type Version = (typeof VERSIONS)[number];
 export const levelOf = (v: Version) => VERSIONS.indexOf(v);
 
