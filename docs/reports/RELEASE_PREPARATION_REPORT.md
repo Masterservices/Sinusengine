@@ -27,8 +27,8 @@ D23 à D25 dans [DECISIONS.md](../DECISIONS.md).
 |---|---|
 | Types | Réussi |
 | Tests du moteur | 108 exécutés, 108 réussis |
-| Tests du paquet | 6 exécutés, 6 réussis |
-| GitHub | Voir l'exécution du commit de ce rapport |
+| Tests du paquet | 6 exécutés, 6 réussis. Au commit `148e86b`, l'un d'eux échouait en local quand npm était en mode silencieux : défaut du test, corrigé ensuite |
+| GitHub | Réussi au commit `148e86b` |
 | Action de publication | Non exécutée |
 
 ## 6. Problèmes et limites

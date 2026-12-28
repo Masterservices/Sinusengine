@@ -81,7 +81,7 @@ test("un paquet modifié est refusé", () => {
   content.write("MOTEUR", at);
   writeFileSync(path, gzipSync(content));
   // Un cache neuf : sinon npm réutiliserait la bonne copie.
-  const result = spawnSync("npm", ["ci", "--offline", "--cache", join(project, "cache2")], { cwd: project, encoding: "utf8" });
+  const result = spawnSync("npm", ["ci", "--offline", "--loglevel", "error", "--cache", join(project, "cache2")], { cwd: project, encoding: "utf8" });
   writeFileSync(path, good);
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /EINTEGRITY/);
