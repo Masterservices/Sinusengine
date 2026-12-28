@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { gunzipSync } from "node:zlib";
 import { setTimeout as sleep } from "node:timers/promises";
 
 const APP = "demo.sinusengine";
@@ -56,16 +57,28 @@ async function reach(name: string): Promise<Box> {
   throw new Error(`introuvable en défilant : ${name}`);
 }
 
+/** Recommence une lecture sans effet, quand le simulateur coupe ou répond mal. */
+function retry<T>(name: string, read: () => T): T {
+  for (let i = 1; ; i++) {
+    try {
+      return read();
+    } catch (e) {
+      if (i === 5) throw e;
+      console.log(`Nouvel essai, ${name} : ${String(e).split("\n")[0]}`);
+      execFileSync("adb", ["wait-for-device"], { timeout: 60_000 });
+    }
+  }
+}
+
 /** Pixels d'un cadre, tels qu'affichés. */
 function pixels([x1, y1, x2, y2]: Box): Buffer {
-  let raw = Buffer.alloc(0);
-  let [width, height] = [0, 0];
-  // Android 10 simulé renvoie parfois une capture vide ou coupée.
-  for (let i = 0; i < 10 && (raw.length < 12 || raw.length < width * height * 4); i++) {
-    raw = execFileSync("adb", ["exec-out", "screencap"], { maxBuffer: 1e8 });
-    if (raw.length >= 12) [width, height] = [raw.readUInt32LE(0), raw.readUInt32LE(4)];
-  }
-  assert.ok(width > 0 && raw.length >= width * height * 4, "capture d'écran impossible");
+  // Compressée sur l'appareil : dix mégaoctets par capture font tomber la connexion d'un simulateur.
+  const raw = retry("capture d'écran", () => {
+    const data = gunzipSync(execFileSync("adb", ["exec-out", "screencap | gzip -1"], { maxBuffer: 1e8 }));
+    assert.ok(data.length > 12 && data.length >= data.readUInt32LE(0) * data.readUInt32LE(4) * 4, "capture vide ou coupée");
+    return data;
+  });
+  const [width, height] = [raw.readUInt32LE(0), raw.readUInt32LE(4)];
   const head = raw.length - width * height * 4;
   return Buffer.concat(Array.from({ length: y2 - y1 }, (_, i) => raw.subarray(head + ((y1 + i) * width + x1) * 4, head + ((y1 + i) * width + x2) * 4)));
 }
@@ -126,15 +139,16 @@ async function shot(method: string, scene: string): Promise<Buffer> {
   await sleep(1200);
   // Un simulateur lent peut encore montrer la scène précédente : attendre trois captures égales de suite.
   const box = screen().get(`Dessin : ${scene}`)!;
-  let last = pixels(box);
+  const print = () => retry("empreinte", () => adb("shell", "screencap | md5sum"));
+  let last = print();
   for (let same = 0, tries = 0; same < 2; tries++) {
     assert.ok(tries < 20, `l'image ne se stabilise pas : ${scene}, ${method}`);
     await sleep(700);
-    const next = pixels(box);
-    same = next.equals(last) ? same + 1 : 0;
+    const next = print();
+    same = next === last ? same + 1 : 0;
     last = next;
   }
-  return last;
+  return pixels(box);
 }
 
 async function measure(button: string, seconds: number, name: string): Promise<string> {
