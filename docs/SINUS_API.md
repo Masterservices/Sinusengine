@@ -128,6 +128,8 @@ new CanvasTextRenderer(new GlyphOutlines(font, style)).draw(context, layout);
 | `font.missing(text)` | Caractères que la police ne sait pas dessiner |
 | `layoutText(font, text, { size, width, style, align, ligatures })` | Lignes et positions. `start` et `end` renvoient au texte d'origine. Ligatures : par défaut, seulement si `letterSpacing` vaut 0 |
 | `STYLES` | `reading`, `natural`, `geometric`, `calligraphic`, `simplified` |
-| `outlines.withPhase(phase)` | Même texte, ondes décalées : à appeler à chaque image d'une animation |
+| `outlines.withPhase(phase)` | Même texte, ondes décalées. Les contours de départ sont partagés, jamais refaits |
+| `new AnimatedText(outlines, layout, tolerance)` | Texte qui ondule, préparé une fois. La méthode rapide pour animer |
+| `animated.pathData(phase)`, `points(phase)` | Une image : tracé en texte, ou coordonnées dans un tableau réutilisé |
 | `renderer.draw(context, layout, x, y, [début, fin])` | Dessine, au besoin seulement certaines lignes |
 | `layoutToSvg(layout, outlines, fill)` | Document SVG, avec le texte d'origine en titre |

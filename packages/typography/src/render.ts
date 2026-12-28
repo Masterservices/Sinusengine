@@ -22,7 +22,7 @@ export class GlyphOutlines {
     this.style = style;
   }
 
-  /** Même police et mêmes tracés de départ, autre phase. */
+  /** Même police et mêmes tracés de départ, autre phase. Pour animer un texte entier, AnimatedText est plus rapide. */
   withPhase(phase: number): GlyphOutlines {
     const { undulation } = this.style;
     if (!undulation) return this;

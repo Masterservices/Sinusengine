@@ -1,3 +1,4 @@
+export { AnimatedText } from "./animate.ts";
 export { encodeFont, FONT_FORMAT_VERSION, SinusFont } from "./font.ts";
 export type { FontMetrics, FontSource, Glyph, GlyphSource, Ligature } from "./font.ts";
 export { layoutText } from "./layout.ts";
