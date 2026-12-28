@@ -17,10 +17,12 @@ npm run specimen      # produit la page de test apps/specimen/dist/index.html
 
 Node 22.18 ou plus récent est requis pour développer : il exécute le TypeScript directement.
 
-- [Architecture](SINUS_ARCHITECTURE.md)
-- [API](SINUS_API.md)
-- [Mesures](SINUS_BENCHMARK.md)
-- [Feuille de route](SINUS_ROADMAP.md)
+- [Architecture](docs/SINUS_ARCHITECTURE.md)
+- [API](docs/SINUS_API.md)
+- [Mesures](docs/SINUS_BENCHMARK.md)
+- [Limites et travaux restants](docs/SINUS_ROADMAP.md)
+- [État des jalons](docs/ROADMAP_STATUS.md), [décisions](docs/DECISIONS.md), [questions ouvertes](docs/OPEN_QUESTIONS.md), [rapports](docs/reports/)
+- [Audit M0](docs/SINUS_AUDIT.md) et [état actuel](docs/SINUS_CURRENT_STATE.md)
 
 Les polices de `fonts/` sont des versions converties de Literata et d'Inter, sous licence SIL Open Font License 1.1 (texte joint à chacune).
 Leur conversion utilise opentype.js, un outil de développement : rien de tel n'est chargé par le moteur.

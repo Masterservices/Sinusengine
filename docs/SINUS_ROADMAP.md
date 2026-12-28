@@ -1,20 +1,13 @@
-# Feuille de route
+# Limites connues et travaux restants
 
-| Étape | État |
-|---|---|
-| 0. Audit | Fait |
-| 1. Core | Écrit et testé ; mesures sur téléphone à faire |
-| 2. Shape et Typography | Écrits et testés ; mesures sur téléphone et test de lisibilité auprès de lecteurs à faire |
-| 3. Lecteur PDF (PWA) | À faire |
-| 4. Adaptation | À faire |
-| 5. Studio et extensions | À faire |
+L'avancement par jalon (M0 à M8) est suivi dans [ROADMAP_STATUS.md](ROADMAP_STATUS.md), qui remplace l'ancien découpage en étapes.
 
-## Reste à faire pour l'étape 2
+## Typography (M3)
 
 - Relever les mesures sur un vrai téléphone, puis décider s'il faut un cache d'images des mots.
 - Faire lire de vrais lecteurs : les tests automatiques vérifient la forme des lettres, pas le confort de lecture.
 
-## Étape 3
+## Lecteur PDF (M5)
 
 - Extraire le texte des PDF, repérer colonnes, titres, paragraphes et listes.
 - Naviguer par phrase et par paragraphe.
