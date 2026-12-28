@@ -14,7 +14,7 @@ Point de départ, mesuré par l'utilisateur sur ce téléphone :
 | Optimisations 1a + 1b + 1c | 17 |
 | Affichage seul d'images prêtes | environ 25 |
 
-**État : fidélité vérifiée sur simulateur, objectif de vitesse non vérifié.** Seul le Huawei peut le confirmer. Le résultat du calcul en avance (phase 2) sur ce téléphone n'a pas été transmis : son gain propre n'est pas établi, et il n'est pas combiné au composant.
+**État : objectif atteint sur le Huawei** avec la version `ded36d6`, sur des essais de 6 secondes. Mesuré par l'utilisateur : phrase 50 à 54 images par seconde, contre 14 avec la méthode actuelle ; seconde la plus lente 43 à 49 ; bateau et mot 60 ; 0 pixel différent. La durée et les textes longs font l'objet d'un [autre rapport](M7_NATIVE_LIMITS_REPORT.md). Le résultat du calcul en avance (phase 2) sur ce téléphone n'a pas été transmis : son gain propre n'est pas établi, et il n'est pas combiné au composant.
 
 ## 2. Travail réalisé
 
@@ -110,7 +110,6 @@ Coût payé une seule fois en B pour la phrase : 30 à 65 ms de préparation sel
 
 ### Non exécuté
 
-- **Aucune mesure de cette version sur le Huawei.**
 - Chauffe, batterie et animation de plusieurs minutes.
 
 ## 6. Problèmes et limites

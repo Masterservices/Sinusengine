@@ -10,6 +10,7 @@ Petite application pour voir et mesurer ce que fait Sinusengine sur Android et i
 | Mouvement | Une scène animée, et des mouvements à combiner |
 | Polices | Votre texte en Literata ou Inter, cinq styles, avec ou sans ligatures |
 | Vitesse | Trois scènes à comparer à l'œil selon la méthode, 20 contrôles de calcul, et des mesures de fluidité |
+| Limites | Le composant natif sur dix minutes, avec des textes longs, et après une réouverture |
 
 ## Sur Android, sans ordinateur
 
@@ -36,6 +37,19 @@ L'application ne demande aucune autorisation, pas même Internet. Elle n'envoie 
 7. Ajouter ce que vous voyez : saccades dans **Lettres** ou **Mouvement**, réglages difficiles au doigt, téléphone qui chauffe.
 
 Les résultats restent affichés tant que l'application est ouverte. La fermer les efface.
+
+### Mesurer les limites du composant natif
+
+Environ 25 minutes. Il faut l'APK `d1dc27d` ou plus récent.
+
+1. Charger le téléphone au-dessus de 50 %, le débrancher, désactiver l'économie d'énergie, fermer les autres applications.
+2. Ouvrir **Limites**, toucher **2. Dix minutes d'animation**, poser le téléphone et ne plus y toucher. Noter à la fin s'il est chaud.
+3. Le laisser refroidir 5 minutes, puis toucher **1. Textes de plus en plus longs**. Vers la fin, la méthode JavaScript peut sembler bloquée : c'est ce qu'on mesure.
+4. Toucher **Partager les limites** et envoyer le texte.
+5. Fermer l'application depuis la liste des applications récentes, puis la rouvrir. Les résultats doivent être encore là.
+6. Toucher **3. Vérifier après réouverture**, puis **Partager les limites** de nouveau.
+
+Si l'application se ferme seule ou se bloque, la rouvrir et partager : elle dit où elle s'est arrêtée. Relancer un essai sans fermer l'application remplace son résultat précédent.
 
 ### Bon à savoir
 
