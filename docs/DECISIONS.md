@@ -15,3 +15,5 @@ Les choix techniques détaillés sont dans [SINUS_ARCHITECTURE.md](SINUS_ARCHITE
 | D9 | 2026-12-28 | Construire le lecteur PDF dans ce dépôt, dans `apps/reader` | Réponse de l'utilisateur à Q2 | Le moteur change encore souvent |
 | D10 | 2026-12-28 | Métadonnées au niveau du signal, en JSON, dans une version 2 de Precision | Technique | Extensible sans dépendance ; les fichiers sans métadonnées restent en version 1 |
 | D11 | 2026-12-28 | Blocs pairs ignorables, impairs indispensables | Technique | Un ancien lecteur ne se trompe jamais en silence |
+| D12 | 2026-12-28 | Garder le format de 3 octets à part, pour l'échange avec `legacy/`, et Compact comme format compact officiel | Technique | À garantie égale, même taille par onde ; Compact a une version et accepte toutes les fréquences |
+| D13 | 2026-12-28 | Lancer types, compilation et tests sur GitHub à chaque envoi | Réponse de l'utilisateur à Q4 | Détecter une erreur dès l'envoi |

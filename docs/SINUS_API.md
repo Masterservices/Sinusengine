@@ -51,6 +51,7 @@ Un signal peut porter des `metadata` : un objet JSON simple, sans effet sur la c
 |---|---|
 | `fromRadianSeries([f, a, p, …])` | Série de `noyau.js` |
 | `decodeLegacyWaves(bytes)` | Ondes de 3 octets de `onde.js` |
+| `encodeLegacyWaves(signal)` | L'inverse, expérimental. Rend `{ bytes, maxError }`. Refuse les fréquences non entières en radians et les amplitudes au-delà de 1,6 |
 
 Ces fonctions ne lisent pas un fichier `.sin` entier. Shape lit et écrit ses groupes de tracés, mais pas encore les couleurs, dégradés, découpes et traits de plume.
 

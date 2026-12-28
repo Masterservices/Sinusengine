@@ -96,6 +96,14 @@ Un signal sans métadonnées est toujours écrit en version 1. Les fichiers de v
 
 Avec `q` l'entier lu et `b` son nombre de bits : amplitude = max · x, où x = q / (2^b − 1), ou x² si le drapeau 2 est présent ; phase = 2π · q / 2^b ; fréquence libre = référence · q / (2^b − 1) ; fréquence harmonique = rang · référence.
 
+**Pertes.** Precision 64 est exact. Precision 32 arrondit chaque valeur à environ 7 chiffres. Compact annonce son erreur maximale dans `maxError` ; il réordonne et fusionne les ondes.
+
+**Ondes de 3 octets, expérimental.** Hérité du code d'origine, sans en-tête ni version : fréquence entière en radians (0 à 255), amplitude 1,6·(q/255)², phase q/256 de tour. À utiliser pour échanger avec `legacy/` ; Compact convient mieux au stockage, car il porte sa version et accepte toutes les fréquences.
+
+**Précision des calculs.** L'écart de `sample` est au plus d'environ (2π·|f·t| + 40)·2⁻⁵³ fois la somme des amplitudes. Des tests le vérifient contre un calcul de phase exact, jusqu'à t = 10⁹ et jusqu'à 10 000 ondes. Pour de très longues durées, ramener t près de 0 avec `timeShift`.
+
+**Reproductibilité.** Mêmes entrées, mêmes bits sur un même moteur JavaScript. `Math.sin` peut différer au dernier bit d'un navigateur à l'autre : ne pas comparer deux appareils bit à bit.
+
 Tout changement incompatible devra augmenter la version. Des tests figent les octets de chaque version.
 
 ## Formes et polices, version 1

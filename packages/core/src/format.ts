@@ -90,7 +90,7 @@ export interface CompactResult {
   readonly maxError: number;
 }
 
-interface Layout {
+export interface Layout {
   readonly free: boolean;
   readonly square: boolean;
   readonly bits: number;
@@ -109,15 +109,15 @@ const dequantizeAmplitude = (q: number, l: Layout): number => {
 const dequantizePhase = (q: number, l: Layout): number => (q / 2 ** l.bits) * TAU;
 const dequantizeFrequency = (q: number, l: Layout): number => (q / levels(l.frequencyBits)) * l.reference;
 
-const quantizeAmplitude = (a: number, l: Layout): number => {
+export const quantizeAmplitude = (a: number, l: Layout): number => {
   const part = Math.min(1, a / l.peak);
   return Math.round((l.square ? Math.sqrt(part) : part) * levels(l.bits));
 };
-const quantizePhase = (p: number, l: Layout): number => Math.round((p / TAU) * 2 ** l.bits) % 2 ** l.bits;
+export const quantizePhase = (p: number, l: Layout): number => Math.round((p / TAU) * 2 ** l.bits) % 2 ** l.bits;
 const quantizeFrequency = (f: number, l: Layout): number => Math.round((f / l.reference) * levels(l.frequencyBits));
 
 /** Écart maximal causé par la quantification de cette onde pour |t| ≤ duration. */
-function waveError(w: SinusWave, l: Layout, duration: number): number {
+export function waveError(w: SinusWave, l: Layout, duration: number): number {
   const amplitude = dequantizeAmplitude(quantizeAmplitude(w.amplitude, l), l);
   const turn = Math.abs(w.phase - dequantizePhase(quantizePhase(w.phase, l), l));
   const phase = Math.min(turn, TAU - turn);

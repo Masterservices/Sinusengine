@@ -10,6 +10,7 @@ npm test        # tests, dont la comparaison avec le code d'origine
 npm run check   # types
 npm run build   # produit les dossiers dist/
 npm run bench         # performances du Core
+npm run bench:formats # pertes et tailles des formats
 npm run bench:fonts   # fidélité et taille des polices
 npm run fonts         # reconvertit les polices dans fonts/
 npm run specimen      # produit la page de test apps/specimen/dist/index.html

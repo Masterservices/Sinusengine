@@ -1,6 +1,6 @@
 # Questions ouvertes
 
-Aucune ne bloque M2.
+Aucune ne bloque M3.
 
 ## Q1 — Où se trouve `ecris()` ?
 
@@ -22,16 +22,7 @@ Aucune ne bloque M2.
 - **Conséquences :** (a) réversible ; (b) les versions déjà diffusées restent libres ; (c) situation actuelle, à écrire clairement.
 - **Blocage :** non.
 
-## Q4 — Lancer les tests automatiquement sur GitHub ?
-
-- **Jalon :** tous
-- **Question :** ajouter un fichier GitHub Actions qui lance types, compilation et tests à chaque envoi ?
-- **Pourquoi :** les tests ne tournent aujourd'hui qu'à la main.
-- **Choix :** (a) oui ; (b) non.
-- **Recommandation :** (a).
-- **Conséquences :** (a) une erreur est signalée dès l'envoi ; si le dépôt devient privé, les minutes gratuites sont limitées ; (b) rien ne change.
-- **Blocage :** non.
-
 # Questions résolues
 
 - **Q2 — Où construire le lecteur PDF ?** Dans `Sinusengine`. Voir D9.
+- **Q4 — Tests automatiques sur GitHub ?** Oui. Voir D13.

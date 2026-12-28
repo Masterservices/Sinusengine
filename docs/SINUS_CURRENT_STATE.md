@@ -1,11 +1,12 @@
 # État actuel
 
-Au 28 décembre 2026, après M1. Détails et preuves dans [SINUS_AUDIT.md](SINUS_AUDIT.md).
+Au 28 décembre 2026, après M2. Détails et preuves dans [SINUS_AUDIT.md](SINUS_AUDIT.md).
 
 ## Ce qui fonctionne
 
 - Calculer, échantillonner, composer, transformer et analyser des signaux.
 - Enregistrer et relire un signal, exactement (Precision) ou avec une erreur annoncée (Compact).
+- Échanger des ondes de 3 octets avec le code d'origine.
 - Joindre des métadonnées à un signal et les garder dans le format Precision.
 - Convertir des contours en ondes, les transformer, les simplifier, les exporter en SVG.
 - Composer un texte en lignes et paragraphes avec deux polices, cinq styles et une animation continue, dans un canvas ou en SVG.
@@ -14,7 +15,6 @@ Au 28 décembre 2026, après M1. Détails et preuves dans [SINUS_AUDIT.md](SINUS
 
 - Modules Audio, Motion et Composition ; outils de Studio.
 - Lecteur PDF, extraction de texte, RSVP, tempo.
-- Écriture du format de 3 octets.
 - Ligatures, écritures non latines, écriture de droite à gauche.
 - Lecture des fichiers `.sin` complets (couleurs, dégradés, découpes).
 
@@ -24,8 +24,9 @@ Au 28 décembre 2026, après M1. Détails et preuves dans [SINUS_AUDIT.md](SINUS
 npm ci
 npm run check       # types
 npm run build       # compilation
-npm test            # 60 tests
+npm test            # 67 tests
 npm run bench       # performances du Core
+npm run bench:formats # pertes, tailles et stabilité
 npm run bench:fonts # fidélité des polices
 npm run specimen    # page de test
 ```

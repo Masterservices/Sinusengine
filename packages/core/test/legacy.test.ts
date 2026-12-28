@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
-import { decodeLegacyWaves, fromRadianSeries, sample, TAU, wave } from "../src/index.ts";
+import { bound, decodeLegacyWaves, encodeLegacyWaves, fromRadianSeries, sample, TAU, transform, wave } from "../src/index.ts";
 import type { SinusSignal } from "../src/index.ts";
-import { random } from "./helpers.ts";
+import { random, randomSignal } from "./helpers.ts";
 
 /* On exécute le code d'origine, sans le modifier, et on compare. */
 interface Legacy {
@@ -48,4 +48,37 @@ test("un arc de cosinus de onde.js est un signal ordinaire", () => {
   const evaluate = internal<(L: number[], t: number) => number>("sv")(arc, 0.7);
   const signal: SinusSignal = { waves: arc.map((amplitude, k) => ({ frequency: k / TAU, amplitude, phase: Math.PI / 2 })) };
   near(sample(signal, 0.7), evaluate);
+});
+
+test("le format de 3 octets respecte l'erreur annoncée, et onde.js le relit", () => {
+  const next = random(22);
+  for (let i = 0; i < 50; i++) {
+    // Rechargée à chaque tour : la fonction d'origine garde sa position de lecture entre deux appels.
+    const dt = internal<(b: Uint8Array, n: number) => number[]>("dt");
+    const signal = transform(randomSignal(next, 12, true), { timeScale: 1 / TAU, gain: 0.3 });
+    const { bytes, maxError } = encodeLegacyWaves(signal);
+    assert.ok(bytes.length <= 3 * 13);
+    assert.ok(maxError < 0.03 * bound(signal));
+    const series = dt(bytes, bytes.length / 3);
+    for (let t = -3; t < 20; t += 0.37) {
+      const value = sample(signal, t);
+      assert.ok(Math.abs(sample(decodeLegacyWaves(bytes), t) - value) <= maxError);
+      assert.ok(Math.abs(legacy.so(series, t) - value) <= maxError);
+    }
+  }
+});
+
+test("relire puis réécrire des ondes de 3 octets rend les mêmes octets", () => {
+  const next = random(23);
+  const bytes = Uint8Array.from({ length: 60 }, (_, i) =>
+    i % 3 === 0 ? i / 3 + 1 : i % 3 === 1 ? 1 + Math.floor(next() * 255) : Math.floor(next() * 256));
+  assert.deepEqual(encodeLegacyWaves(decodeLegacyWaves(bytes)).bytes, bytes);
+});
+
+test("le format de 3 octets refuse ce qu'il ne peut pas représenter", () => {
+  const w = { frequency: 5 / TAU, amplitude: 1, phase: 0 };
+  assert.equal(encodeLegacyWaves({ waves: [] }).bytes.length, 0);
+  for (const bad of [{ frequency: 5.5 / TAU }, { frequency: 256 / TAU }, { amplitude: 1.7 }, { phase: NaN }]) {
+    assert.throws(() => encodeLegacyWaves({ waves: [{ ...w, ...bad }] }), RangeError);
+  }
 });

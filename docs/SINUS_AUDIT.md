@@ -30,7 +30,7 @@ Ce code a été écrit avant la spécification par jalons. Il couvre une partie 
 
 ## Fonctions mathématiques
 
-- **Vérifié.** Le Core calcule `a·sin(2πft + p)` en flottants 64 bits, retire les tours entiers avant la multiplication par 2π et reste précis à t = 10⁹.
+- **Vérifié.** Le Core calcule `a·sin(2πft + p)` en flottants 64 bits, retire les tours entiers avant la multiplication par 2π. *Corrigé en M2 : l'erreur grandit avec f·t. À t = 10⁹, elle reste nulle ou presque si f·t est exact, mais atteint 2·10⁻⁵ de l'amplitude pour des fréquences quelconques jusqu'à 40.*
 - **Vérifié.** Le code d'origine calcule `a·sin(f·t + p)`, avec f en radians. La conversion est explicite et testée contre l'original.
 - **Vérifié.** `encodeShape` en mode `legacy` rend les mêmes octets que l'original sur 460 glyphes et 300 tracés au hasard.
 

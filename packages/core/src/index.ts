@@ -8,5 +8,6 @@ export { analyze } from "./analyze.ts";
 export type { AnalyzeOptions } from "./analyze.ts";
 export { deserialize, encodeCompact, FORMAT_VERSION, serialize } from "./format.ts";
 export type { CompactOptions, CompactResult, PrecisionOptions } from "./format.ts";
-export { decodeLegacyWaves, fromRadianSeries } from "./legacy.ts";
+export { decodeLegacyWaves, encodeLegacyWaves, fromRadianSeries } from "./legacy.ts";
 export { ByteReader, ByteWriter } from "./bytes.ts";
+export type { LegacyWavesResult } from "./legacy.ts";

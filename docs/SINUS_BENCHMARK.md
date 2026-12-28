@@ -8,14 +8,14 @@ Node v22.24.0, linux x64
 
 | Opération | Durée médiane (ms) | Millions d'ondes/s |
 | --- | ---: | ---: |
-| sample, 4096 instants × 32 ondes | 2.679 | 49 |
-| sampleRange, même travail | 0.427 | 307 |
-| analyze, 256 échantillons, 128 harmoniques | 0.160 |  |
-| serialize, 32 ondes | 0.0143 |  |
-| deserialize Precision | 0.0174 |  |
-| encodeCompact harmonique | 0.095 |  |
-| encodeCompact libre | 4.008 |  |
-| deserialize Compact | 0.0290 |  |
+| sample, 4096 instants × 32 ondes | 2.644 | 50 |
+| sampleRange, même travail | 0.400 | 328 |
+| analyze, 256 échantillons, 128 harmoniques | 0.164 |  |
+| serialize, 32 ondes | 0.0097 |  |
+| deserialize Precision | 0.0050 |  |
+| encodeCompact harmonique | 0.099 |  |
+| encodeCompact libre | 6.777 |  |
+| deserialize Compact | 0.0289 |  |
 
 Taille pour 32 ondes, en-tête compris
 
@@ -34,6 +34,42 @@ Taille pour 32 ondes, en-tête compris
 | Compact libre sur ±10, tolérance 0.0001 | 9.5e-5 | 249 | 7.8 |
 
 Les tailles concernent 32 ondes aléatoires. Les 29 à 31 octets d'en-tête pèsent lourd sur les petits signaux.
+
+## Format de 3 octets et stabilité
+
+Produites par `npm run bench:formats`, avec des signaux aléatoires reproductibles.
+
+Fréquences entières, 200 signaux par ligne. Erreurs en part de la somme des amplitudes ; tailles moyennes, en-tête compris.
+
+| Ondes | Erreur observée, médiane (3 octets) | Erreur observée, pire (3 octets) | Octets (3 octets) | Octets (Compact, même garantie) | Octets (Precision 64) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 4 | 0.91 % | 1.80 % | 15 | 43 | 111 |
+| 16 | 0.57 % | 0.90 % | 43 | 71 | 399 |
+| 64 | 0.28 % | 0.44 % | 100 | 129 | 1551 |
+
+Fréquences réelles, 16 ondes : fréquence arrondie à l'entier, comme l'exige le format de 3 octets, face à Compact avec une tolérance de 1 %.
+
+| Durée (unités de t) | Erreur médiane (arrondi) | Erreur médiane (Compact) | Octets (Compact) |
+| ---: | ---: | ---: | ---: |
+| 0.1 | 0.51 % | 0.18 % | 81 |
+| 1 | 7.49 % | 0.32 % | 88 |
+| 10 | 75.79 % | 0.41 % | 95 |
+
+Stabilité : pire erreur de `sample` face à un calcul de phase exact, 500 signaux d'une onde, fréquences jusqu'à 40.
+
+| Durée jusqu'à | Erreur / amplitude |
+| ---: | ---: |
+| 1 | 2.1e-14 |
+| 1 000 | 1.3e-11 |
+| 1 000 000 | 2.3e-8 |
+| 1 000 000 000 | 1.8e-5 |
+
+Ce qu'il faut en retenir :
+
+- Avec des fréquences entières, 3 octets par onde suffisent pour une erreur observée de moins de 2 %.
+- À garantie égale, Compact n'écrit pas plus d'octets par onde. Sa différence de taille, 28 à 29 octets, est son en-tête : version, échelle et décalage.
+- Avec des fréquences réelles, l'arrondi rend le signal faux en quelques unités de t. `encodeLegacyWaves` les refuse donc.
+- L'erreur de calcul est d'environ 2π·|f·t|·10⁻¹⁶ fois l'amplitude. Elle est inaudible et invisible aux durées d'un son, d'une animation ou d'une page.
 
 ## Glyphes et polices
 

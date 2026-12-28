@@ -38,7 +38,7 @@ test("le Core n'utilise ni page web, ni hasard, ni horloge", () => {
 test("l'API publique du Core ne change pas par accident", () => {
   assert.deepEqual(Object.keys(core).sort(), [
     "ByteReader", "ByteWriter", "FORMAT_VERSION", "TAU", "analyze", "assertFinite", "assertMetadata", "bound", "canonicalize",
-    "compose", "decodeLegacyWaves", "deserialize", "encodeCompact", "fromRadianSeries", "normalize", "rms", "sample",
+    "compose", "decodeLegacyWaves", "deserialize", "encodeCompact", "encodeLegacyWaves", "fromRadianSeries", "normalize", "rms", "sample",
     "sampleRange", "serialize", "transform", "wave",
   ]);
 });
