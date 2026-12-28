@@ -12,7 +12,8 @@ export const VARIANTS = 4;
 export class GlyphOutlines {
   readonly font: SinusFont;
   readonly style: TextStyle;
-  readonly #base = new Map<string, Polyline[]>();
+  /** Tracés avant ondulation. Partagés entre les phases d'une même animation. */
+  #base = new Map<string, Polyline[]>();
   readonly #styled = new Map<string, Polyline[]>();
 
   constructor(font: SinusFont, style: TextStyle) {
@@ -21,12 +22,12 @@ export class GlyphOutlines {
     this.style = style;
   }
 
-  /** Même police et mêmes tracés de départ, autre phase : le moyen rapide d'animer. */
+  /** Même police et mêmes tracés de départ, autre phase. */
   withPhase(phase: number): GlyphOutlines {
     const { undulation } = this.style;
     if (!undulation) return this;
     const next = new GlyphOutlines(this.font, { ...this.style, undulation: { ...undulation, phase } });
-    this.#base.forEach((lines, key) => next.#base.set(key, lines));
+    next.#base = this.#base;
     return next;
   }
 
@@ -43,6 +44,11 @@ export class GlyphOutlines {
       this.#styled.set(key, lines);
     }
     return lines;
+  }
+
+  /** Tracés dans le style, avant ondulation. */
+  still(id: number, tolerance = 0.0005): readonly Polyline[] {
+    return this.#exact(id, tolerance);
   }
 
   #exact(id: number, tolerance: number): Polyline[] {
