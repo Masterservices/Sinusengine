@@ -33,8 +33,8 @@ D29 à D31 dans [DECISIONS.md](../DECISIONS.md).
 | Hermes, sous Linux | Expo 54 (React Native 0.81.5) | 7 sur 7 |
 | Hermes, sous Linux | Expo 58 (React Native 0.88.2) | 7 sur 7 |
 | Navigateur | Les six pages et leurs réglages | Aucune erreur |
-| Android 15 simulé | Six pages affichées, contrôles de calcul | 20 sur 20 |
-| iPhone 16e simulé, iOS 26.2 | Six pages affichées, contrôles de calcul | 20 sur 20 |
+| Android 15 simulé | Six pages affichées et regardées, contrôles de calcul | 20 sur 20 |
+| iPhone 16e simulé, iOS 26.2 | Compilation, démarrage, polices lues, contrôles de calcul | 20 sur 20, au commit `7c3851d`. Captures faites, mais pas encore regardées |
 | Blocage de la publication | Licence actuelle, nom vide, nom d'exemple | Bloquée, bloquée, autorisée |
 
 Le blocage a été essayé en lançant sa vérification seule. L'action de publication, elle, n'a pas été lancée.
@@ -56,7 +56,7 @@ Aucun n'a été fait. La liste est dans [les essais mobiles](../MOBILE_TESTS.md#
 ## 6. Problèmes et limites
 
 - Le premier essai Android a échoué deux fois avant de démarrer : outils de GitHub trop anciens, puis chemin manquant. Aucun défaut du moteur.
-- GitHub manque parfois de Mac : un essai iPhone peut être annulé sans avoir commencé. Il suffit de le relancer.
+- GitHub manque parfois de Mac : un essai iPhone peut être annulé sans avoir commencé. C'est arrivé deux fois sur trois aujourd'hui. Il suffit de le relancer.
 - Les simulateurs ne couvrent qu'Expo 58, une version d'Android et une d'iOS.
 - Essayer sur un téléphone demande aujourd'hui un ordinateur.
 

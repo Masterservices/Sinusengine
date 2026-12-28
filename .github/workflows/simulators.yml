@@ -65,17 +65,6 @@ jobs:
           adb logcat -d -s ReactNativeJS:V AndroidRuntime:E | tee captures/android.txt
           ! grep -E "SINUS_ERREUR|FATAL" captures/android.txt
           grep -qE "Contrôles : ([0-9]+) sur \1 identiques" captures/android.txt
-      - name: TEMPORAIRE captures dans le journal
-        if: always()
-        run: |
-          python3 -m venv v && v/bin/pip -q install pillow
-          v/bin/python - <<'PY'
-          import glob, io, base64
-          from PIL import Image
-          for f in sorted(glob.glob("captures/*.png")):
-              m = Image.open(f).convert("RGB"); m = m.resize((330, m.height * 330 // m.width)); b = io.BytesIO(); m.save(b, "JPEG", quality=55)
-              print("IMG", f.split("/")[1], base64.b64encode(b.getvalue()).decode())
-          PY
       - if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -122,17 +111,6 @@ jobs:
           cat captures/ios.txt
           ! grep SINUS_ERREUR captures/ios.txt
           grep -qE "Contrôles : ([0-9]+) sur [0-9]+ identiques" captures/ios.txt
-      - name: TEMPORAIRE captures dans le journal
-        if: always()
-        run: |
-          python3 -m venv v && v/bin/pip -q install pillow
-          v/bin/python - <<'PY'
-          import glob, io, base64
-          from PIL import Image
-          for f in sorted(glob.glob("captures/*.png")):
-              m = Image.open(f).convert("RGB"); m = m.resize((330, m.height * 330 // m.width)); b = io.BytesIO(); m.save(b, "JPEG", quality=55)
-              print("IMG", f.split("/")[1], base64.b64encode(b.getvalue()).decode())
-          PY
       - if: always()
         uses: actions/upload-artifact@v7
         with:
