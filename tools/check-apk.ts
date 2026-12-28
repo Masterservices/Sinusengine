@@ -109,15 +109,26 @@ for (const moment of ["départ", "après une seconde en avance"]) {
     const count = different(await shot("D’origine", scene), ahead);
     console.log(`Pixels, ${scene}, ${moment} : ${count} différents sur ${ahead.length / 4}`);
     assert.equal(count, 0);
-    if (scene === "Phrase") drawn.push(ahead);
+    drawn.push(ahead);
   }
 }
 capture("7-comparer");
-assert.ok(different(drawn[0]!, drawn[1]!) > 100, "l'image n'a pas bougé : la comparaison ne prouve rien");
+// Six images toutes différentes : aucune capture n'a montré une scène ou un instant déjà vus.
+drawn.forEach((a, i) => drawn.slice(i + 1).forEach((b) => assert.ok(different(a, b) > 100, "deux scènes ou deux instants identiques : la comparaison ne prouve rien")));
 async function shot(method: string, scene: string): Promise<Buffer> {
   tap(screen().get(method), method);
   await sleep(1200);
-  return pixels(screen().get(`Dessin : ${scene}`)!);
+  // Un simulateur lent peut encore montrer la scène précédente : attendre trois captures égales de suite.
+  const box = screen().get(`Dessin : ${scene}`)!;
+  let last = pixels(box);
+  for (let same = 0, tries = 0; same < 2; tries++) {
+    assert.ok(tries < 20, `l'image ne se stabilise pas : ${scene}, ${method}`);
+    await sleep(700);
+    const next = pixels(box);
+    same = next.equals(last) ? same + 1 : 0;
+    last = next;
+  }
+  return last;
 }
 
 async function measure(button: string, seconds: number, name: string): Promise<string> {

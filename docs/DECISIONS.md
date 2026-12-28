@@ -41,3 +41,5 @@ Les choix techniques détaillés sont dans [SINUS_ARCHITECTURE.md](SINUS_ARCHITE
 | D35 | 2026-12-28 | Optimiser le calcul des lettres animées sans changer aucun tracé, avec une comparaison automatique contre l'ancienne méthode | Décision de l'utilisateur | La précision passe avant la vitesse |
 | D36 | 2026-12-28 | Pas de React Native Skia, ni de réduction automatique de qualité, avant l'essai de l'APK sur téléphone | Décision de l'utilisateur | Mesurer d'abord ce que le calcul seul apporte |
 | D37 | 2026-12-28 | Garder l'ancienne méthode dans la démonstration, et lire les durées de dessin fournies par Android | Technique | Comparer avant et après sur le même téléphone. Rien n'est ajouté au moteur |
+| D38 | 2026-12-28 | Mesurer chaque niveau d'optimisation de l'affichage seul : d'abord les mesures, puis le calcul en avance, puis le composant Android | Décision de l'utilisateur | Connaître le gain propre de chacun |
+| D39 | 2026-12-28 | Chronométrer react-native-svg par une copie modifiée, dans l'APK d'essai seulement | Technique | Seule façon de séparer lecture, objets et dessin. Aucune instruction d'origine retirée |

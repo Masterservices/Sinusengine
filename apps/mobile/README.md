@@ -9,7 +9,7 @@ Petite application pour voir et mesurer ce que fait Sinusengine sur Android et i
 | Lettres | Déformation globale et locale des lettres, comparées à l'original |
 | Mouvement | Une scène animée, et des mouvements à combiner |
 | Polices | Votre texte en Literata ou Inter, cinq styles, avec ou sans ligatures |
-| Vitesse | 20 contrôles de calcul, puis la fluidité de trois animations |
+| Vitesse | Trois scènes à comparer à l'œil selon la méthode, 20 contrôles de calcul, et des mesures de fluidité |
 
 ## Sur Android, sans ordinateur
 
@@ -27,11 +27,13 @@ L'application ne demande aucune autorisation, pas même Internet. Elle n'envoie 
 
 ### Faire la mesure
 
-1. Désactiver l'économie d'énergie, et fermer les autres applications.
-2. Ouvrir **Vitesse**, toucher **Mesure complète**, et ne plus toucher l'écran pendant 2 minutes environ. L'écran reste allumé.
-3. Toucher **Partager les résultats**, et les envoyer.
-4. Recommencer une deuxième fois : l'ordre s'inverse, pour vérifier l'effet de la chaleur. Partager aussi ces résultats.
-5. Ajouter ce que vous voyez : saccades dans **Lettres** ou **Mouvement**, réglages difficiles au doigt, téléphone qui chauffe.
+1. Désactiver l'économie d'énergie, fermer les autres applications, débrancher le chargeur.
+2. Ouvrir **Vitesse**, toucher **1. Mesurer chaque étape**, et ne plus toucher l'écran pendant 2 minutes environ. L'écran reste allumé.
+3. Toucher **Partager les résultats** et les envoyer. Une nouvelle mesure efface la précédente.
+4. Laisser le téléphone refroidir 2 minutes. Toucher **2. Comparer le calcul en avance** (1 minute), puis partager.
+5. Refermer l'application, la rouvrir, et refaire les deux mesures dans l'autre ordre : d'abord la 2, puis la 1.
+6. En haut de la page, choisir **Phrase**, mettre **Animation** sur oui, et passer de **Actuelle** à **Calcul en avance**. Dire si une différence se voit.
+7. Ajouter ce que vous voyez : saccades dans **Lettres** ou **Mouvement**, réglages difficiles au doigt, téléphone qui chauffe.
 
 Les résultats restent affichés tant que l'application est ouverte. La fermer les efface.
 
@@ -55,7 +57,7 @@ Il faut un ordinateur avec Node 22.18 ou plus récent, sur le même Wi-Fi que le
    npx expo start --no-dev --minify
    ```
 3. Lire le QR code affiché, avec Expo Go sur Android ou l'appareil photo sur iPhone.
-4. Ouvrir **Vitesse**, appuyer sur **Mesure complète**, puis sur **Partager les résultats**.
+4. Ouvrir **Vitesse**, appuyer sur **2. Comparer le calcul en avance**, puis sur **Partager les résultats**.
 
 `--no-dev --minify` évite le mode développement, plus lent, qui fausserait les mesures.
 
@@ -67,6 +69,8 @@ Il faut un ordinateur avec Node 22.18 ou plus récent, sur le même Wi-Fi que le
 
 - `npm run demo:install` est à relancer après chaque changement du moteur : la démonstration utilise le paquet assemblé.
 - `src/methods.ts` garde l'ancienne méthode de calcul, pour la comparer aux optimisations.
+- `src/player.ts` enchaîne les images, avec ou sans calcul en avance.
+- `tools/probe.ts` ajoute un chronomètre à react-native-svg, dans l'APK d'essai seulement. Ailleurs, ces durées manquent.
 - `modules/frame-times/` lit les durées de dessin d'Android. Absent dans Expo Go et sur iPhone : ces mesures n'y apparaissent pas.
 - `src/checks.ts` contient les contrôles, `src/expected.json` leurs résultats de référence.
 - `expo-54/` sert seulement aux tests : la même application avec les dépendances d'Expo 54.

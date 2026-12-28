@@ -145,6 +145,8 @@ Q8 (résultats sur téléphone) dans [OPEN_QUESTIONS.md](../OPEN_QUESTIONS.md).
 
 ## 8. Prochain travail recommandé
 
+Suite donnée dans [le rapport sur l'affichage](M7_RENDERING_PHASES_REPORT.md).
+
 1. Refaire une mesure complète, en ordre normal, pour vérifier le bateau et la variation.
 2. Après accord, essayer dans la démonstration un affichage qui ne passe plus par du texte : petit composant Android propre au projet, ou React Native Skia.
 
