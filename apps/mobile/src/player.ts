@@ -1,9 +1,7 @@
-import type { Frame } from "./methods";
-
 /** Une image prête, et l'instant de l'animation qu'elle représente. */
-export interface Ready {
+export interface Ready<T> {
   readonly t: number;
-  readonly frames: Frame[];
+  readonly frames: T;
 }
 
 export interface Player {
@@ -20,10 +18,10 @@ export interface Player {
  * Si elle n'est pas prête au rafraîchissement, la montrer dès qu'elle l'est : attendre le suivant gâcherait du temps.
  * L'image est la même fonction du temps dans les deux cas ; seul change le moment où elle est calculée.
  */
-export function play({ from = 0, ahead, make, show }: { from?: number; ahead: boolean; make: (t: number) => Frame[]; show: (ready: Ready, now: number) => void }): Player {
+export function play<T>({ from = 0, ahead, make, show }: { from?: number; ahead: boolean; make: (t: number) => T; show: (ready: Ready<T>, now: number) => void }): Player {
   const start = performance.now();
   const clock = (now: number) => from + (now - start) / 1000;
-  let ready: Ready | null = null;
+  let ready: Ready<T> | null = null;
   let [last, interval, latest] = [start, 1 / 60, from];
   let stopped = false;
   let late = false;

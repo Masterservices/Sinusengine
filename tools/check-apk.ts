@@ -1,7 +1,7 @@
 /*
  * node tools/check-apk.ts demo.apk captures/ : essaie l'APK sur l'Android branché ou simulé, comme le ferait une personne.
  * Installation, ouverture par l'icône, passage par les six pages au toucher, comparaison des méthodes au pixel près,
- * mesures, puis retour aux résultats.
+ * mesures, retour aux résultats, puis panne provoquée du composant natif.
  */
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -113,9 +113,9 @@ for (const [i, page] of PAGES.entries()) {
 // Les méthodes, page immobile, à deux instants. Le bouton garde sa place : on l'arrête sans relire la page, qui bouge.
 const drawn: Buffer[] = [];
 const toggle = screen().get("Animation : non");
-for (const moment of ["départ", "après une seconde en avance"]) {
+for (const moment of ["départ", "après une seconde de composant natif"]) {
   if (moment !== "départ") {
-    tap(screen().get("Calcul en avance"), "Calcul en avance");
+    tap(screen().get("Composant natif"), "Composant natif");
     await sleep(500);
     tap(toggle, "Animation");
     await sleep(1000);
@@ -124,11 +124,13 @@ for (const moment of ["départ", "après une seconde en avance"]) {
   }
   for (const scene of ["Bateau", "Mot", "Phrase"]) {
     tap(screen().get(scene), scene);
-    const ahead = await shot("Calcul en avance", scene);
-    const count = different(await shot("D’origine", scene), ahead);
-    console.log(`Pixels, ${scene}, ${moment} : ${count} différents sur ${ahead.length / 4}`);
-    assert.equal(count, 0);
-    drawn.push(ahead);
+    const original = await shot("D’origine", scene);
+    for (const method of ["Actuelle", "Calcul en avance", "Composant natif"]) {
+      const count = different(original, await shot(method, scene));
+      console.log(`Pixels, ${scene}, ${moment}, ${method} : ${count} différents sur ${original.length / 4}`);
+      assert.equal(count, 0);
+    }
+    drawn.push(original);
   }
 }
 capture("7-comparer");
@@ -165,8 +167,13 @@ async function measure(button: string, seconds: number, name: string): Promise<s
   assert.match(results, /Contrôles : (\d+) sur \1 identiques/);
   assert.match(results, /exactement comme la version d’origine/);
   assert.match(results, /mémoire Java/);
+  assert.doesNotMatch(results, /échec|non faite|Infinity|NaN/);
   return results;
 }
+const native = await measure("3. Comparer le composant natif (2 min)", 480, "11-natif");
+assert.match(native, /Composant natif : (\d+) coordonnées sur \1 identiques/);
+assert.equal([...native.matchAll(/A contre B, sur ce téléphone : 0 pixel/g)].length, 3);
+assert.equal([...native.matchAll(/B, composant natif : .*composant : calcul .*une seule fois/g)].length, 6);
 const stages = await measure("1. Mesurer chaque étape (2 min)", 420, "8-etapes");
 // Chaque relevé doit réellement fonctionner : une durée nulle trahirait un point de mesure perdu.
 assert.match(stages, /Phrase, animation : .*images affichées par seconde/);
@@ -185,3 +192,16 @@ await sleep(1000);
 await reach("Partager les résultats");
 assert.doesNotMatch(log(), /SINUS_ERREUR|FATAL EXCEPTION/);
 console.log("Résultats conservés, aucune erreur");
+
+// Panne provoquée : l'application doit reprendre seule la méthode actuelle, et dessiner la même image.
+adb("shell", "am", "force-stop", APP);
+adb("logcat", "-c");
+adb("shell", "am", "start", "-W", "-a", "android.intent.action.VIEW", "-d", "sinusdemo://secours", APP);
+await until("retour à la méthode actuelle", 60, () => log().includes("SINUS_SECOURS"));
+await sleep(2500);
+const place = screen().get("Dessin : Phrase");
+assert.ok(place, "dessin introuvable après la panne");
+capture("12-secours");
+assert.equal(different(pixels(place), drawn[2]!), 0);
+assert.doesNotMatch(log(), /SINUS_ERREUR|FATAL EXCEPTION/);
+console.log(`Panne provoquée : ${log().match(/SINUS_SECOURS (.*)/)![1]}. Méthode actuelle reprise, même image`);

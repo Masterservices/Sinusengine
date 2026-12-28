@@ -47,7 +47,8 @@ class FrameTimesModule : Module() {
   /** 1. Durées qu'Android mesure pour chaque image affichée. */
   private val frameListener = Window.OnFrameMetricsAvailableListener { _, metrics, _ ->
     val gpu = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) metrics.getMetric(FrameMetrics.GPU_DURATION) / 1e6 else -1.0
-    val frame = fields.map { metrics.getMetric(it) / 1e6 } + gpu
+    val vsync = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) metrics.getMetric(FrameMetrics.VSYNC_TIMESTAMP) / 1e6 else -1.0
+    val frame = fields.map { metrics.getMetric(it) / 1e6 } + gpu + vsync
     synchronized(frames) { frames.add(frame) }
   }
 

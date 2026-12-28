@@ -2,7 +2,7 @@ import { requireOptionalNativeModule } from "expo";
 
 /** Relevés d'Android, en millisecondes. Une ligne par image, sauf mention contraire. */
 export interface Taken {
-  /** Attente avant l'image, gestes, préparation, mise en place, dessin, synchronisation, ordres, échange, total, carte graphique (-1 avant Android 12). */
+  /** Attente avant l'image, gestes, préparation, mise en place, dessin, synchronisation, ordres, échange, total, carte graphique (-1 avant Android 12), instant (-1 avant Android 8). */
   readonly frames: number[][];
   /** Application de l'image par React Native : durée, temps réel de processeur, lecture du texte, objets du tracé, attente depuis l'envoi. */
   readonly mounts: number[][];

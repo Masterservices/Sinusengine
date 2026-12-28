@@ -36,9 +36,9 @@ function oldPath(lines: readonly Polyline[]): string {
   return lines.map((line) => (line.length ? "M" + line.map((p) => `${number(p[0])} ${number(p[1])}`).join("L") + "Z" : "")).join("");
 }
 
-const INK = "#22252b";
-const SIZE = 60;
-const TOLERANCE = 0.0015;
+export const INK = "#22252b";
+export const SIZE = 60;
+export const TOLERANCE = 0.0015;
 
 export function animation(name: SceneName, method: Method, fonts: Fonts): Animation {
   const toPath = method === "1c" || method === "après" ? (lines: readonly Polyline[]) => polylinesToPathData(lines) : oldPath;

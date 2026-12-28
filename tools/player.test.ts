@@ -2,8 +2,9 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
 import { play } from "../apps/mobile/src/player.ts";
-import type { Ready } from "../apps/mobile/src/player.ts";
+import type { Ready as Shown } from "../apps/mobile/src/player.ts";
 
+type Ready = Shown<{ d: string; fill: string }[]>;
 let clock = 0;
 let callbacks: (() => void)[] = [];
 const real = { now: performance.now, timeout: globalThis.setTimeout };
