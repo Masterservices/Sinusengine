@@ -3,12 +3,54 @@ import { boundsOf } from "./geometry.ts";
 import { flatten } from "./shape.ts";
 import type { WaveShape } from "./shape.ts";
 
+/**
+ * Arrondi à `decimals` chiffres, identique à Number(v.toFixed(decimals)) mais sans passer par du texte.
+ * Loin d'une égalité, les deux choisissent le même entier, et la division par une puissance de dix est
+ * correctement arrondie. Près d'une égalité, ou pour un très grand nombre, toFixed décide.
+ */
+function rounding(decimals: number): (v: number) => number {
+  const scale = 10 ** decimals;
+  return (v) => {
+    const scaled = v * scale;
+    const low = Math.floor(scaled);
+    const rest = scaled - low;
+    if (Math.abs(scaled) < 1e9 && Math.abs(rest - 0.5) > 1e-6) return (rest < 0.5 ? low : low + 1) / scale + 0;
+    return Number(v.toFixed(decimals)) + 0;
+  };
+}
+
 /** Attribut `d` d'un <path>, avec `decimals` chiffres après la virgule. */
 export function polylinesToPathData(lines: readonly Polyline[], closed: (index: number) => boolean = () => true, decimals = 2): string {
-  const number = (v: number) => String(Number(v.toFixed(decimals)) + 0);
-  return lines
-    .map((line, i) => (line.length ? "M" + line.map((p) => `${number(p[0])} ${number(p[1])}`).join("L") + (closed(i) ? "Z" : "") : ""))
-    .join("");
+  const round = rounding(decimals);
+  let data = "";
+  lines.forEach((line, i) => {
+    if (line.length === 0) return;
+    let mark = "M";
+    for (const p of line) {
+      data += mark + round(p[0]) + " " + round(p[1]);
+      mark = "L";
+    }
+    if (closed(i)) data += "Z";
+  });
+  return data;
+}
+
+/** Même texte que polylinesToPathData, depuis des coordonnées à plat x, y, x, y… `ends` : nombre de points à la fin de chaque contour, tous fermés. */
+export function pointsToPathData(points: ArrayLike<number>, ends: ArrayLike<number>, decimals = 2): string {
+  const round = rounding(decimals);
+  let data = "";
+  let at = 0;
+  for (let i = 0; i < ends.length; i++) {
+    const end = ends[i]! * 2;
+    if (at === end) continue;
+    let mark = "M";
+    for (; at < end; at += 2) {
+      data += mark + round(points[at]!) + " " + round(points[at + 1]!);
+      mark = "L";
+    }
+    data += "Z";
+  }
+  return data;
 }
 
 export interface SvgOptions {

@@ -11,5 +11,5 @@ export { deformPoint, deformShape, strain } from "./deform.ts";
 export type { Deformation, PlaneWave } from "./deform.ts";
 export { layerLines, layersToSvg } from "./layers.ts";
 export type { Layer, LayersSvgOptions } from "./layers.ts";
-export { polylinesToPathData, shapeToSvg } from "./svg.ts";
+export { pointsToPathData, polylinesToPathData, shapeToSvg } from "./svg.ts";
 export type { SvgOptions } from "./svg.ts";
