@@ -28,8 +28,12 @@ Node 22.18 ou plus récent est requis pour développer : il exécute le TypeScri
 - [Données des glyphes](docs/SINUS_GLYPH_SPEC.md)
 - [Mesures](docs/SINUS_BENCHMARK.md)
 - [Limites et travaux restants](docs/SINUS_ROADMAP.md)
-- [État des jalons](docs/ROADMAP_STATUS.md), [décisions](docs/DECISIONS.md), [questions ouvertes](docs/OPEN_QUESTIONS.md), [rapports](docs/reports/)
+- [État des jalons](docs/ROADMAP_STATUS.md), [décisions](docs/DECISIONS.md), [questions ouvertes](docs/OPEN_QUESTIONS.md), [rapports](docs/reports/), [plan de livraison](docs/RELEASE_PLAN.md)
 - [Audit M0](docs/SINUS_AUDIT.md) et [état actuel](docs/SINUS_CURRENT_STATE.md)
+
+## Licence
+
+Logiciel propriétaire, tous droits réservés : voir [LICENSE](LICENSE).
 
 Les polices de `fonts/` sont des versions converties de Literata et d'Inter, sous licence SIL Open Font License 1.1 (texte joint à chacune).
 Leur conversion utilise opentype.js, un outil de développement : rien de tel n'est chargé par le moteur.

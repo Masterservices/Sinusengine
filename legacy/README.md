@@ -8,7 +8,7 @@ Les tests exécutent `noyau.js`, `trait.js` et `onde.js` pour vérifier que les 
 | `noyau.js` | Formule, registre de modules, Web Workers | Formule portée dans `packages/core` |
 | `trait.js` | Image ou SVG vers courbes, encodeur `.sin`, exports | Encodeur de courbes porté dans `packages/shape` |
 | `onde.js` | Décodeur et affichage `.sin` | Décodeur de courbes porté dans `packages/shape` |
-| `papier.js` | Lecture des courbes d'un PDF | Affichage fidèle dans le lecteur |
+| `papier.js` | Lecture des courbes d'un PDF | Archive : Lectio est un dépôt séparé |
 | `son.js` | Sons courts | Audio |
 | `film.js` | Vidéo | Motion |
 

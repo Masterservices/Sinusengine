@@ -49,6 +49,7 @@ Ce code a été écrit avant la spécification par jalons. Il couvre une partie 
 - **Vérifié.** Elle contient 38 signes : A à Z, 0 à 9, « - » et « ! ». Ni minuscules, ni accents. Les noms sont mis en capitales et **perdent leurs accents** avant d'être dessinés.
 - **Vérifié.** `lettre()` n'applique aucune onde. L'affiche décale une lettre sur deux d'un bloc, vers le haut ou le bas. C'est un déplacement de la lettre entière, proche du défaut décrit, mais volontaire et sans onde.
 - **Vérifié.** Dans le moteur actuel, la déformation est **locale**. Sur un « g » en style naturel, les points d'une même lettre se déplacent de −0,008 à +0,008 corps, dans les deux sens.
+- **Complété le même jour.** Le titre de Modulo applique bien la même valeur d'onde à toute une lettre. Voir [la recherche d'`ecris()`](ECRIS_SEARCH.md).
 - **Conclusion.** La grille reste utile comme style « trait » en capitales. Elle ne peut pas servir à lire un document.
 
 ## Applications et sources réutilisables, hors dépôt

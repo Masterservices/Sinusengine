@@ -39,7 +39,7 @@ Un style agit sur chaque **point** du tracé, jamais sur la lettre entière : in
 
 ## Évaluation de la grille 4×6
 
-Table `GLY` du module `perseo.js` de Modulo, mesurée le 28 décembre 2026.
+Table `GLY` du module `perseo.js` de Modulo, mesurée le 28 décembre 2026. Rien ne prouve qu'elle soit celle du prototype `ecris()` : voir [la recherche](ECRIS_SEARCH.md).
 
 | Critère | Résultat |
 |---|---|

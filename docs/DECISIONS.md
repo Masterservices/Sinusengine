@@ -23,3 +23,6 @@ Les choix techniques détaillés sont dans [SINUS_ARCHITECTURE.md](SINUS_ARCHITE
 | D17 | 2026-12-28 | Ne pas intégrer la grille 4×6 à Typography | Technique | 38 signes, ni accents ni ponctuation, « O » et « 0 » identiques. Voir [l'évaluation](SINUS_GLYPH_SPEC.md#évaluation-de-la-grille-46) |
 | D18 | 2026-12-28 | Un mouvement est une donnée sans état ; l'application fournit l'instant | Technique | Reproductible, enregistrable en JSON, lisible dans n'importe quel ordre |
 | D19 | 2026-12-28 | Laisser l'ondulation de Typography telle quelle, à côté de la déformation générale de Shape | Technique | Elle est testée et rapide ; la remplacer ne changerait rien au résultat |
+| D20 | 2026-12-28 | Livrer le moteur en un paquet versionné, joint à une GitHub Release du dépôt privé. Jamais sur npm public. Aucun secret dans le code | Décision de l'utilisateur | Lectio doit pouvoir utiliser une version précise et stable |
+| D21 | 2026-12-28 | Licence propriétaire, tous droits réservés, et dépôt privé. L'utilisateur change lui-même la visibilité | Décision de l'utilisateur | Exploitation commerciale. Les polices restent sous leur licence OFL |
+| D22 | 2026-12-28 | Ne pas reconstruire `ecris()` sans accord ; ne pas tenir la grille 4×6 pour sa définition | Décision de l'utilisateur | L'original est introuvable. Voir [la recherche](ECRIS_SEARCH.md) |
