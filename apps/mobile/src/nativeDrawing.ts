@@ -3,7 +3,7 @@ import { requireNativeView, requireOptionalNativeModule } from "expo";
 import type { ViewProps } from "react-native";
 import type { Fonts } from "./checks";
 import { SCENE_NAMES } from "./methods";
-import type { SceneName } from "./methods";
+import type { AnyScene } from "./methods";
 import { compare, nativeScene } from "./nativeScene";
 import type { DrawingData } from "./nativeScene";
 
@@ -51,7 +51,7 @@ export interface Loaded {
 const send = (d: DrawingData) => drawingModule!.load(d.fields, d.parts, d.ends, d.layers, d.colors);
 
 /** Prépare et envoie la scène. Rend null en cas d'échec, après l'avoir signalé. */
-export function loadNative(name: SceneName, fonts: Fonts): Loaded | null {
+export function loadNative(name: AnyScene, fonts: Fonts): Loaded | null {
   if (problem) return null;
   try {
     const a = performance.now();

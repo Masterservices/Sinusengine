@@ -40,6 +40,7 @@ const runner = (print: string) => `import { fontBytes } from "./src/generated/fo
 import { failures, runChecks } from "./src/checks";
 import { differences, SCENE_NAMES } from "./src/methods";
 import { compare } from "./src/nativeScene";
+import { LONG_NAMES } from "./src/longTexts";
 import { SinusFont } from "${NAME}/typography";
 import expected from "./src/expected.json";
 const fonts = { literata: new SinusFont(fontBytes("literata")), inter: new SinusFont(fontBytes("inter")) };
@@ -48,6 +49,7 @@ const results = runChecks(fonts);
 const changed = differences(fonts, Array.from({ length: 25 }, (_, i) => i * 0.37));
 // Les données envoyées au composant Android, contre les mêmes tracés.
 for (const name of SCENE_NAMES) changed.push(...compare(name, fonts, Array.from({ length: 25 }, (_, i) => i * 0.41)).differences);
+for (const name of LONG_NAMES) changed.push(...compare(name, fonts, [1.3]).differences);
 ${print}(JSON.stringify({ results, failed: [...failures(results, expected as any), ...changed] }));
 `;
 

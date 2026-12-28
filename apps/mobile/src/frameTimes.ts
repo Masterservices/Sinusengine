@@ -16,6 +16,17 @@ export interface Taken {
 export const frameTimes = requireOptionalNativeModule<{
   start(): void;
   stop(): Taken;
+  /** Comme `stop`, sans arrêter la mesure. */
+  take(): Taken;
+  /** Mémoire occupée, en octets : Java, native. */
+  heap(): number[];
+  /** Mémoire de toute l'application, en Ko : total, part graphique. */
+  total(): Promise<number[]>;
+  collect(): void;
+  /** Batterie en %, température en °C, branchée. */
+  battery(): number[];
+  /** Dernières fermetures : motif, instant, mémoire en Ko. Vide avant Android 11. */
+  exits(): number[][];
   /** Mémoire Java : octets créés, nettoyages, leur durée, nettoyages bloquants, leur durée. */
   memory(): number[];
   /** Fréquence de l'écran, économie d'énergie (1 ou 0), état thermique. */

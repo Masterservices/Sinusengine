@@ -7,7 +7,7 @@ import expected from "./expected.json";
 import { frameTimes } from "./frameTimes";
 import type { Taken } from "./frameTimes";
 import { animation, differences, image, METHODS, methodsFor, SCENE_NAMES } from "./methods";
-import type { Animation, Frame, Method, SceneName } from "./methods";
+import type { Animation, AnyScene, Frame, Method, SceneName } from "./methods";
 import { checkNative, loadNative, nativeProblem, pixels, reportFailure, startTimes, stopTimes } from "./nativeDrawing";
 import { Picture } from "./Picture";
 import type { Shown } from "./Picture";
@@ -17,11 +17,11 @@ import { Button, INK, Note, Title } from "./ui";
 import { Viewer } from "./Viewer";
 
 const WARM = 500;
-const now = () => performance.now();
+export const now = () => performance.now();
 const number = (v: number) => v.toFixed(1).replace(".", ",");
-const ms = (v: number) => `${number(v)} ms`;
-const at = (list: readonly number[], part: number) => [...list].sort((a, b) => a - b)[Math.min(list.length - 1, Math.floor(list.length * part))] ?? 0;
-const middle = (list: readonly number[]) => at(list, 0.5);
+export const ms = (v: number) => `${number(v)} ms`;
+export const at = (list: readonly number[], part: number) => [...list].sort((a, b) => a - b)[Math.min(list.length - 1, Math.floor(list.length * part))] ?? 0;
+export const middle = (list: readonly number[]) => at(list, 0.5);
 const column = (rows: readonly number[][], ...columns: number[]) => ms(middle(rows.map((row) => columns.reduce((sum, c) => sum + row[c]!, 0))));
 
 const KINDS = {
@@ -32,9 +32,9 @@ const KINDS = {
   témoin: "un triangle, par le même trajet",
   pixels: "comparaison des pixels, A contre B, sur ce téléphone",
 } as const;
-type Kind = keyof typeof KINDS;
-interface Step {
-  readonly scene: SceneName | "Témoin";
+export type Kind = keyof typeof KINDS;
+export interface Step {
+  readonly scene: AnyScene | "Témoin";
   readonly method: Method;
   readonly kind: Kind;
   /** Niveau 1 du diagnostic : calcul en avance. */
@@ -43,7 +43,7 @@ interface Step {
   readonly native: boolean;
   readonly seconds: number;
 }
-type Measured = { readonly rate: number; readonly slowest?: number; readonly text: string };
+export type Measured = { readonly rate: number; readonly slowest?: number; readonly text: string };
 
 /** Chaque mesure répond à une seule question. */
 const PLANS = {
@@ -76,8 +76,8 @@ const title = (plan: Plan, { scene, method, kind, ahead, native }: Step) =>
   plan === "natif" && kind !== "pixels" ? `${scene}, ${native ? "B, composant natif" : kind === "animation" ? "A, méthode actuelle" : "C, affichage seul"}` :
   [scene, ...(plan === "calculs" && kind !== "affichage" ? [METHODS[method]] : plan === "avance" ? [ahead ? "calcul en avance" : "méthode actuelle"] : []), KINDS[kind]].join(", ");
 
-type Memory = { js_totalAllocatedBytes: number; js_numGCs: number; js_gcTime: number };
-const memory = (): Memory | null => {
+export type Memory = { js_totalAllocatedBytes: number; js_allocatedBytes: number; js_numGCs: number; js_gcTime: number };
+export const memory = (): Memory | null => {
   const stats = (globalThis as { HermesInternal?: { getInstrumentedStats?: () => Memory } }).HermesInternal?.getInstrumentedStats?.();
   return typeof stats?.js_totalAllocatedBytes === "number" ? stats : null;
 };
@@ -142,10 +142,12 @@ function androidText({ frames, mounts, samples, drawings }: Taken, seconds: numb
 }
 
 /** Régularité : images de la seconde la plus lente, plus longue attente, part des attentes au-dessous de 30 images par seconde. */
-function steadiness(times: readonly number[]): { slowest: number; text: string } {
+export function steadiness(times: readonly number[]): { slowest: number; text: string } {
   const waits = times.slice(1).map((t, i) => t - times[i]!);
   const whole = Math.floor((times[times.length - 1]! - times[0]!) / 1000);
   const seconds = Array.from({ length: whole }, (_, s) => times.filter((t) => t - times[0]! >= s * 1000 && t - times[0]! < (s + 1) * 1000).length);
+  // Un texte très long peut ne donner qu'une image en plusieurs secondes.
+  if (!waits.length || !seconds.length) return { slowest: 0, text: " ; régularité : trop peu d’images pour la mesurer" };
   const slowest = Math.min(...seconds);
   // Un rafraîchissement dure environ 16,7 ms : deux font 33,3 ms, trois 50 ms.
   return { slowest, text: ` ; régularité : ${slowest} images dans la seconde la plus lente, plus longue attente ${ms(Math.max(...waits))}, ${Math.round((100 * waits.filter((w) => w > 40).length) / waits.length)} % d’attentes de trois rafraîchissements ou plus` };
@@ -157,7 +159,7 @@ const triangle = (i: number): Frame[] => [{ d: `M${100 + i} 100L${300 + i} 100L$
 const label = (scene: Step["scene"]) => `Mesure : ${scene}`;
 
 /** La méthode actuelle puis le composant, aux mêmes instants : les pixels que ce téléphone dessine vraiment. */
-function comparePixels(scene: SceneName, fonts: Fonts, show: (shown: Shown) => void, done: (m: Measured) => void): () => void {
+function comparePixels(scene: AnyScene, fonts: Fonts, show: (shown: Shown) => void, done: (m: Measured) => void): () => void {
   let stopped = false;
   const wait = (time: number) => new Promise((resolve) => setTimeout(resolve, time));
   // L'image demandée peut tarder à paraître : on réessaie, puis on abandonne.
@@ -167,7 +169,7 @@ function comparePixels(scene: SceneName, fonts: Fonts, show: (shown: Shown) => v
       try {
         return await pixels(label(scene), native);
       } catch (e) {
-        if (i === 5) throw e;
+        if (i === 15) throw e;
       }
     }
   };
@@ -196,7 +198,7 @@ function comparePixels(scene: SceneName, fonts: Fonts, show: (shown: Shown) => v
   return () => void (stopped = true);
 }
 
-function Run({ step, fonts, onDone }: { step: Step; fonts: Fonts; onDone: (m: Measured) => void }) {
+export function Run({ step, fonts, onDone }: { step: Step; fonts: Fonts; onDone: (m: Measured) => void }) {
   const [frames, setFrames] = useState<Shown>([]);
   const failed = useRef<(message: string) => void>(() => {});
   const done = useRef(onDone);
@@ -210,8 +212,8 @@ function Run({ step, fonts, onDone }: { step: Step; fonts: Fonts; onDone: (m: Me
   }, [frames]);
   useEffect(() => {
     const { scene, method, kind, ahead, seconds } = step;
-    if (kind === "pixels") return comparePixels(scene as SceneName, fonts, setFrames, (m) => done.current(m));
-    const native = step.native ? loadNative(scene as SceneName, fonts) : null;
+    if (kind === "pixels") return comparePixels(scene as AnyScene, fonts, setFrames, (m) => done.current(m));
+    const native = step.native ? loadNative(scene as AnyScene, fonts) : null;
     const giveUp = (message: string) => done.current({ rate: 0, text: `échec, méthode actuelle à utiliser : ${message}` });
     if (step.native && !native) {
       const id = setTimeout(() => giveUp(nativeProblem()), 0);
@@ -266,7 +268,7 @@ function Run({ step, fonts, onDone }: { step: Step; fonts: Fonts; onDone: (m: Me
         if (ahead && intervals!.length % 20 === 1 && kept.length < 5) kept.push(ready);
         sent.current = now();
         setFrames(ready.frames);
-        if (time - start >= WARM + seconds * 1000) finish();
+        if (time - start >= WARM + seconds * 1000 && intervals!.length) finish();
       },
     });
     player.current = current;
@@ -304,14 +306,14 @@ function Run({ step, fonts, onDone }: { step: Step; fonts: Fonts; onDone: (m: Me
   return <Picture shown={frames} label={label(step.scene)} onFailure={(message) => failed.current(message)} />;
 }
 
-const system = (): string => {
+export const system = (): string => {
   const engine = "HermesInternal" in globalThis ? "Hermes" : "autre moteur JavaScript";
   const version = Platform.OS === "web" ? "navigateur" : Platform.OS === "android" ? `${Platform.constants.Brand} ${Platform.constants.Model}, Android ${Platform.constants.Release}` : `iOS ${Platform.Version}`;
   return `${version}, ${engine}, ${__DEV__ ? "mode développement (plus lent)" : "mode normal"}, densité ${PixelRatio.get()}, démo ${process.env.EXPO_PUBLIC_COMMIT ?? "sans numéro"}`;
 };
 
 /** État du téléphone : une différence entre le début et la fin rend la mesure suspecte. */
-const device = (): string => {
+export const device = (): string => {
   const [rate, saving, heat] = frameTimes?.device() ?? [];
   return rate === undefined ? "sans relevés Android" : `écran ${Math.round(rate)} Hz, économie d’énergie ${saving ? "active" : "inactive"}, état thermique ${heat! < 0 ? "inconnu" : heat} (0 = normal)`;
 };

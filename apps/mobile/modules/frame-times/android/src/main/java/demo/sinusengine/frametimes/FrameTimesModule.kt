@@ -1,6 +1,10 @@
 package demo.sinusengine.frametimes
 
+import android.app.ActivityManager
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
 import android.os.Build
 import android.os.Debug
 import android.os.Handler
@@ -141,6 +145,46 @@ class FrameTimesModule : Module() {
     Function("stop") {
       onScreen { release() }
       mapOf("frames" to taken(frames), "mounts" to taken(mounts), "samples" to taken(samples), "drawings" to Probe.drawings())
+    }
+
+    /** Relevés depuis le dernier appel, sans arrêter la mesure : une animation de dix minutes ne doit pas les accumuler. */
+    Function("take") {
+      mapOf("frames" to taken(frames), "mounts" to taken(mounts), "samples" to taken(samples), "drawings" to Probe.drawings())
+    }
+
+    /** Mémoire occupée, en octets : objets Java, puis mémoire native. */
+    Function("heap") {
+      val runtime = Runtime.getRuntime()
+      listOf((runtime.totalMemory() - runtime.freeMemory()).toDouble(), Debug.getNativeHeapAllocatedSize().toDouble())
+    }
+
+    /** Mémoire de toute l'application, en Ko : total, puis part graphique. Lecture lente, faite à côté de l'affichage. */
+    AsyncFunction("total") {
+      val info = Debug.MemoryInfo()
+      Debug.getMemoryInfo(info)
+      listOf(info.totalPss.toDouble(), info.getMemoryStat("summary.graphics")?.toDoubleOrNull() ?: -1.0)
+    }
+
+    /** Demande un nettoyage Java, pour distinguer la mémoire perdue de celle qui attend d'être rendue. */
+    Function("collect") {
+      Runtime.getRuntime().gc()
+      Runtime.getRuntime().runFinalization()
+      Runtime.getRuntime().gc()
+    }
+
+    /** Batterie en %, température en °C, branchée (1) ou non (0). */
+    Function("battery") {
+      val state = appContext.reactContext?.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+      val read = { name: String -> state?.getIntExtra(name, -1)?.toDouble() ?: -1.0 }
+      listOf(100 * read(BatteryManager.EXTRA_LEVEL) / read(BatteryManager.EXTRA_SCALE), read(BatteryManager.EXTRA_TEMPERATURE) / 10, if (read(BatteryManager.EXTRA_PLUGGED) > 0) 1.0 else 0.0)
+    }
+
+    /** Dernières fermetures de l'application : motif d'Android, instant, mémoire en Ko. Vide avant Android 11. */
+    Function("exits") {
+      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) emptyList<List<Double>>()
+      else (appContext.reactContext?.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)
+        ?.getHistoricalProcessExitReasons(null, 0, 5)
+        ?.map { listOf(it.reason.toDouble(), it.timestamp.toDouble(), it.pss.toDouble()) } ?: emptyList<List<Double>>()
     }
 
     /** Mémoire Java depuis l'ouverture de l'application. */

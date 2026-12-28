@@ -59,14 +59,15 @@ jobs:
           retention-days: 1
 
   check:
-    name: Android ${{ matrix.api }} simulé
+    name: Android ${{ matrix.api }} simulé, ${{ matrix.essai }}
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         api: [29, 35]
+        essai: [pages, limites]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -92,13 +93,13 @@ jobs:
           nohup emulator -avd demo -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
           timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { cat emulator.log; exit 1; }
       - name: Essayer l'application au toucher
-        run: node tools/check-apk.ts a-verifier.apk captures
+        run: node tools/check-apk.ts a-verifier.apk captures ${{ matrix.essai }}
       - if: always()
         run: tools/show-captures.sh captures
       - if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: captures-android-${{ matrix.api }}
+          name: captures-android-${{ matrix.api }}-${{ matrix.essai }}
           path: captures
           retention-days: 14
 

@@ -1,5 +1,5 @@
 /*
- * node tools/check-apk.ts demo.apk captures/ : essaie l'APK sur l'Android branché ou simulé, comme le ferait une personne.
+ * node tools/check-apk.ts demo.apk captures/ [limites] : essaie l'APK sur l'Android branché ou simulé, comme le ferait une personne.
  * Installation, ouverture par l'icône, passage par les six pages au toucher, comparaison des méthodes au pixel près,
  * mesures, retour aux résultats, puis panne provoquée du composant natif.
  */
@@ -12,7 +12,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 const APP = "demo.sinusengine";
 const PAGES = ["Formes", "Ondes", "Lettres", "Mouvement", "Polices", "Vitesse"];
-const [apk, folder] = process.argv.slice(2);
+const [apk, folder, suite] = process.argv.slice(2);
 assert.ok(apk && folder, "usage : check-apk.ts <apk> <dossier>");
 mkdirSync(folder, { recursive: true });
 
@@ -101,6 +101,10 @@ await until("première page", 60, () => pageShown("Formes"));
 await sleep(1500);
 const tabs = screen();
 capture("1-formes");
+if (suite === "limites") {
+  await limits();
+  process.exit(0);
+}
 for (const [i, page] of PAGES.entries()) {
   if (i === 0) continue;
   tap(tabs.get(page), page);
@@ -151,6 +155,71 @@ async function shot(method: string, scene: string): Promise<Buffer> {
     last = next;
   }
   return pixels(box);
+}
+
+/** Étape 0 du plan natif : textes longs, dix minutes, fermetures et réouvertures. */
+async function limits(): Promise<void> {
+  const open = async () => {
+    adb("shell", "am", "start", "-W", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-n", `${APP}/.MainActivity`);
+    await sleep(6000);
+    tap(screen().get("Limites"), "Limites");
+    await until("page Limites", 20, () => pageShown("Limites"));
+    await sleep(1500);
+  };
+  const run = async (name: string, seconds: number): Promise<string> => {
+    adb("logcat", "-c");
+    tap(await reach(name), name);
+    // Moins de lectures du journal pendant une longue mesure.
+    const block = () => log().split("SINUS_RESULTATS").slice(0, -1).find((part) => part.includes(`Mesure « ${name} »`));
+    for (const end = Date.now() + seconds * 1000; !block(); await sleep(5000)) {
+      assert.ok(Date.now() < end, `rien après ${seconds} s : ${name}`);
+      assert.doesNotMatch(log(), /SINUS_ERREUR|FATAL EXCEPTION/);
+      assert.notEqual(adb("shell", `pidof ${APP} || true`).trim(), "", "application fermée pendant la mesure");
+    }
+    const results = [...block()!.matchAll(/SINUS_LIGNE (.*)/g)].map((m) => m[1]!).join("\n");
+    console.log(results);
+    writeFileSync(join(folder!, `limites-${name[0]}.txt`), results + "\n");
+    assert.doesNotMatch(results, /échec|non faite|Infinity|NaN|undefined/);
+    assert.match(results, /Composant natif : (\d+) coordonnées sur \1 identiques/);
+    return results;
+  };
+  await open();
+  const long = await run("1. Textes de plus en plus longs (4 min)", 900);
+  assert.equal([...long.matchAll(/JavaScript contre natif : 0 pixel/g)].length, 5);
+  const lasting = await run("2. Dix minutes d’animation (11 min)", 900);
+  assert.equal([...lasting.matchAll(/^Minute \d+ :/gm)].length, 10);
+  assert.match(lasting, /mises en arrière-plan 0/);
+  assert.match(lasting, /50 montages et démontages/);
+  capture("limites-duree");
+
+  // Une fermeture brutale pendant une mesure : la partie déjà faite doit rester lisible.
+  tap(await reach("1. Textes de plus en plus longs (4 min)"), "textes longs");
+  await sleep(15000);
+  adb("shell", "am", "force-stop", APP);
+  await open();
+  await reach("Partager les limites");
+  const texts = [...screen().keys()];
+  assert.ok(texts.some((t) => /^Ouverture 2 /.test(t)), texts.join("\n"));
+  assert.ok(texts.some((t) => /^Avant l’ouverture 2 : /.test(t)), texts.join("\n"));
+  console.log(texts.filter((t) => /^(Ouverture|Avant)/.test(t)).join("\n"));
+  capture("limites-reouverture");
+  const again = await run("3. Vérifier après réouverture (30 s)", 240);
+  assert.equal([...again.matchAll(/JavaScript contre natif : 0 pixel/g)].length, 3);
+  // Page d'accueil puis retour : l'application continue sans être relancée.
+  adb("shell", "input", "keyevent", "KEYCODE_HOME");
+  await sleep(3000);
+  adb("shell", "am", "start", "-W", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-n", `${APP}/.MainActivity`);
+  await sleep(2500);
+  await run("3. Vérifier après réouverture (30 s)", 240);
+  // Le journal enregistré, lu en faisant défiler jusqu'au bout.
+  const seen = new Set<string>();
+  for (let i = 0; i < 40 && ![...seen].some((t) => /interrompue/.test(t)); i++) {
+    for (const t of screen().keys()) seen.add(t);
+    adb("shell", "input", "swipe", "500", "1700", "500", "700", "300");
+    await sleep(700);
+  }
+  assert.ok([...seen].some((t) => /ouverture 1 : interrompue pendant/.test(t)), "la mesure coupée n'est pas signalée");
+  console.log("Fermetures et réouvertures : résultats conservés, mesure coupée signalée, rendu identique");
 }
 
 async function measure(button: string, seconds: number, name: string): Promise<string> {

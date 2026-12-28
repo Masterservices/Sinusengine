@@ -5,11 +5,12 @@ import { StatusBar } from "expo-status-bar";
 import type { Fonts } from "./checks";
 import { loadFonts } from "./loadFonts";
 import { Animations, Deformations, FontsScreen, Letters, Shapes } from "./screens";
+import { Limits } from "./Limits";
 import { breakOnPurpose } from "./nativeDrawing";
 import { Speed } from "./Speed";
 import { BLUE, INK, Note } from "./ui";
 
-const TABS = { formes: "Formes", ondes: "Ondes", lettres: "Lettres", mouvement: "Mouvement", polices: "Polices", vitesse: "Vitesse" } as const;
+const TABS = { formes: "Formes", ondes: "Ondes", lettres: "Lettres", mouvement: "Mouvement", polices: "Polices", vitesse: "Vitesse", limites: "Limites" } as const;
 type Tab = keyof typeof TABS;
 const isTab = (name: unknown): name is Tab => typeof name === "string" && name in TABS;
 
@@ -62,6 +63,7 @@ export default function App() {
             : tab === "lettres" ? <Letters fonts={ready.fonts} />
             : tab === "mouvement" ? <Animations />
             : tab === "polices" ? <FontsScreen fonts={ready.fonts} />
+            : tab === "limites" ? <Limits fonts={ready.fonts} />
             : <Speed fonts={ready.fonts} auto={ready.auto} rescue={ready.rescue} results={results} onResults={setResults} />}
         </ScrollView>
       </SafeAreaView>

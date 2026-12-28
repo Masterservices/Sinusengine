@@ -7,6 +7,8 @@ import type { Point, Polyline } from "@masterservices/sinusengine/shape";
 import { AnimatedText, GlyphOutlines, layoutText, STYLES } from "@masterservices/sinusengine/typography";
 import type { Fonts } from "./checks";
 import { scene } from "./generated/scene";
+import { LONG_TEXTS } from "./longTexts";
+import type { LongName } from "./longTexts";
 
 export const SCENES = { Bateau: "", Mot: "Soleil", Phrase: "Le soleil se lève sur la mer, et la mer lui répond doucement." } as const;
 export type SceneName = keyof typeof SCENES;
@@ -39,8 +41,11 @@ function oldPath(lines: readonly Polyline[]): string {
 export const INK = "#22252b";
 export const SIZE = 60;
 export const TOLERANCE = 0.0015;
+/** Les trois scènes habituelles, et les textes longs de la page Limites. */
+export type AnyScene = SceneName | LongName;
+export const textOf = (name: AnyScene): { text: string; size: number } => (name in LONG_TEXTS ? LONG_TEXTS[name as LongName] : { text: SCENES[name as SceneName], size: SIZE });
 
-export function animation(name: SceneName, method: Method, fonts: Fonts): Animation {
+export function animation(name: AnyScene, method: Method, fonts: Fonts): Animation {
   const toPath = method === "1c" || method === "après" ? (lines: readonly Polyline[]) => polylinesToPathData(lines) : oldPath;
   if (name === "Bateau") {
     let layers: { lines: Polyline[]; fill: string }[] = [];
@@ -50,7 +55,8 @@ export function animation(name: SceneName, method: Method, fonts: Fonts): Animat
     };
   }
   const style = STYLES.natural;
-  const layout = layoutText(fonts.literata, SCENES[name], { size: SIZE, width: 780, style });
+  const { text: words, size } = textOf(name);
+  const layout = layoutText(fonts.literata, words, { size, width: 780, style });
   const outlines = new GlyphOutlines(fonts.literata, style);
   if (method === "après" || method === "1b") {
     const text = new AnimatedText(outlines, layout, TOLERANCE);
@@ -76,7 +82,7 @@ export function animation(name: SceneName, method: Method, fonts: Fonts): Animat
       // Avant, withPhase partait toujours d'un cache vide : un objet neuf refait le même travail.
       const start = method === "1a" ? outlines : new GlyphOutlines(fonts.literata, style);
       const moved = start.withPhase(t * 3);
-      lines = layout.lines.flatMap((line) => line.glyphs.flatMap((g) => moved.get(g.glyph, g.start, TOLERANCE).map((l) => l.map((p) => [p[0] * SIZE + g.x, p[1] * SIZE + line.y] as const))));
+      lines = layout.lines.flatMap((line) => line.glyphs.flatMap((g) => moved.get(g.glyph, g.start, TOLERANCE).map((l) => l.map((p) => [p[0] * size + g.x, p[1] * size + line.y] as const))));
     },
     paths: () => [{ d: toPath(lines), fill: INK }],
   };

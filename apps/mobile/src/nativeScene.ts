@@ -7,8 +7,8 @@ import type { Layer, PlaneWave, Point, Polyline } from "@masterservices/sinuseng
 import { GlyphOutlines, layoutText, STYLES, VARIANTS } from "@masterservices/sinusengine/typography";
 import type { Fonts } from "./checks";
 import { scene } from "./generated/scene";
-import { animation, image, INK, SCENES, SIZE, TOLERANCE } from "./methods";
-import type { SceneName } from "./methods";
+import { animation, image, INK, textOf, TOLERANCE } from "./methods";
+import type { AnyScene } from "./methods";
 
 const TAU = 2 * Math.PI;
 
@@ -33,9 +33,9 @@ function pack(fields: number[], parts: number[], ends: number[], layers: number[
 }
 
 /** Mêmes préparations que AnimatedText. Une lettre répétée n'est envoyée qu'une fois. */
-function textScene(text: string, fonts: Fonts): NativeScene {
+function textScene({ text, size }: { text: string; size: number }, fonts: Fonts): NativeScene {
   const style = STYLES.natural;
-  const layout = layoutText(fonts.literata, text, { size: SIZE, width: 780, style });
+  const layout = layoutText(fonts.literata, text, { size, width: 780, style });
   const outlines = new GlyphOutlines(fonts.literata, style);
   const { amplitude, frequency } = style.undulation!;
   const known = new Map<string, { from: number; lengths: number[] }>();
@@ -53,7 +53,7 @@ function textScene(text: string, fonts: Fonts): NativeScene {
         const turn = (v: number) => TAU * (frequency * v - Math.round(frequency * v)) + angle;
         for (const [x, y] of contours.flat()) {
           const [a, b] = [turn(y), turn(x) + 1];
-          fields!.push(x * SIZE, y * SIZE, SIZE * amplitude * Math.sin(a), SIZE * amplitude * Math.cos(a), SIZE * amplitude * Math.sin(b), SIZE * amplitude * Math.cos(b));
+          fields!.push(x * size, y * size, size * amplitude * Math.sin(a), size * amplitude * Math.cos(a), size * amplitude * Math.sin(b), size * amplitude * Math.cos(b));
         }
       }
       const before = count;
@@ -115,7 +115,7 @@ function boatScene(): NativeScene {
   };
 }
 
-export const nativeScene = (name: SceneName, fonts: Fonts): NativeScene => (name === "Bateau" ? boatScene() : textScene(SCENES[name], fonts));
+export const nativeScene = (name: AnyScene, fonts: Fonts): NativeScene => (name === "Bateau" ? boatScene() : textScene(textOf(name), fonts));
 
 /** Le calcul de Drawing.kt, récrit ici pour vérifier les données envoyées sans téléphone. */
 export function coordinates({ fields, parts, layers }: DrawingData, params: ArrayLike<number>): Float64Array {
@@ -150,7 +150,7 @@ export type Compute = (data: DrawingData, params: readonly number[]) => Float64A
  * Compare chaque nombre, chaque contour et chaque couleur à ceux de l'ancienne méthode (version 82bd262).
  * `differences` est vide si tout est identique.
  */
-export function compare(name: SceneName, fonts: Fonts, times: readonly number[], compute: Compute = coordinates): { count: number; differences: string[] } {
+export function compare(name: AnyScene, fonts: Fonts, times: readonly number[], compute: Compute = coordinates): { count: number; differences: string[] } {
   const { data, params } = nativeScene(name, fonts);
   const old = animation(name, "avant", fonts);
   const differences: string[] = [];
