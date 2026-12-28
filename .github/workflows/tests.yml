@@ -23,4 +23,5 @@ jobs:
       - run: npm test
       - run: npm run specimen
       - run: npm run motion
+      - run: npm run test:demo
       - run: npm run test:package
