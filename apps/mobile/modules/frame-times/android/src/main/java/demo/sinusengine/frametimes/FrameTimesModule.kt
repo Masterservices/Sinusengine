@@ -1,6 +1,5 @@
 package demo.sinusengine.frametimes
 
-import android.os.Debug
 import android.os.Handler
 import android.os.HandlerThread
 import android.view.FrameMetrics
@@ -19,9 +18,7 @@ class FrameTimesModule : Module() {
     FrameMetrics.SYNC_DURATION,
     FrameMetrics.COMMAND_ISSUE_DURATION,
     FrameMetrics.SWAP_BUFFERS_DURATION,
-    FrameMetrics.TOTAL_DURATION,
-    FrameMetrics.UNKNOWN_DELAY_DURATION,
-    FrameMetrics.INPUT_HANDLING_DURATION
+    FrameMetrics.TOTAL_DURATION
   )
   private val frames = ArrayList<List<Double>>()
   private var window: Window? = null
@@ -56,11 +53,6 @@ class FrameTimesModule : Module() {
     Function("stop") {
       onScreen { release() }
       synchronized(frames) { ArrayList(frames) }
-    }
-
-    /** Mémoire Java depuis l'ouverture de l'application : octets créés, nombre de nettoyages, leur durée en millisecondes. */
-    Function("memory") {
-      listOf("art.gc.bytes-allocated", "art.gc.gc-count", "art.gc.gc-time").map { Debug.getRuntimeStat(it).toDoubleOrNull() ?: 0.0 }
     }
 
     /** Un écran qui s'éteint fausserait la mesure. */

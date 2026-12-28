@@ -5,7 +5,6 @@ import { StatusBar } from "expo-status-bar";
 import type { Fonts } from "./checks";
 import { loadFonts } from "./loadFonts";
 import { Animations, Deformations, FontsScreen, Letters, Shapes } from "./screens";
-import { breakOnPurpose } from "./nativeDrawing";
 import { Speed } from "./Speed";
 import { BLUE, INK, Note } from "./ui";
 
@@ -13,15 +12,15 @@ const TABS = { formes: "Formes", ondes: "Ondes", lettres: "Lettres", mouvement: 
 type Tab = keyof typeof TABS;
 const isTab = (name: unknown): name is Tab => typeof name === "string" && name in TABS;
 
-/** Page demandée au lancement. L'essai automatique s'en sert : lien sinusdemo://lettres (ou secours, pour provoquer un échec du nouvel affichage), ou réglage « ecran » sur iOS. */
-async function requested(): Promise<Tab | "secours" | null> {
+/** Page demandée au lancement. L'essai automatique s'en sert : lien sinusdemo://lettres, ou réglage « ecran » sur iOS. */
+async function requested(): Promise<Tab | null> {
   if (Platform.OS === "web") return null;
   const name = Platform.OS === "ios" ? Settings.get("ecran") : (await Linking.getInitialURL())?.split("://")[1];
-  return isTab(name) || name === "secours" ? name : null;
+  return isTab(name) ? name : null;
 }
 
 export default function App() {
-  const [ready, setReady] = useState<{ fonts: Fonts; auto: boolean; rescue: boolean } | null>(null);
+  const [ready, setReady] = useState<{ fonts: Fonts; auto: boolean } | null>(null);
   const [error, setError] = useState("");
   const [tab, setTab] = useState<Tab>("formes");
   const [results, setResults] = useState<string[]>([]);
@@ -32,10 +31,8 @@ export default function App() {
   useEffect(() => {
     Promise.all([loadFonts(), requested()]).then(
       ([fonts, name]) => {
-        const rescue = name === "secours";
-        if (rescue) breakOnPurpose();
-        if (name) setTab(rescue ? "vitesse" : name);
-        setReady({ fonts, auto: name === "vitesse", rescue });
+        if (name) setTab(name);
+        setReady({ fonts, auto: name === "vitesse" });
       },
       (e: unknown) => {
         console.log(`SINUS_ERREUR ${e}`);
@@ -62,7 +59,7 @@ export default function App() {
             : tab === "lettres" ? <Letters fonts={ready.fonts} />
             : tab === "mouvement" ? <Animations />
             : tab === "polices" ? <FontsScreen fonts={ready.fonts} />
-            : <Speed fonts={ready.fonts} auto={ready.auto} rescue={ready.rescue} results={results} onResults={setResults} />}
+            : <Speed fonts={ready.fonts} auto={ready.auto} results={results} onResults={setResults} />}
         </ScrollView>
       </SafeAreaView>
     </SafeAreaProvider>

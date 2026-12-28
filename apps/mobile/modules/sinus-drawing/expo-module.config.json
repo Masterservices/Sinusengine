@@ -1,6 +1,0 @@
-{
-  "platforms": ["android"],
-  "android": {
-    "modules": ["demo.sinusengine.drawing.SinusDrawingModule"]
-  }
-}
