@@ -12,7 +12,7 @@ import { Button, INK, Note, Title } from "./ui";
 const SECONDS = 4;
 const now = () => performance.now();
 const ms = (v: number) => `${v.toFixed(1).replace(".", ",")} ms`;
-const TESTS = ["Scène du bateau", "Phrase qui ondule"] as const;
+const TESTS = ["Scène du bateau", "Mot qui ondule", "Phrase qui ondule"] as const;
 
 type Frame = { readonly d: string; readonly fill: string };
 
@@ -21,7 +21,7 @@ function makeFrame(test: number, fonts: Fonts): (t: number) => Frame[] {
   if (test === 0) {
     return (t) => scene(t).map((layer) => ({ d: polylinesToPathData(layerLines(layer, { tolerance: 0.5 })), fill: layer.fill ?? "none" }));
   }
-  const layout = layoutText(fonts.literata, "Le soleil se lève sur la mer, et la mer lui répond doucement.", { size: 60, width: 780, style: STYLES.natural });
+  const layout = layoutText(fonts.literata, test === 1 ? "Soleil" : "Le soleil se lève sur la mer, et la mer lui répond doucement.", { size: 60, width: 780, style: STYLES.natural });
   const outlines = new GlyphOutlines(fonts.literata, STYLES.natural);
   return (t) => {
     const moved = outlines.withPhase(t * 3);
@@ -35,7 +35,9 @@ function summary(intervals: number[], work: number[]): string {
   const at = (list: number[], part: number) => sorted(list)[Math.min(list.length - 1, Math.floor(list.length * part))]!;
   const total = intervals.reduce((a, b) => a + b, 0);
   const late = intervals.filter((v) => v > 25).length;
-  return `${Math.round((intervals.length * 1000) / total)} images par seconde, calcul ${ms(at(work, 0.5))} (95 % sous ${ms(at(work, 0.95))}), ${Math.round((100 * late) / intervals.length)} % d’images à plus de 25 ms`;
+  const rate = Math.round((intervals.length * 1000) / total);
+  const verdict = rate >= 55 ? "fluide" : rate >= 40 ? "moyen" : "saccadé";
+  return `${verdict}, ${rate} images par seconde, calcul ${ms(at(work, 0.5))} (95 % sous ${ms(at(work, 0.95))}), ${Math.round((100 * late) / intervals.length)} % d’images à plus de 25 ms`;
 }
 
 function Run({ test, fonts, onDone }: { test: number; fonts: Fonts; onDone: (line: string) => void }) {
@@ -69,14 +71,15 @@ function Run({ test, fonts, onDone }: { test: number; fonts: Fonts; onDone: (lin
 
 const system = (): string => {
   const engine = "HermesInternal" in globalThis ? "Hermes" : "autre moteur JavaScript";
-  const version = Platform.OS === "web" ? "navigateur" : Platform.OS === "android" ? `Android ${Platform.constants.Release}` : `iOS ${Platform.Version}`;
-  return `${version}, ${engine}, ${__DEV__ ? "mode développement (plus lent)" : "mode normal"}, densité ${PixelRatio.get()}`;
+  const version = Platform.OS === "web" ? "navigateur" : Platform.OS === "android" ? `${Platform.constants.Brand} ${Platform.constants.Model}, Android ${Platform.constants.Release}` : `iOS ${Platform.Version}`;
+  return `${version}, ${engine}, ${__DEV__ ? "mode développement (plus lent)" : "mode normal"}, densité ${PixelRatio.get()}, démo ${process.env.EXPO_PUBLIC_COMMIT ?? "sans numéro"}`;
 };
 
-export function Speed({ fonts, auto }: { fonts: Fonts; auto: boolean }) {
+/** `results` vit dans App : changer de page n'efface pas la dernière mesure terminée. */
+export function Speed({ fonts, auto, results: saved, onResults }: { fonts: Fonts; auto: boolean; results: readonly string[]; onResults: (lines: string[]) => void }) {
   const [step, setStep] = useState<number | null>(null);
-  const [lines, setLines] = useState<string[]>([]);
-  const add = (line: string) => setLines((all) => [...all, line]);
+  const [current, setCurrent] = useState<string[]>([]);
+  const lines = step === null ? saved : current;
 
   const start = () => {
     const results = runChecks(fonts);
@@ -88,7 +91,7 @@ export function Speed({ fonts, auto }: { fonts: Fonts; auto: boolean }) {
     const b = now();
     const outlines = new GlyphOutlines(fonts.literata, STYLES.reading);
     for (const line of layout.lines) for (const g of line.glyphs) outlines.get(g.glyph, 0, 0.0015);
-    setLines([
+    setCurrent([
       system(),
       failed.length ? `Contrôles : ${failed.length} différence(s) sur ${count} : ${failed.join(", ")}` : `Contrôles : ${count} sur ${count} identiques à l’ordinateur`,
       `Mise en page de 2 000 caractères : ${ms(b - a)} ; premiers tracés : ${ms(now() - b)}`,
@@ -96,28 +99,30 @@ export function Speed({ fonts, auto }: { fonts: Fonts; auto: boolean }) {
     setStep(0);
   };
   const next = (line: string) => {
-    add(line);
-    setStep((s) => (s === null || s + 1 === TESTS.length ? null : s + 1));
+    const all = [...current, line];
+    setCurrent(all);
+    if (step! + 1 < TESTS.length) return setStep(step! + 1);
+    setStep(null);
+    onResults(all);
+    // Lu dans le journal par l'essai automatique sur simulateur.
+    console.log(`SINUS_RESULTATS ${all.join(" | ")}`);
   };
   useEffect(() => {
-    if (auto) start();
+    if (auto && saved.length === 0) start();
     // Au premier affichage seulement.
   }, []);
   const finished = step === null && lines.length > 0;
-  useEffect(() => {
-    // Lu dans le journal par l'essai automatique sur simulateur.
-    if (finished) console.log(`SINUS_RESULTATS ${lines.join(" | ")}`);
-  }, [finished]);
 
   return (
     <>
       <Title>Contrôles et fluidité</Title>
-      <Note>Compare les calculs de cet appareil à ceux d’un ordinateur, puis mesure deux animations pendant {SECONDS} secondes chacune. Ne touchez pas l’écran pendant la mesure.</Note>
+      <Note>Compare les calculs de cet appareil à ceux d’un ordinateur, puis mesure trois animations pendant {SECONDS} secondes chacune. Ne touchez pas l’écran pendant la mesure.</Note>
       <Button label={step === null ? "Mesurer" : `Mesure ${step + 1} sur ${TESTS.length}…`} disabled={step !== null} onPress={start} />
       {step !== null && <Run key={step} test={step} fonts={fonts} onDone={next} />}
       {lines.map((line) => <Text key={line} selectable style={{ fontSize: 15, lineHeight: 22, color: INK }}>{line}</Text>)}
       {finished && <Button label="Partager les résultats" onPress={() => void Share.share({ message: ["Démo Sinus", ...lines].join("\n") }).catch(() => {})} />}
       <Note>« Images par seconde » compte les images préparées par le code. Une saccade de l’affichage lui-même peut lui échapper : fiez-vous aussi à vos yeux.</Note>
+      <Note>Point à l’étude : faire onduler chaque lettre d’une phrase demande beaucoup de calcul. Cette animation n’est pas encore validée sur téléphone.</Note>
     </>
   );
 }

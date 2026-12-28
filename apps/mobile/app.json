@@ -6,8 +6,25 @@
     "version": "0.1.0",
     "orientation": "default",
     "userInterfaceStyle": "light",
-    "ios": { "bundleIdentifier": "demo.sinusengine", "supportsTablet": true },
-    "android": { "package": "demo.sinusengine" },
-    "web": { "bundler": "metro", "output": "single" }
+    "ios": {
+      "bundleIdentifier": "demo.sinusengine",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "demo.sinusengine",
+      "allowBackup": false,
+      "permissions": [],
+      "blockedPermissions": [
+        "android.permission.INTERNET",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.VIBRATE"
+      ]
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    }
   }
 }

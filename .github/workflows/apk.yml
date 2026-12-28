@@ -1,0 +1,131 @@
+# L'application de démonstration en un fichier APK, essayée sur deux Android simulés avant d'être fournie.
+# Ce n'est pas une version de Sinusengine : ni tag, ni Release.
+name: APK de démonstration
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - apps/mobile/**
+      - packages/*/src/**
+      - fonts/**
+      - tools/check-apk.ts
+      - .github/workflows/apk.yml
+
+permissions:
+  contents: read
+
+env:
+  CI: "1"
+  EXPO_NO_TELEMETRY: "1"
+
+jobs:
+  build:
+    name: Compiler
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - run: npm run demo:install
+      - name: Compiler
+        working-directory: apps/mobile
+        run: |
+          export EXPO_PUBLIC_COMMIT="${GITHUB_SHA::7}"
+          npx expo prebuild --platform android --no-install
+          # Téléphones de 64 et 32 bits, plus le simulateur.
+          (cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64 --console=plain -q)
+          mv android/app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/a-verifier.apk"
+      - name: Vérifier le contenu
+        run: |
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          "$tools/apksigner" verify --print-certs a-verifier.apk
+          "$tools/aapt2" dump badging a-verifier.apk | grep -E "^package|sdkVersion|targetSdk|native-code|uses-permission"
+          ls -lh a-verifier.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: a-verifier
+          path: a-verifier.apk
+          retention-days: 1
+
+  check:
+    name: Android ${{ matrix.api }} simulé
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [29, 35]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v8
+        with:
+          name: a-verifier
+      - name: Démarrer le téléphone simulé
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          tools="$ANDROID_HOME/cmdline-tools"
+          # Les outils fournis sont trop anciens pour les images actuelles.
+          (yes || true) 2>/dev/null | "$tools/latest/bin/sdkmanager" --install "cmdline-tools;latest" | tail -n 2
+          export PATH="$tools/latest-2/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          image="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          (yes || true) 2>/dev/null | sdkmanager --install emulator platform-tools "$image" | tail -n 2
+          echo no | avdmanager create avd -n demo -k "$image" -d pixel_6
+          nohup emulator -avd demo -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
+          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { cat emulator.log; exit 1; }
+      - name: Essayer l'application au toucher
+        run: node tools/check-apk.ts a-verifier.apk captures
+      - if: always()
+        run: tools/show-captures.sh captures
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: captures-android-${{ matrix.api }}
+          path: captures
+          retention-days: 14
+
+  deliver:
+    name: Fournir l'APK
+    needs: [build, check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: a-verifier
+      - id: name
+        run: |
+          file="sinus-demo-${GITHUB_SHA::7}.apk"
+          mv a-verifier.apk "$file"
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        id: upload
+        with:
+          path: ${{ steps.name.outputs.file }}
+          archive: false
+          retention-days: 90
+          if-no-files-found: error
+      - env:
+          FILE: ${{ steps.name.outputs.file }}
+          URL: ${{ steps.upload.outputs.artifact-url }}
+        run: |
+          {
+            echo "## [Télécharger $FILE]($URL)"
+            echo "Il faut être connecté à GitHub. Guide : apps/mobile/README.md. Démonstration seulement, pas une version de Sinusengine."
+            echo; echo "SHA-256 : \`$(sha256sum "$FILE" | cut -d ' ' -f 1)\`"
+          } | tee -a "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,65 @@
+# La démonstration compilée et lancée sur un iPhone simulé, avec captures d'écran. Pour Android : apk.yml.
+name: iPhone simulé
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - apps/mobile/**
+      - .github/workflows/iphone.yml
+
+permissions:
+  contents: read
+
+env:
+  CI: "1"
+  EXPO_NO_TELEMETRY: "1"
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run demo:install
+      - name: Compiler l'application
+        working-directory: apps/mobile
+        run: |
+          xcode=$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -n 1)
+          sudo xcode-select -s "$xcode" && xcodebuild -version
+          npx expo prebuild --platform ios
+          cd ios
+          xcodebuild -workspace ./*.xcworkspace -scheme "$(basename ./*.xcworkspace .xcworkspace)" -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            ONLY_ACTIVE_ARCH=NO ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Essayer chaque page
+        run: |
+          mkdir captures
+          phone=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))] | last | .udid')
+          xcrun simctl list devices | grep "$phone" | tee captures/iphone.txt
+          xcrun simctl bootstatus "$phone" -b > /dev/null
+          xcrun simctl install "$phone" "$(ls -d apps/mobile/ios/build/Build/Products/Release-iphonesimulator/*.app)"
+          xcrun simctl spawn "$phone" log stream --level debug --predicate 'eventMessage CONTAINS "SINUS_"' > captures/ios.txt &
+          for page in formes ondes lettres mouvement polices vitesse; do
+            xcrun simctl launch --terminate-running-process "$phone" demo.sinusengine -ecran $page
+            if [ $page = vitesse ]; then
+              for _ in $(seq 60); do grep -q SINUS_RESULTATS captures/ios.txt && break; sleep 2; done
+            else sleep 8; fi
+            xcrun simctl io "$phone" screenshot "captures/ios-$page.png"
+          done
+          kill %1 || true
+          cat captures/ios.txt
+          ! grep SINUS_ERREUR captures/ios.txt
+          grep -qE "Contrôles : ([0-9]+) sur [0-9]+ identiques" captures/ios.txt
+      - if: always()
+        run: tools/show-captures.sh captures
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios
+          path: captures
+          retention-days: 14

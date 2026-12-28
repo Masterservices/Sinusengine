@@ -23,6 +23,11 @@ export default function App() {
   const [ready, setReady] = useState<{ fonts: Fonts; auto: boolean } | null>(null);
   const [error, setError] = useState("");
   const [tab, setTab] = useState<Tab>("formes");
+  const [results, setResults] = useState<string[]>([]);
+  useEffect(() => {
+    // Lu dans le journal par l'essai automatique sur simulateur.
+    if (ready) console.log(`SINUS_PAGE ${tab}`);
+  }, [ready, tab]);
   useEffect(() => {
     Promise.all([loadFonts(), requested()]).then(
       ([fonts, name]) => {
@@ -54,7 +59,7 @@ export default function App() {
             : tab === "lettres" ? <Letters fonts={ready.fonts} />
             : tab === "mouvement" ? <Animations />
             : tab === "polices" ? <FontsScreen fonts={ready.fonts} />
-            : <Speed fonts={ready.fonts} auto={ready.auto} />}
+            : <Speed fonts={ready.fonts} auto={ready.auto} results={results} onResults={setResults} />}
         </ScrollView>
       </SafeAreaView>
     </SafeAreaProvider>
