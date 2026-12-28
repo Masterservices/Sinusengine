@@ -23,7 +23,10 @@
     "motion": "node apps/motion/build.ts",
     "bench:motion": "node --conditions=source packages/motion/bench/motion.bench.ts",
     "package": "node --conditions=source tools/build-package.ts",
-    "test:package": "node --conditions=source --test tools/package.test.ts"
+    "test:package": "node --conditions=source --test tools/package.test.ts",
+    "demo:install": "node --conditions=source tools/mobile.ts",
+    "demo:web": "node --conditions=source tools/mobile.ts web",
+    "test:mobile": "node --conditions=source --test tools/mobile.test.ts"
   },
   "devDependencies": {
     "@fontsource/inter": "^5.3.2",

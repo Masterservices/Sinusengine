@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "Sinus Démo",
+    "slug": "sinusengine-demo",
+    "scheme": "sinusdemo",
+    "version": "0.1.0",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "ios": { "bundleIdentifier": "demo.sinusengine", "supportsTablet": true },
+    "android": { "package": "demo.sinusengine" },
+    "web": { "bundler": "metro", "output": "single" }
+  }
+}

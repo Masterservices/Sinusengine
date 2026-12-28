@@ -1,0 +1,42 @@
+# Le paquet dans une vraie application Expo : assemblage Android et iOS, puis calculs dans Hermes, sous Linux.
+name: Expo et Hermes
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  expo:
+    name: Expo ${{ matrix.sdk }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: ["54", "58"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/mobile/package-lock.json
+            apps/mobile/expo-54/package-lock.json
+      - uses: actions/cache@v6
+        id: hermes
+        with:
+          path: hermes-bin
+          key: hermes-${{ runner.os }}-${{ matrix.sdk }}-${{ hashFiles('tools/build-hermes.sh') }}
+      - run: sudo apt-get update -q && sudo apt-get install -yq libicu-dev ninja-build
+      - if: steps.hermes.outputs.cache-hit != 'true'
+        run: tools/build-hermes.sh ${{ matrix.sdk }} hermes-bin
+      - run: npm ci
+      - run: npm run test:mobile
+        env:
+          SDK: ${{ matrix.sdk }}
+          HERMES: ${{ github.workspace }}/hermes-bin/hermes
