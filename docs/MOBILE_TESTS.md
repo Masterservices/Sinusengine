@@ -13,7 +13,7 @@ Quatre niveaux, du plus rapide au plus proche de la réalité. Chacun prouve des
 
 | Fichier | Quand | Contenu |
 |---|---|---|
-| `tests.yml` | À chaque envoi | Niveau 1 : 113 tests du moteur, 6 du paquet, 4 du calcul en avance |
+| `tests.yml` | À chaque envoi | Niveau 1 : 113 tests du moteur, 6 du paquet, 5 du calcul en avance |
 | `mobile.yml` | À chaque envoi | Niveau 2 : 7 essais avec Expo 54, 7 avec Expo 58 |
 | `apk.yml` | Quand le moteur ou la démonstration change, ou à la demande | Niveau 3 : l'APK fourni, essayé au toucher sur Android 10 et 15 simulés |
 | `iphone.yml` | Quand la démonstration change, ou à la demande | Niveau 3 : iPhone simulé |

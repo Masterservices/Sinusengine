@@ -58,8 +58,14 @@ async function reach(name: string): Promise<Box> {
 
 /** Pixels d'un cadre, tels qu'affichés. */
 function pixels([x1, y1, x2, y2]: Box): Buffer {
-  const raw = execFileSync("adb", ["exec-out", "screencap"], { maxBuffer: 1e8 });
-  const [width, height] = [raw.readUInt32LE(0), raw.readUInt32LE(4)];
+  let raw = Buffer.alloc(0);
+  let [width, height] = [0, 0];
+  // Android 10 simulé renvoie parfois une capture vide ou coupée.
+  for (let i = 0; i < 10 && (raw.length < 12 || raw.length < width * height * 4); i++) {
+    raw = execFileSync("adb", ["exec-out", "screencap"], { maxBuffer: 1e8 });
+    if (raw.length >= 12) [width, height] = [raw.readUInt32LE(0), raw.readUInt32LE(4)];
+  }
+  assert.ok(width > 0 && raw.length >= width * height * 4, "capture d'écran impossible");
   const head = raw.length - width * height * 4;
   return Buffer.concat(Array.from({ length: y2 - y1 }, (_, i) => raw.subarray(head + ((y1 + i) * width + x1) * 4, head + ((y1 + i) * width + x2) * 4)));
 }

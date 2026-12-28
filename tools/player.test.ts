@@ -64,3 +64,21 @@ test("le temps ne recule jamais, même après un blocage", () => {
   player.stop();
   shown.forEach(({ t }, i) => assert.ok(i === 0 || t >= shown[i - 1]!.t));
 });
+
+test("image pas prête à temps : montrée dès qu'elle l'est, une seule fois par rafraîchissement", () => {
+  const shown: number[] = [];
+  const player = play({ ahead: true, make, show: () => shown.push(clock) });
+  const tick = (at: number) => ((clock = at), callbacks.splice(0).forEach((f) => f()));
+  const finish = (at: number) => ((clock = at), player.painted(), tasks.splice(0).forEach((f) => f()));
+  tick(16);
+  tick(32); // rien de prêt
+  finish(38);
+  assert.deepEqual(shown, [16, 38]);
+  finish(44);
+  assert.deepEqual(shown, [16, 38], "la suivante attend le rafraîchissement");
+  tick(48);
+  assert.deepEqual(shown, [16, 38, 48]);
+  player.stop();
+  finish(60);
+  assert.deepEqual(shown, [16, 38, 48], "rien après l'arrêt");
+});
