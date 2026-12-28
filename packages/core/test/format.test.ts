@@ -94,8 +94,8 @@ test("des données abîmées lèvent une RangeError, jamais autre chose", () => 
     for (let n = 0; n < good.length; n++) assert.throws(() => deserialize(good.subarray(0, n)), RangeError);
     assert.throws(() => deserialize(Uint8Array.from([...good, 0])), RangeError);
     const future = good.slice();
-    future[3] = 2;
-    assert.throws(() => deserialize(future), /version 2/);
+    future[3] = 3;
+    assert.throws(() => deserialize(future), /version 3/);
     for (let i = 0; i < 3000; i++) {
       const bad = good.slice();
       bad[Math.floor(next() * bad.length)] = Math.floor(next() * 256);

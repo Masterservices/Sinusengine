@@ -1,5 +1,7 @@
-export { sample, sampleRange, TAU, wave } from "./signal.ts";
+export { assertFinite, sample, sampleRange, TAU, wave } from "./signal.ts";
 export type { SampleRange, SinusSignal, SinusWave } from "./signal.ts";
+export { assertMetadata } from "./metadata.ts";
+export type { JsonValue, Metadata } from "./metadata.ts";
 export { bound, canonicalize, compose, normalize, rms, transform } from "./operations.ts";
 export type { NormalizeOptions, Transform } from "./operations.ts";
 export { analyze } from "./analyze.ts";

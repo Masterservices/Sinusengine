@@ -15,6 +15,7 @@
 | `operations.ts` | Composition, transformation, forme canonique, normalisation |
 | `analyze.ts` | Échantillons vers ondes |
 | `format.ts`, `bytes.ts` | Formats Precision et Compact |
+| `metadata.ts` | Informations libres jointes à un signal |
 | `legacy.ts` | Conversion depuis le code d'origine |
 
 ## Existant : `packages/shape`
@@ -45,6 +46,21 @@
 | `packages/reader-core` : texte, tempo, navigation | rien |
 | `apps/reader` : PWA, extraction du texte par pdf.js | les précédents |
 
+## Frontières et extensions du Core
+
+Des tests font respecter les dépendances permises, l'absence de page web, de hasard et d'horloge dans le Core, et la liste de ses exports.
+
+**Entre dans le Core** ce qui sert à au moins deux modules, se décrit par des nombres et donne toujours le même résultat. **Reste dans un module** ce qui parle de lettres, de formes, de sons ou d'écran.
+
+Pour étendre sans casser :
+
+| Besoin | Moyen |
+|---|---|
+| Joindre une information sans effet sur la courbe | `metadata`, avec une clé par outil (par exemple `{ "studio": { … } }`) |
+| Autre façon de produire des valeurs (enveloppe, bruit, fréquence variable) | Nouveau type et nouvelles fonctions à côté de `SinusSignal`, sans modifier `SinusWave` |
+| Géométrie, texte ou son | Module spécialisé qui utilise les signaux du Core |
+| Nouvelle donnée dans un fichier Precision | Nouveau bloc : numéro pair s'il peut être ignoré, impair s'il est indispensable |
+
 ## Décisions
 
 - **Fréquence en cycles**, comme dans la spécification. Le code d'origine compte en radians ; la conversion est explicite.
@@ -57,13 +73,17 @@
 - **Encodeur vérifié par défaut.** L'original dépassait parfois sa tolérance ; `legacy: true` rend encore ses octets exacts.
 - **Ondulation limitée.** Sa pente reste sous 0,5 : deux points d'une lettre ne peuvent pas se rejoindre, donc aucun trait ne se croise.
 
-## Format binaire du Core, version 1
+## Format binaire du Core
 
 Petit-boutiste. `varuint` : 7 bits par octet, poids faible d'abord. Champs de bits : poids faible d'abord.
 
-En-tête : `"SNS"`, version (1 octet), type (1 octet : 1 = Precision, 2 = Compact).
+En-tête : `"SNS"`, version (1 octet : 1 ou 2 pour Precision, 1 pour Compact), type (1 octet : 1 = Precision, 2 = Compact).
 
 **Precision** : largeur 32 ou 64 (1 octet), nombre d'ondes (`varuint`), offset, puis f, a, p par onde.
+
+La **version 2** ajoute le nombre de blocs (`varuint`), puis pour chacun son numéro, sa longueur (`varuint`) et son contenu. Le bloc 2 contient les métadonnées, en JSON écrit en ASCII. Un lecteur ignore un bloc pair inconnu et refuse un bloc impair inconnu. Un bloc ignoré n'est pas réécrit si le signal est enregistré à nouveau.
+
+Un signal sans métadonnées est toujours écrit en version 1. Les fichiers de version 1 restent lisibles.
 
 **Compact** :
 
@@ -76,7 +96,7 @@ En-tête : `"SNS"`, version (1 octet), type (1 octet : 1 = Precision, 2 = Compac
 
 Avec `q` l'entier lu et `b` son nombre de bits : amplitude = max · x, où x = q / (2^b − 1), ou x² si le drapeau 2 est présent ; phase = 2π · q / 2^b ; fréquence libre = référence · q / (2^b − 1) ; fréquence harmonique = rang · référence.
 
-Tout changement incompatible devra augmenter la version. Des tests figent les octets de la version 1.
+Tout changement incompatible devra augmenter la version. Des tests figent les octets de chaque version.
 
 ## Formes et polices, version 1
 

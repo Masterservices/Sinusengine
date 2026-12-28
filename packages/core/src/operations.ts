@@ -1,7 +1,7 @@
 import { assertFinite, TAU } from "./signal.ts";
 import type { SinusSignal, SinusWave } from "./signal.ts";
 
-/** Additionne des signaux. Les paramètres d'origine sont conservés tels quels. */
+/** Additionne des signaux. Les ondes sont conservées telles quelles ; les métadonnées, propres à chaque signal, ne le sont pas. */
 export function compose(signals: readonly SinusSignal[]): SinusSignal {
   return {
     waves: signals.flatMap((s) => s.waves),
@@ -22,6 +22,8 @@ export interface Transform {
   readonly offset?: number;
 }
 
+const metadataOf = ({ metadata }: SinusSignal) => (metadata === undefined ? {} : { metadata });
+
 /** Rend y(t) = gain · s(timeScale · t + timeShift) + offset, chaque onde étant déphasée de phaseShift. */
 export function transform(signal: SinusSignal, change: Transform): SinusSignal {
   const { gain = 1, timeScale = 1, timeShift = 0, phaseShift = 0, offset = 0 } = change;
@@ -32,6 +34,7 @@ export function transform(signal: SinusSignal, change: Transform): SinusSignal {
       phase: w.phase + TAU * w.frequency * timeShift + phaseShift,
     })),
     offset: (signal.offset ?? 0) * gain + offset,
+    ...metadataOf(signal),
   };
 }
 
@@ -67,7 +70,7 @@ export function canonicalize(signal: SinusSignal): SinusSignal {
     const merged = mergeSameFrequency(group);
     if (merged) waves.push({ frequency, ...merged });
   }
-  return { waves: waves.sort((a, b) => a.frequency - b.frequency), offset };
+  return { waves: waves.sort((a, b) => a.frequency - b.frequency), offset, ...metadataOf(signal) };
 }
 
 function mergeSameFrequency(group: readonly SinusWave[]): { amplitude: number; phase: number } | null {

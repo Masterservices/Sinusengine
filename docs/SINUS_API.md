@@ -10,6 +10,8 @@ const { bytes, maxError } = encodeCompact(signal, { tolerance: 0.001 });
 deserialize(bytes); // le même signal, à maxError près
 ```
 
+Un signal peut porter des `metadata` : un objet JSON simple, sans effet sur la courbe.
+
 `frequency` est en cycles par unité de t, `phase` en radians.
 
 ## Calcul
@@ -25,19 +27,20 @@ deserialize(bytes); // le même signal, à maxError près
 
 | Fonction | Effet |
 |---|---|
-| `compose(signals)` | Somme |
+| `compose(signals)` | Somme. Ne garde pas les métadonnées ; les autres opérations les gardent |
 | `transform(signal, { gain, timeScale, timeShift, phaseShift, offset })` | `gain · s(timeScale · t + timeShift) + offset` |
 | `canonicalize(signal)` | Même courbe, écriture unique et triée |
 | `normalize(signal, { by, target })` | Mise à l'échelle selon `"bound"` (par défaut) ou `"rms"` |
 | `bound(signal)` | Plafond garanti de la valeur absolue |
 | `rms(signal)` | Valeur efficace |
+| `assertFinite(signal)`, `assertMetadata(value)` | Lèvent une erreur si le signal ou les métadonnées sont invalides |
 
 ## Formats
 
 | Fonction | Effet |
 |---|---|
-| `serialize(signal, { bits })` | Precision. 64 bits : exact. 32 bits : arrondi |
-| `encodeCompact(signal, { tolerance, duration, mode })` | Compact. Rend `{ bytes, mode, maxError }` |
+| `serialize(signal, { bits })` | Precision, métadonnées comprises. 64 bits : exact. 32 bits : arrondi |
+| `encodeCompact(signal, { tolerance, duration, mode })` | Compact, sans les métadonnées. Rend `{ bytes, mode, maxError }` |
 | `deserialize(bytes)` | Lit les deux formats |
 
 `encodeCompact` rend le signal sous forme canonique : la courbe est conservée, pas l'ordre des ondes. En mode libre, l'erreur n'est garantie que pour |t| ≤ `duration`.

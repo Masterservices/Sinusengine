@@ -1,3 +1,5 @@
+import type { Metadata } from "./metadata.ts";
+
 /** Une onde : amplitude · sin(2π · frequency · t + phase). */
 export interface SinusWave {
   /** En cycles par unité de t (des hertz si t est en secondes). */
@@ -11,6 +13,8 @@ export interface SinusWave {
 export interface SinusSignal {
   readonly waves: readonly SinusWave[];
   readonly offset?: number;
+  /** Sans effet sur la courbe. */
+  readonly metadata?: Metadata;
 }
 
 export const TAU = 2 * Math.PI;
@@ -22,6 +26,7 @@ export function wave(t: number, frequency: number, amplitude: number, phase: num
   return amplitude * Math.sin(TAU * (cycles - Math.round(cycles)) + phase);
 }
 
+/** Lève une RangeError si un paramètre n'est pas un nombre fini. */
 export function assertFinite(signal: SinusSignal): void {
   if (!Number.isFinite(signal.offset ?? 0)) throw new RangeError("offset doit être un nombre fini");
   signal.waves.forEach((w, i) => {

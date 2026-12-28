@@ -12,3 +12,6 @@ Les choix techniques détaillés sont dans [SINUS_ARCHITECTURE.md](SINUS_ARCHITE
 | D6 | 2026-12-28 | Garder Core, Shape et Typography, écrits avant M0, et combler leurs écarts jalon par jalon | Technique | Règle « préserver le code qui fonctionne » |
 | D7 | 2026-12-28 | Regrouper la documentation dans `docs/` | Spécification | Chemins demandés |
 | D8 | 2026-12-28 | Rédiger la documentation en français | Technique | Langue de travail de l'utilisateur et des documents existants |
+| D9 | 2026-12-28 | Construire le lecteur PDF dans ce dépôt, dans `apps/reader` | Réponse de l'utilisateur à Q2 | Le moteur change encore souvent |
+| D10 | 2026-12-28 | Métadonnées au niveau du signal, en JSON, dans une version 2 de Precision | Technique | Extensible sans dépendance ; les fichiers sans métadonnées restent en version 1 |
+| D11 | 2026-12-28 | Blocs pairs ignorables, impairs indispensables | Technique | Un ancien lecteur ne se trompe jamais en silence |

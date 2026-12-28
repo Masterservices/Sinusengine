@@ -1,4 +1,6 @@
 import { ByteReader, ByteWriter } from "./bytes.ts";
+import { decodeMetadata, encodeMetadata } from "./metadata.ts";
+import type { Metadata } from "./metadata.ts";
 import { bound, canonicalize } from "./operations.ts";
 import { assertFinite, TAU } from "./signal.ts";
 import type { SinusSignal, SinusWave } from "./signal.ts";
@@ -6,11 +8,15 @@ import type { SinusSignal, SinusWave } from "./signal.ts";
 /*
  * En-tête commun : "SNS", version, type.
  *   Precision : largeur des flottants, nombre d'ondes, offset, puis (f, a, p) par onde.
+ *               La version 2 ajoute un nombre de blocs, puis pour chacun : numéro, longueur, contenu.
  *   Compact   : drapeaux, bits par champ, nombre d'ondes, offset, plus grande amplitude, fréquence de référence,
  *               puis les rangs d'harmoniques (mode harmonique) et les champs de bits.
  */
 const MAGIC = [0x53, 0x4e, 0x53] as const;
-export const FORMAT_VERSION = 1;
+/** Version la plus récente que ce code sait lire. */
+export const FORMAT_VERSION = 2;
+/** Un bloc de numéro impair est indispensable : un lecteur qui ne le connaît pas doit refuser. Pair : il l'ignore. */
+const METADATA_BLOCK = 2;
 const PRECISION = 1;
 const COMPACT = 2;
 const FREE = 1;
@@ -24,7 +30,10 @@ export interface PrecisionOptions {
   readonly bits?: 32 | 64;
 }
 
-/** Format Precision : garde les paramètres d'origine, dans leur ordre. */
+/**
+ * Format Precision : garde les paramètres d'origine, dans leur ordre, et les métadonnées.
+ * Sans métadonnées, les octets sont ceux de la version 1, que tous les lecteurs comprennent.
+ */
 export function serialize(signal: SinusSignal, options: PrecisionOptions = {}): Uint8Array {
   const { bits = 64 } = options;
   if (bits !== 32 && bits !== 64) throw new RangeError("bits doit valoir 32 ou 64");
@@ -39,7 +48,8 @@ export function serialize(signal: SinusSignal, options: PrecisionOptions = {}): 
       })),
     });
   }
-  const out = header(PRECISION);
+  const { metadata } = signal;
+  const out = header(PRECISION, metadata === undefined ? 1 : 2);
   out.u8(bits);
   out.varuint(signal.waves.length);
   out.float(signal.offset ?? 0, bits);
@@ -47,6 +57,13 @@ export function serialize(signal: SinusSignal, options: PrecisionOptions = {}): 
     out.float(w.frequency, bits);
     out.float(w.amplitude, bits);
     out.float(w.phase, bits);
+  }
+  if (metadata !== undefined) {
+    const block = encodeMetadata(metadata);
+    out.varuint(1);
+    out.varuint(METADATA_BLOCK);
+    out.varuint(block.length);
+    out.bytes(block);
   }
   return out.finish();
 }
@@ -123,7 +140,7 @@ function isHarmonic(frequency: number, base: number): boolean {
   return rank <= 0xffffffff && rank * base === frequency;
 }
 
-/** Format Compact : quantifie le signal, mis sous forme canonique, sans dépasser l'erreur demandée. */
+/** Format Compact : quantifie le signal, mis sous forme canonique, sans dépasser l'erreur demandée. Les métadonnées sont laissées de côté. */
 export function encodeCompact(signal: SinusSignal, options: CompactOptions = {}): CompactResult {
   assertFinite(signal);
   const total = bound(signal);
@@ -158,7 +175,7 @@ export function encodeCompact(signal: SinusSignal, options: CompactOptions = {})
 
   const { layout, error } = best;
   const kept = waves.filter((w) => quantizeAmplitude(w.amplitude, layout) > 0);
-  const out = header(COMPACT);
+  const out = header(COMPACT, 1);
   out.u8((free ? FREE : 0) | (layout.square ? SQUARE : 0));
   out.u8(layout.bits);
   if (free) out.u8(layout.frequencyBits);
@@ -187,16 +204,17 @@ export function deserialize(data: Uint8Array): SinusSignal {
   const input = new ByteReader(data);
   for (const byte of MAGIC) if (input.u8() !== byte) throw new RangeError("ce ne sont pas des données Sinus");
   const version = input.u8();
-  if (version !== FORMAT_VERSION) throw new RangeError(`version ${version} du format Sinus non prise en charge`);
+  if (version < 1 || version > FORMAT_VERSION) throw new RangeError(`version ${version} du format Sinus non prise en charge`);
   const kind = input.u8();
   if (kind !== PRECISION && kind !== COMPACT) throw new RangeError(`type ${kind} inconnu`);
-  const signal = kind === PRECISION ? readPrecision(input) : readCompact(input);
+  if (kind === COMPACT && version !== 1) throw new RangeError(`version ${version} du format Compact non prise en charge`);
+  const signal = kind === PRECISION ? readPrecision(input, version) : readCompact(input);
   if (input.remaining > 0) throw new RangeError("octets en trop après les données Sinus");
   assertFinite(signal);
   return signal;
 }
 
-function readPrecision(input: ByteReader): SinusSignal {
+function readPrecision(input: ByteReader, version: number): SinusSignal {
   const bits = input.u8();
   if (bits !== 32 && bits !== 64) throw new RangeError("largeur de flottant inconnue");
   const count = readCount(input, 3 * bits);
@@ -206,7 +224,23 @@ function readPrecision(input: ByteReader): SinusSignal {
     amplitude: input.float(bits),
     phase: input.float(bits),
   }));
-  return { waves, offset };
+  const metadata = version >= 2 ? readBlocks(input) : undefined;
+  return metadata === undefined ? { waves, offset } : { waves, offset, metadata };
+}
+
+function readBlocks(input: ByteReader): Metadata | undefined {
+  let metadata: Metadata | undefined;
+  for (let left = input.varuint(); left > 0; left--) {
+    const id = input.varuint();
+    const content = input.bytes(input.varuint());
+    if (id === METADATA_BLOCK) {
+      if (metadata) throw new RangeError("métadonnées en double");
+      metadata = decodeMetadata(content);
+    } else if (id % 2 === 1) {
+      throw new RangeError(`bloc ${id} indispensable mais inconnu : ce fichier demande une version plus récente`);
+    }
+  }
+  return metadata;
 }
 
 function readCompact(input: ByteReader): SinusSignal {
@@ -243,8 +277,8 @@ function readCount(input: ByteReader, bitsPerWave: number): number {
   return count;
 }
 
-function header(kind: number): ByteWriter {
+function header(kind: number, version: number): ByteWriter {
   const out = new ByteWriter();
-  for (const byte of [...MAGIC, FORMAT_VERSION, kind]) out.u8(byte);
+  for (const byte of [...MAGIC, version, kind]) out.u8(byte);
   return out;
 }
