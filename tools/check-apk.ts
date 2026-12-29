@@ -16,6 +16,8 @@ const VARIANTS = ["Référence", "1. Lettres", "1 bis. Lettres, peinte comme la 
 const [apk, folder, suite] = process.argv.slice(2);
 assert.ok(apk && folder, "usage : check-apk.ts <apk> <dossier>");
 mkdirSync(folder, { recursive: true });
+// Sans cela, process.exit coupe les dernières lignes quand la sortie est un tube.
+(process.stdout as unknown as { _handle?: { setBlocking?(on: boolean): void } })._handle?.setBlocking?.(true);
 
 const adb = (...args: string[]) => execFileSync("adb", args, { encoding: "utf8", maxBuffer: 1e8 });
 const log = () => adb("logcat", "-d", "-s", "ReactNativeJS:V", "AndroidRuntime:E");
