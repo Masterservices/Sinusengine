@@ -12,6 +12,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 const APP = "demo.sinusengine";
 const PAGES = ["Formes", "Ondes", "Lettres", "Mouvement", "Polices", "Vitesse"];
+const VARIANTS = ["Référence", "1. Lettres", "1 bis. Lettres, peinte comme la référence", "2. Tracé partagé", "2 bis. Tracé partagé, peint comme la référence", "3. Hors écran"];
 const [apk, folder, suite] = process.argv.slice(2);
 assert.ok(apk && folder, "usage : check-apk.ts <apk> <dossier>");
 mkdirSync(folder, { recursive: true });
@@ -95,6 +96,8 @@ const permissions: string[] = adb("shell", "dumpsys", "package", APP).match(/and
 console.log(`Autorisations : ${[...new Set(permissions)].join(", ") || "aucune"}`);
 assert.ok(!permissions.includes("android.permission.INTERNET"), "l'APK ne doit pas demander Internet");
 
+// Simulateur seulement : laisse lire l'adresse des objets natifs, qu'Android cache aux applications.
+if (suite === "texte") adb("shell", "settings", "put", "global", "hidden_api_policy", "1");
 adb("logcat", "-c");
 console.log(adb("shell", "am", "start", "-W", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-n", `${APP}/.MainActivity`).match(/TotalTime: \d+/)?.[0], "ms");
 await until("première page", 60, () => pageShown("Formes"));
@@ -226,7 +229,6 @@ async function limits(): Promise<void> {
   console.log("Fermetures et réouvertures : résultats conservés, mesure coupée signalée, rendu identique");
 }
 
-const VARIANTS = ["Référence", "1. Lettres", "1 bis. Lettres, peinte comme la référence", "2. Tracé partagé", "2 bis. Tracé partagé, peint comme la référence", "3. Hors écran"];
 
 /** Instants où le système d'affichage a vraiment montré la fenêtre, en ms, lus hors de l'application. Il ne garde que les 128 derniers. */
 function presentedBySystem(into: Set<number>): void {
