@@ -2,6 +2,8 @@
 
 Première étape, seule autorisée, du [plan d'intégration](../NATIVE_INTEGRATION_PLAN.md).
 
+**Suite :** mesures du Huawei et recherche des coûts dans l'[audit des textes longs](M7_LONG_TEXT_AUDIT.md).
+
 ## 1. Objectif
 
 Connaître les limites du prototype Android **tel qu'il est** : durée, longueur du texte, mémoire, fidélité, réouverture.

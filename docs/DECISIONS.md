@@ -45,3 +45,4 @@ Les choix techniques détaillés sont dans [SINUS_ARCHITECTURE.md](SINUS_ARCHITE
 | D39 | 2026-12-28 | Chronométrer react-native-svg par une copie modifiée, dans l'APK d'essai seulement | Technique | Seule façon de séparer lecture, objets et dessin. Aucune instruction d'origine retirée |
 | D40 | 2026-12-28 | Essayer un composant Android natif, dans la démonstration seulement | Décision de l'utilisateur | Viser 30 images par seconde stables pour la phrase, sans changer le moteur ni le rendu |
 | D41 | 2026-12-28 | Autoriser seulement l'étape 0 du plan natif : mesurer les limites du prototype dans la démonstration, puis s'arrêter | Décision de l'utilisateur | Mesurer avant toute architecture définitive |
+| D42 | 2026-12-29 | Auditer les textes longs sur une branche isolée, avec les optimisations à côté de la référence. Aucune n'est intégrée sans accord | Décision de l'utilisateur | Mesurer d'abord, garder 0 pixel différent |

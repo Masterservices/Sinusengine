@@ -11,6 +11,7 @@ Petite application pour voir et mesurer ce que fait Sinusengine sur Android et i
 | Polices | Votre texte en Literata ou Inter, cinq styles, avec ou sans ligatures |
 | Vitesse | Trois scènes à comparer à l'œil selon la méthode, 20 contrôles de calcul, et des mesures de fluidité |
 | Limites | Le composant natif sur dix minutes, avec des textes longs, et après une réouverture |
+| Audit | Le composant de référence contre trois optimisations à l'essai |
 
 ## Sur Android, sans ordinateur
 
@@ -50,6 +51,17 @@ Environ 25 minutes. Il faut l'APK `d1dc27d` ou plus récent.
 6. Toucher **3. Vérifier après réouverture**, puis **Partager les limites** de nouveau.
 
 Si l'application se ferme seule ou se bloque, la rouvrir et partager : elle dit où elle s'est arrêtée. Relancer un essai sans fermer l'application remplace son résultat précédent.
+
+### Audit des textes longs
+
+Il faut l'APK `52321a2` ou plus récent. L'installer par-dessus l'ancien garde les résultats de la page Limites.
+
+1. Ouvrir **Limites** et toucher **Partager les limites** : ce texte dit comment l'essai précédent s'est arrêté.
+2. Débrancher le téléphone chargé, désactiver l'économie d'énergie, fermer les autres applications.
+3. Ouvrir **Audit**, toucher **Comparer les versions**, attendre environ 6 minutes, puis **Partager l'audit**.
+4. Choisir **2 000 caractères** et **Référence**, puis **Dix minutes**. Ne plus toucher le téléphone.
+5. Laisser refroidir 5 minutes, puis recommencer avec **3. Hors écran**. Si possible, faire aussi 250, 500 et 1 000 caractères.
+6. Si l'application se ferme : la rouvrir, aller dans **Audit**, puis partager. Le motif y est écrit.
 
 ### Bon à savoir
 
