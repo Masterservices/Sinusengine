@@ -1,5 +1,5 @@
 /*
- * node tools/check-apk.ts demo.apk captures/ [limites | audit | duree-<caractères>] : essaie l'APK sur l'Android branché ou simulé, comme le ferait une personne.
+ * node tools/check-apk.ts demo.apk captures/ [limites | audit | ecran | cycle | texte | duree-<caractères>] : essaie l'APK sur l'Android branché ou simulé, comme le ferait une personne.
  * Installation, ouverture par l'icône, passage par les six pages au toucher, comparaison des méthodes au pixel près,
  * mesures, retour aux résultats, puis panne provoquée du composant natif.
  */
@@ -105,7 +105,7 @@ if (suite === "limites") {
   await limits();
   process.exit(0);
 }
-if (suite === "audit" || suite?.startsWith("duree-")) {
+if (suite && (["audit", "ecran", "cycle", "texte"].includes(suite) || suite.startsWith("duree-"))) {
   await audit(suite);
   process.exit(0);
 }
@@ -226,6 +226,21 @@ async function limits(): Promise<void> {
   console.log("Fermetures et réouvertures : résultats conservés, mesure coupée signalée, rendu identique");
 }
 
+const VARIANTS = ["Référence", "1. Lettres", "1 bis. Lettres, peinte comme la référence", "2. Tracé partagé", "2 bis. Tracé partagé, peint comme la référence", "3. Hors écran"];
+
+/** Instants où le système d'affichage a vraiment montré la fenêtre, en ms, lus hors de l'application. Il ne garde que les 128 derniers. */
+function presentedBySystem(into: Set<number>): void {
+  const names = adb("shell", "dumpsys", "SurfaceFlinger", "--list").split("\n").map((l) => l.trim().replace(/^RequestedLayerState\{(.*?) parentId.*$/, "$1")).filter((l) => l.includes(`${APP}/`));
+  for (const name of names) {
+    const rows = adb("shell", `dumpsys SurfaceFlinger --latency '${name.replaceAll("'", "")}'`).trim().split("\n").slice(1);
+    // Voulu, réel, prêt ; un nombre géant : pas encore montré.
+    for (const row of rows) {
+      const real = Number(row.split(/\s+/)[1]) / 1e6;
+      if (real > 0 && real < 1e12) into.add(Math.round(real * 100) / 100);
+    }
+  }
+}
+
 /** Audit des textes longs : la référence contre les trois optimisations. */
 async function audit(suite: string): Promise<void> {
   const open = async () => {
@@ -235,11 +250,12 @@ async function audit(suite: string): Promise<void> {
     await until("page Audit", 20, () => pageShown("Audit"));
     await sleep(1500);
   };
-  const run = async (name: string, seconds: number, file: string): Promise<string> => {
+  const run = async (name: string, seconds: number, file: string, watch = () => {}): Promise<string> => {
     adb("logcat", "-c");
     tap(await reach(name), name);
     const block = () => log().split("SINUS_RESULTATS").slice(0, -1).find((part) => part.includes(`Mesure « ${name} »`));
-    for (const end = Date.now() + seconds * 1000; !block(); await sleep(5000)) {
+    for (const end = Date.now() + seconds * 1000; !block(); await sleep(suite === "ecran" ? 1500 : 5000)) {
+      watch();
       assert.ok(Date.now() < end, `rien après ${seconds} s : ${name}\n${log()}`);
       assert.doesNotMatch(log(), /SINUS_ERREUR|FATAL EXCEPTION/);
       assert.notEqual(adb("shell", `pidof ${APP} || true`).trim(), "", "application fermée pendant la mesure");
@@ -252,12 +268,61 @@ async function audit(suite: string): Promise<void> {
   };
   const identical = (results: string) => {
     assert.match(results, /Variantes : (\d+) coordonnées sur \1 identiques/);
-    assert.equal([...results.matchAll(/pixels : Référence 0, 1\. Lettres 0, 2\. Tracé partagé 0, 3\. Hors écran 0 pixel/g)].length, 7);
+    assert.equal([...results.matchAll(new RegExp(`pixels : ${VARIANTS.map((v) => `${v} 0`).join(", ")} pixel`, "g"))].length, 7);
   };
   await open();
+  if (suite === "cycle") {
+    const results = await run("Cycle de vie de la version 3", 600, "cycle");
+    assert.equal([...results.matchAll(/^Cycle de vie, .* fils restants 0, partages interdits 0, pixels différents 0 puis 0$/gm)].length, 3);
+    // Page quittée, puis application mise de côté, pendant une animation hors écran.
+    for (let i = 0; i < 6; i++) {
+      tap(await reach("3. Hors écran"), "version 3");
+      tap(await reach("Dix minutes"), "dix minutes");
+      await sleep(1500 + 400 * i);
+      if (i % 2) {
+        adb("shell", "input", "keyevent", "KEYCODE_HOME");
+        await sleep(1000);
+        adb("shell", "am", "start", "-W", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-n", `${APP}/.MainActivity`);
+        await sleep(1000);
+      }
+      tap(tabs.get("Ondes"), "Ondes");
+      await until("page Ondes", 20, () => pageShown("Ondes"));
+      tap(tabs.get("Audit"), "Audit");
+      await until("page Audit", 20, () => pageShown("Audit"));
+      await sleep(1500);
+    }
+    assert.doesNotMatch(log(), /SINUS_ERREUR|FATAL EXCEPTION/);
+    assert.notEqual(adb("shell", `pidof ${APP} || true`).trim(), "", "application fermée");
+    capture("cycle");
+    console.log("Pages quittées et application mise de côté pendant l'animation : aucune fermeture");
+    await run("Vérifier les pixels", 600, "cycle-pixels").then(identical);
+    return;
+  }
+  if (suite === "texte") {
+    await run("Changer de texte", 1200, "texte");
+    const parallel = await run("Mesurer le parallélisme", 600, "parallelisme");
+    assert.equal([...parallel.matchAll(/^Brut, écart/gm)].length, 9);
+    // Ranger ne perd rien : l'archive reste partageable.
+    tap(await reach("Ranger l’audit"), "ranger");
+    await reach("Partager l’archive 1");
+    capture("texte");
+    return;
+  }
+  if (suite === "ecran") {
+    const real = new Set<number>();
+    const results = await run("Comparer les versions", 1500, "ecran", () => presentedBySystem(real));
+    identical(results);
+    const lines = [...results.matchAll(/^Brut, (.*?) : de (\d+) à (\d+) ms, (\d+) images et (\d+) autres dessins/gm)].map(([, name, from, to, images, others]) => {
+      const seen = [...real].filter((t) => t >= Number(from) - 1 && t <= Number(to) + 40).length;
+      return `Affichage, ${name} : ${seen} images montrées selon le système, ${Number(images) + Number(others)} dessins selon l'application`;
+    });
+    console.log(lines.join("\n"));
+    writeFileSync(join(folder!, "ecran-systeme.txt"), lines.join("\n") + "\n" + [...real].sort((a, b) => a - b).join(" ") + "\n");
+    return;
+  }
   if (suite.startsWith("duree-")) {
     tap(await reach(suite.slice(6)), suite);
-    for (const version of ["Référence", "3. Hors écran"]) {
+    for (const version of ["2. Tracé partagé", "3. Hors écran"]) {
       tap(await reach(version), version);
       const results = await run("Dix minutes", 900, `${suite}-${version[0]}`);
       assert.equal([...results.matchAll(/^Minute \d+ :/gm)].length, 10);
@@ -269,7 +334,7 @@ async function audit(suite: string): Promise<void> {
     }
     return;
   }
-  const compared = await run("Comparer les versions (6 min)", 1200, "audit-versions");
+  const compared = await run("Comparer les versions", 1500, "audit-versions");
   identical(compared);
   capture("audit-versions");
   adb("shell", "input", "swipe", "500", "800", "500", "2000", "300");
@@ -290,7 +355,7 @@ async function audit(suite: string): Promise<void> {
   capture("audit-interrompu");
   for (let i = 0; i < 4; i++) adb("shell", "input", "swipe", "500", "800", "500", "2000", "200");
   await sleep(1000);
-  identical(await run("Vérifier les pixels (1 min)", 400, "audit-reouverture"));
+  identical(await run("Vérifier les pixels", 600, "audit-reouverture"));
 }
 
 async function measure(button: string, seconds: number, name: string): Promise<string> {

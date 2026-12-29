@@ -2,17 +2,32 @@ package demo.sinusengine.lab
 
 import java.math.BigDecimal
 import java.math.RoundingMode
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.abs
 import kotlin.math.floor
 
 /** Au-dessous, partager le travail coûterait plus qu'il ne rapporte. */
 private const val PIECE = 2000
 
+internal object LabScenes {
+  private val all = ConcurrentHashMap<Int, LabScene>()
+  private val next = AtomicInteger(1)
+  fun get(id: Int): LabScene? = all[id]
+  fun add(scene: LabScene): Int = next.getAndIncrement().also { all[it] = scene }
+  fun remove(id: Int) {
+    all.remove(id)
+  }
+}
+
 /**
  * Essai, à côté de la référence (modules/sinus-drawing), qui n'est pas modifiée. Mêmes données que Drawing.kt.
  *
  * Optimisation 1 : une lettre répétée est déformée une seule fois par image. La somme « repos + mouvement » ne dépend pas
  * de l'emplacement ; seuls le décalage et l'arrondi en dépendent. Les opérations et leur ordre sont ceux de la référence.
+ *
+ * Une scène ne change plus après sa création : plusieurs fils et plusieurs composants peuvent la lire. Les lettres déformées
+ * vont dans un tableau fourni par l'appelant, jamais partagé.
  */
 internal class LabScene(
   private val fields: DoubleArray,
@@ -27,12 +42,12 @@ internal class LabScene(
   private class Shape(val from: Int, val count: Int, val layer: Int, val at: Int)
 
   private val shapes = ArrayList<Shape>()
-  /** Par morceau : place de sa forme dans [moved]. */
+  /** Par morceau : place de sa forme déformée. */
   private val placeOf = IntArray(parts.size / 4)
-  /** Formes déformées de l'image en cours : x, y avant décalage. */
-  private val moved: DoubleArray
+  /** Taille du tableau à donner à [deform] puis à [draw] : x, y de chaque point distinct, avant décalage. */
+  val movedSize: Int
   val pointCount: Int
-  private val paramCount: Int
+  val paramCount: Int
   /** Chaque calque entier. */
   val whole: List<Group>
   /** Chaque calque coupé entre deux lettres, en parts à peu près égales. */
@@ -78,7 +93,7 @@ internal class LabScene(
     for (i in 1 until ends.size) require(ends[i] >= ends[i - 1]) { "contours en désordre" }
     pointCount = points
     paramCount = params
-    moved = DoubleArray(size)
+    movedSize = size
     whole = big
     pieces = small
   }
@@ -88,7 +103,7 @@ internal class LabScene(
   private val paramsAt = IntArray(colors.size).also { for (l in 1 until it.size) it[l] = it[l - 1] + 6 + 2 * layers[(l - 1) * 3] }
 
   /** Une fois par image, avant [draw]. */
-  fun deform(params: DoubleArray) {
+  fun deform(params: DoubleArray, moved: DoubleArray) {
     require(params.size == paramCount) { "${params.size} paramètres au lieu de $paramCount" }
     for (shape in shapes) {
       val waves = layers[shape.layer * 3]
@@ -114,7 +129,7 @@ internal class LabScene(
   }
 
   /** Donne les points d'un groupe, dans l'ordre. `first` : début de contour ; `last` : fin de contour. */
-  inline fun draw(group: Group, params: DoubleArray, point: (x: Double, y: Double, first: Boolean, last: Boolean) -> Unit) {
+  inline fun draw(group: Group, params: DoubleArray, moved: DoubleArray, point: (x: Double, y: Double, first: Boolean, last: Boolean) -> Unit) {
     val at = paramsAt[group.layer]
     val a = params[at]
     val b = params[at + 1]

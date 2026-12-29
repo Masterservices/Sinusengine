@@ -1,0 +1,42 @@
+# Essais de concurrence et de cycle de vie des optimisations expérimentales. Rien ici n'est dans le paquet Sinusengine.
+name: Banc sinus-lab
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - apps/mobile/modules/sinus-lab/**
+      - apps/mobile/modules/sinus-drawing/**
+      - .github/workflows/lab.yml
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    name: ${{ matrix.essai }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        essai: [LifecycleTest, ReattachTest, PixelsTest, ParallelTest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run demo:install
+      - run: apps/mobile/modules/sinus-lab/bench/run.sh --tests ${{ matrix.essai }} -Praw="$GITHUB_WORKSPACE/brut.csv"
+      - if: always()
+        run: cat apps/mobile/modules/sinus-lab/bench/build/test-results/test/*.xml | grep -E "<testcase|<failure|^[A-Z]{4,}" | cut -c1-600
+      - if: always() && matrix.essai == 'ParallelTest'
+        uses: actions/upload-artifact@v7
+        with:
+          name: parallelisme-ordinateur
+          path: brut.csv

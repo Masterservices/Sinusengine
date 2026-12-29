@@ -28,7 +28,8 @@ internal class Witness(private val context: Context) {
   private var previous: Thread.UncaughtExceptionHandler? = null
 
   @Synchronized fun note(text: String) {
-    if (file.length() > 60_000) file.writeText(file.readText().takeLast(30_000))
+    // Rien n'est effacé : un fichier trop long est rangé, et reste partageable.
+    if (file.length() > 60_000) file.renameTo(File(context.filesDir, "temoin-${System.currentTimeMillis()}.txt"))
     file.appendText("${SimpleDateFormat("HH:mm:ss", Locale.ROOT).format(Date())} $text\n")
   }
 
@@ -87,6 +88,7 @@ internal class Witness(private val context: Context) {
     Thread.setDefaultUncaughtExceptionHandler(previous)
   }
 
+  fun readOld(): String = context.filesDir.listFiles { f -> f.name.startsWith("temoin-") }.orEmpty().sortedBy { it.name }.joinToString("\n") { it.readText() }
   fun read(): String = if (file.exists()) file.readText() else ""
 
   /** Dernières fermetures vues par Android (11 et plus), avec la trace quand il l'a gardée. */

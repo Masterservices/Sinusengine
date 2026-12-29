@@ -14,8 +14,20 @@ export const lab = requireOptionalNativeModule<{
   /** `kind` : la vue attendue. `keep` : retenir l'image, sinon la comparer à l'image retenue. Différents, total, dessinés. */
   pixels(label: string, kind: string, keep: boolean): Promise<number[]>;
   startTimes(): void;
-  /** Par image, en ms : déformation, tracés, dessin, durée totale, instant d'affichage, retard. */
+  /** Par image, en ms : déformation, tracés, dessin, durée totale, retard entre demande et dessin de la fenêtre. */
   takeTimes(keep: boolean): number[][];
+  /** Images reçues par les variantes, remplacées avant calcul, remplacées après calcul, annulées. */
+  takeCounts(): number[];
+  clock(): number;
+  /** Suit les dessins de la fenêtre jusqu'à l'écran : voir Presented.kt. */
+  followScreen(on: boolean): Promise<void>;
+  /** Par dessin : nouvelle image ou non, scène, instants du dessin, d'envoi, de prise par l'affichage (0 : inconnu). */
+  takeScreen(all: boolean): number[][];
+  readonly simulated: boolean;
+  churn(label: string, rounds: number): Promise<number>;
+  /** Générations créées, vivantes, et partages interdits d'un même dessin. */
+  lifecycle(): number[];
+  parallel(id: number, params: number[], series: number, repeats: number): Promise<string[]>;
   countAllocations(on: boolean): number[];
   clean(): void;
   /** Témoin de panne : voir Witness.kt. */
@@ -24,15 +36,26 @@ export const lab = requireOptionalNativeModule<{
   unwatch(why: string): void;
   note(text: string): void;
   witness(): string;
+  oldWitness(): string;
   exits(): string[];
 }>("SinusLab");
 
-export const LabView: ComponentType<ViewProps & { source: number; params: readonly number[]; level: number; onFailure: (e: { nativeEvent: { message: string } }) => void }> | null =
+export const LabView: ComponentType<ViewProps & { source: number; params: readonly number[]; level: number; late: boolean; onFailure: (e: { nativeEvent: { message: string } }) => void }> | null =
   lab && requireNativeView("SinusLab");
 
-export const VERSIONS = ["Référence", "1. Lettres", "2. Tracé partagé", "3. Hors écran"] as const;
-export type Version = (typeof VERSIONS)[number];
-export const levelOf = (v: Version) => VERSIONS.indexOf(v);
+/** `late` : peindre au moment du dessin de la fenêtre, comme la référence. Le reste est identique. */
+const KINDS = {
+  "Référence": { level: 0, late: true },
+  "1. Lettres": { level: 1, late: false },
+  "1 bis. Lettres, peinte comme la référence": { level: 1, late: true },
+  "2. Tracé partagé": { level: 2, late: false },
+  "2 bis. Tracé partagé, peint comme la référence": { level: 2, late: true },
+  "3. Hors écran": { level: 3, late: false },
+} as const;
+export type Version = keyof typeof KINDS;
+export const kindOf = (v: Version) => KINDS[v];
+/** L'optimisation 3 n'est proposée que sur un téléphone simulé, tant qu'elle n'est pas autorisée ailleurs. */
+export const VERSIONS = (Object.keys(KINDS) as Version[]).filter((v) => KINDS[v].level < 3 || lab?.simulated);
 
 export function loadLab(name: AnyScene, fonts: Fonts): { id: number; params(t: number): number[]; release(): void } {
   if (!lab) throw new Error("les essais n’existent que dans l’application Android");

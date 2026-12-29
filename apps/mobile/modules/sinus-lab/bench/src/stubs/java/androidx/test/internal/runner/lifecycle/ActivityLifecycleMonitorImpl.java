@@ -1,0 +1,1 @@
+package androidx.test.internal.runner.lifecycle; import androidx.test.runner.lifecycle.*; public class ActivityLifecycleMonitorImpl implements ActivityLifecycleMonitor { public Stage getLifecycleStageOf(android.app.Activity a){return Stage.CREATED;} public void signalLifecycleChange(Stage s, android.app.Activity a){} }

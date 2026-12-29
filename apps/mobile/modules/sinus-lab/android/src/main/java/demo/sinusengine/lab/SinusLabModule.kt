@@ -2,9 +2,11 @@ package demo.sinusengine.lab
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.os.Build
 import android.os.Debug
 import android.view.View
 import android.view.ViewGroup
+import expo.modules.kotlin.Promise
 import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -13,18 +15,6 @@ import expo.modules.kotlin.typedarray.Int32Array
 import expo.modules.kotlin.typedarray.TypedArray
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.atomic.AtomicInteger
-
-internal object LabScenes {
-  private val all = ConcurrentHashMap<Int, LabScene>()
-  private val next = AtomicInteger(1)
-  fun get(id: Int): LabScene? = all[id]
-  fun add(scene: LabScene): Int = next.getAndIncrement().also { all[it] = scene }
-  fun remove(id: Int) {
-    all.remove(id)
-  }
-}
 
 private fun TypedArray.buffer(): ByteBuffer = toDirectBuffer().order(ByteOrder.nativeOrder())
 private fun Float64Array.copy() = DoubleArray(length).also { buffer().asDoubleBuffer().get(it) }
@@ -38,6 +28,20 @@ class SinusLabModule : Module() {
   private fun views(view: View): Sequence<View> = sequence {
     yield(view)
     if (view is ViewGroup) for (i in 0 until view.childCount) yieldAll(views(view.getChildAt(i)))
+  }
+
+  private fun root(): View = requireNotNull(appContext.currentActivity) { "application en arrière-plan" }.window.decorView
+
+  /** Retire puis remet le composant, souvent dans la même tâche, pendant que l'animation continue. */
+  private fun churn(label: String, left: Int, promise: Promise) {
+    val view = views(root()).firstOrNull { it.contentDescription == label }?.let { views(it).firstOrNull { v -> v is LabView } } as LabView?
+    val parent = view?.parent as? ViewGroup
+    if (left == 0 || parent == null) return promise.resolve(left)
+    val place = parent.indexOfChild(view)
+    val again = { parent.addView(view, place) }
+    parent.removeView(view)
+    if (left % 3 == 0) parent.postDelayed(again, 4L + left % 23) else again()
+    parent.postDelayed({ churn(label, left - 1, promise) }, 30L + left % 37)
   }
 
   override fun definition() = ModuleDefinition {
@@ -56,8 +60,9 @@ class SinusLabModule : Module() {
       val values = params.copy()
       require(out.length == scene.pointCount * 2) { "place insuffisante" }
       val to = out.buffer().asDoubleBuffer()
-      scene.deform(values)
-      for (group in scene.pieces) scene.draw(group, values) { x, y, _, _ -> to.put(x).put(y) }
+      val moved = DoubleArray(scene.movedSize)
+      scene.deform(values, moved)
+      for (group in scene.pieces) scene.draw(group, values, moved) { x, y, _, _ -> to.put(x).put(y) }
       Unit
     }
 
@@ -66,8 +71,7 @@ class SinusLabModule : Module() {
      * `keep` : retenir cette image ; sinon la comparer à l'image retenue. Rend : différents, total, dessinés.
      */
     AsyncFunction("pixels") { label: String, kind: String, keep: Boolean ->
-      val root = requireNotNull(appContext.currentActivity) { "application en arrière-plan" }.window.decorView
-      val view = requireNotNull(views(root).firstOrNull { it.contentDescription == label }) { "dessin introuvable" }
+      val view = requireNotNull(views(root()).firstOrNull { it.contentDescription == label }) { "dessin introuvable" }
       val inner = requireNotNull(views(view).firstOrNull { it.javaClass.simpleName == kind }) { "l'image attendue n'est pas encore affichée" }
       require(inner !is LabView || inner.settled) { "l'image demandée n'est pas encore prête" }
       val image = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
@@ -84,6 +88,27 @@ class SinusLabModule : Module() {
     Function("startTimes") { LabTimes.start() }
     /** Vide les relevés ; `keep` : continuer la mesure. */
     Function("takeTimes") { keep: Boolean -> LabTimes.take(keep) }
+
+    /** Reçues par les variantes, remplacées avant calcul, remplacées après calcul, annulées ; depuis le dernier appel. */
+    Function("takeCounts") { LabCounts.take() }
+
+    /** Même horloge que tous les instants d'affichage, en ms. */
+    Function("clock") { System.nanoTime() / 1e6 }
+    AsyncFunction("followScreen") { on: Boolean -> if (on) Presented.start(root()) else Presented.stop() }.runOnQueue(Queues.MAIN)
+    Function("takeScreen") { all: Boolean -> Presented.take(all) }
+
+    /** Vrai sur un téléphone simulé : l'optimisation 3 n'est pas autorisée sur un vrai téléphone. */
+    Constant("simulated") { Build.HARDWARE in listOf("ranchu", "goldfish") }
+    AsyncFunction("churn") { label: String, rounds: Int, promise: Promise -> churn(label, rounds, promise) }.runOnQueue(Queues.MAIN)
+    /** Générations créées, encore vivantes, et utilisations d'un même dessin par deux fils. */
+    Function("lifecycle") { listOf(Generation.created, Generation.alive.get(), LabPainter.violations.get()) }
+
+    /** Voir ParallelBench.kt. Hors du fil d'affichage et du fil JavaScript. */
+    AsyncFunction("parallel") { id: Int, params: DoubleArray, series: Int, repeats: Int ->
+      val scene = requireNotNull(LabScenes.get(id)) { "scène $id inconnue" }
+      val images = params.toList().chunked(scene.paramCount).map { it.toDoubleArray() }
+      ParallelBench.text(ParallelBench.run(scene, images, series, repeats), series)
+    }
 
     /** Objets Java créés, et octets. Compter ralentit : à ne pas faire pendant une mesure de vitesse. */
     @Suppress("DEPRECATION")
@@ -102,6 +127,7 @@ class SinusLabModule : Module() {
     Function("unwatch") { why: String -> witness?.stop(why) }
     Function("note") { text: String -> witness?.note(text) }
     Function("witness") { witness?.read() ?: "" }
+    Function("oldWitness") { witness?.readOld() ?: "" }
     Function("exits") { witness?.exits() ?: emptyList<String>() }
     OnActivityEntersBackground { witness?.note("application en arrière-plan") }
     OnActivityEntersForeground { witness?.note("application au premier plan") }
@@ -111,7 +137,9 @@ class SinusLabModule : Module() {
       Prop("source") { view: LabView, id: Int -> view.source = id }
       Prop("params") { view: LabView, params: DoubleArray -> view.params = params }
       Prop("level") { view: LabView, level: Int -> view.level = level }
+      Prop("late") { view: LabView, late: Boolean -> view.late = late }
       OnViewDidUpdateProps { view: LabView -> view.update() }
+      OnViewDestroys { view: LabView -> view.destroy() }
     }
   }
 }
