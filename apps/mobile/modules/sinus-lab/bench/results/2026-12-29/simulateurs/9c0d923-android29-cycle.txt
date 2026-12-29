@@ -1,0 +1,19 @@
+Essai failure
+Mesure « Cycle de vie de la version 3 » ; google Android SDK built for x86_64, Android 10, Hermes, mode normal, densité 2.625, démo 9c0d923 ; écran 60 Hz, économie d’énergie inactive, état thermique 0 (0 = normal)
+Cycle de vie, Phrase : 150 retraits et remises, 100 destructions, 253 générations ; fils restants 0, partages interdits 0, pixels différents 0 puis 0
+Cycle de vie, 500 caractères : 150 retraits et remises, 100 destructions, 253 générations ; fils restants 0, partages interdits 0, pixels différents 0 puis 0
+Cycle de vie, 2 000 caractères : 150 retraits et remises, 100 destructions, 253 générations ; fils restants 0, partages interdits 0, pixels différents 0 puis 0
+Fin : terminé ; écran 60 Hz, économie d’énergie inactive, état thermique 0 (0 = normal)
+Témoin : aucun blocage, aucune exception, aucune alerte de mémoire
+Pages quittées et application mise de côté pendant l'animation : aucune fermeture
+Mesure « Vérifier les pixels » ; google Android SDK built for x86_64, Android 10, Hermes, mode normal, densité 2.625, démo 9c0d923 ; écran 60 Hz, économie d’énergie inactive, état thermique 0 (0 = normal)
+Variantes : 937186 coordonnées sur 937186 identiques à l’ancienne méthode
+Bateau, pixels : Référence 0, 1. Lettres 0, 1 bis. Lettres, peinte comme la référence 0, 2. Tracé partagé 0, 2 bis. Tracé partagé, peint comme la référence 0, 3. Hors écran 0 pixel(s) différent(s) sur 1673280, à 3 instants
+Mot, pixels : Référence 0, 1. Lettres 0, 1 bis. Lettres, peinte comme la référence 0, 2. Tracé partagé 0, 2 bis. Tracé partagé, peint comme la référence 0, 3. Hors écran 0 pixel(s) différent(s) sur 1673280, à 3 instants
+Phrase, pixels : Référence 0, 1. Lettres 0, 1 bis. Lettres, peinte comme la référence 0, 2. Tracé partagé 0, 2 bis. Tracé partagé, peint comme la référence 0, 3. Hors écran 0 pixel(s) différent(s) sur 1673280, à 3 instants
+250 caractères, pixels : Référence 0, 1. Lettres 0, 1 bis. Lettres, peinte comme la référence 0, 2. Tracé partagé 0, 2 bis. Tracé partagé, peint comme la référence 0, 3. Hors écran 0 pixel(s) différent(s) sur 1673280, à 3 instants
+500 caractères, pixels : Référence 0, 1. Lettres 0, 1 bis. Lettres, peinte comme la référence 0, 2. Tracé partagé 0, 2 bis. Tracé partagé, peint comme la référence 0, 3. Hors écran 0 pixel(s) différent(s) sur 1673280, à 3 instants
+1 000 caractères, pixels : Référence 0, 1. Lettres 0, 1 bis. Lettres, peinte comme la référence 0, 2. Tracé partagé 0, 2 bis. Tracé partagé, peint comme la référence 0, 3. Hors écran 0 pixel(s) différent(s) sur 1673280, à 3 instants
+2 000 caractères, pixels : Référence 0, 1. Lettres 0, 1 bis. Lettres, peinte comme la référence 0, 2. Tracé partagé 0, 2 bis. Tracé partagé, peint comme la référence 0, 3. Hors écran 0 pixel(s) différent(s) sur 1673280, à 3 instants
+Fin : terminé ; écran 60 Hz, économie d’énergie inactive, état thermique 0 (0 = normal)
+Témoin : aucun blocage, aucune exception, aucune alerte de mémoire

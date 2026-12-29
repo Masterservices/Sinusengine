@@ -1,0 +1,7 @@
+Essai failure
+Mesure « Cycle de vie de la version 3 » ; google sdk_gphone64_x86_64, Android 15, Hermes, mode normal, densité 2.625, démo b7ace7c ; écran 60 Hz, économie d’énergie inactive, état thermique 0 (0 = normal)
+Cycle de vie, Phrase : 150 retraits et remises, 100 destructions, 253 générations ; fils restants 0, partages interdits 0, pixels différents 0 puis 0
+Cycle de vie, 500 caractères : 150 retraits et remises, 100 destructions, 253 générations ; fils restants 0, partages interdits 0, pixels différents 0 puis 0
+Cycle de vie, 2 000 caractères : 150 retraits et remises, 100 destructions, 253 générations ; fils restants 0, partages interdits 0, pixels différents 0 puis 0
+Fin : terminé ; écran 60 Hz, économie d’énergie inactive, état thermique 0 (0 = normal)
+Témoin : aucun blocage, aucune exception, aucune alerte de mémoire

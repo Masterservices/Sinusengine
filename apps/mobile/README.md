@@ -54,14 +54,15 @@ Si l'application se ferme seule ou se bloque, la rouvrir et partager : elle dit 
 
 ### Audit des textes longs
 
-Il faut l'APK `52321a2` ou plus récent. L'installer par-dessus l'ancien garde les résultats de la page Limites.
+L'APK `52321a2` ne doit plus servir : il contient un défaut dans la version 3, et « Comparer les versions » la lance. Installer le nouvel APK **par-dessus** garde les résultats.
 
-1. Ouvrir **Limites** et toucher **Partager les limites** : ce texte dit comment l'essai précédent s'est arrêté.
+1. Ouvrir **Limites** et toucher **Partager les limites** avant tout nouvel essai : ce texte dit comment l'essai précédent s'est arrêté.
 2. Débrancher le téléphone chargé, désactiver l'économie d'énergie, fermer les autres applications.
-3. Ouvrir **Audit**, toucher **Comparer les versions**, attendre environ 6 minutes, puis **Partager l'audit**.
-4. Choisir **2 000 caractères** et **Référence**, puis **Dix minutes**. Ne plus toucher le téléphone.
-5. Laisser refroidir 5 minutes, puis recommencer avec **3. Hors écran**. Si possible, faire aussi 250, 500 et 1 000 caractères.
-6. Si l'application se ferme : la rouvrir, aller dans **Audit**, puis partager. Le motif y est écrit.
+3. Ouvrir **Audit**. Lancer **Comparer les versions**, **Changer de texte**, puis **Mesurer le parallélisme**. Partager l'audit après chacun.
+4. Choisir **2 000 caractères** et **Référence**, puis **Dix minutes**. Laisser refroidir 5 minutes et recommencer avec **2. Tracé partagé**.
+5. Si l'application se ferme : la rouvrir, aller dans **Audit**, puis partager. Le motif y est écrit.
+
+La version 3 n'est pas proposée sur un vrai téléphone. Aucun essai n'efface les résultats d'**Audit** : un journal trop long est rangé dans une archive, avec son bouton de partage. Désinstaller l'application efface tout.
 
 ### Bon à savoir
 
