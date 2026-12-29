@@ -31,12 +31,24 @@ async function until(what: string, seconds: number, ready: () => boolean): Promi
   throw new Error(`rien après ${seconds} s : ${what}\n${log()}`);
 }
 
+/** De quoi comprendre un échec : fenêtre active, processus, capture. */
+function state(name: string): void {
+  console.log(`État, ${name} : ${adb("shell", "dumpsys window | grep -m2 -E 'mCurrentFocus|mFocusedApp' || true").trim().replace(/\s+/g, " ")} ; processus ${adb("shell", `pidof ${APP} || true`).trim() || "aucun"}`);
+  capture(`etat-${name}`);
+}
+
 type Box = [x1: number, y1: number, x2: number, y2: number];
 /** Cadre des éléments visibles. Demande une page immobile. */
 function screen(): Map<string, Box> {
-  adb("shell", "uiautomator", "dump", "/sdcard/ui.xml");
   const found = new Map<string, Box>();
-  for (const [node] of adb("shell", "cat", "/sdcard/ui.xml").matchAll(/<node [^>]*>/g)) {
+  // Effacé d'abord : si la lecture échoue, l'ancienne page ne doit pas être prise pour la nouvelle.
+  const page = retry("lecture de la page", () => {
+    adb("shell", "rm", "-f", "/sdcard/ui.xml");
+    const said = adb("shell", "uiautomator dump /sdcard/ui.xml 2>&1 || true").trim();
+    assert.ok(adb("shell", "ls /sdcard/ui.xml 2>/dev/null || true").trim(), said);
+    return adb("shell", "cat", "/sdcard/ui.xml");
+  });
+  for (const [node] of page.matchAll(/<node [^>]*>/g)) {
     const box = node.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/)!.slice(1).map(Number) as Box;
     for (const key of ["text", "content-desc"]) {
       const label = node.match(new RegExp(` ${key}="([^"]+)"`))?.[1];
@@ -57,7 +69,8 @@ async function reach(name: string): Promise<Box> {
     adb("shell", "input", "swipe", "500", "1600", "500", "1000", "400");
     await sleep(800);
   }
-  throw new Error(`introuvable en défilant : ${name}`);
+  state("introuvable");
+  throw new Error(`introuvable en défilant : ${name}\n${[...screen().keys()].join(" | ").slice(0, 1500)}`);
 }
 
 /** Recommence une lecture sans effet, quand le simulateur coupe ou répond mal. */
@@ -164,6 +177,20 @@ async function shot(method: string, scene: string): Promise<Buffer> {
     last = next;
   }
   return pixels(box);
+}
+
+/** Change de page. Un simulateur occupé perd parfois un toucher : c'est noté, et une application bloquée échoue toujours. */
+async function go(page: string): Promise<void> {
+  for (let i = 1; ; i++) {
+    tap(tabs.get(page), page);
+    try {
+      return await until(`page ${page}`, 8, () => pageShown(page));
+    } catch (e) {
+      state(`toucher-${page}-${i}`);
+      if (i === 3) throw e;
+      console.log(`Toucher sans effet, ${page}, essai ${i}`);
+    }
+  }
 }
 
 /** Étape 0 du plan natif : textes longs, dix minutes, fermetures et réouvertures. */
@@ -279,20 +306,18 @@ async function audit(suite: string): Promise<void> {
     const results = await run("Cycle de vie de la version 3", 600, "cycle");
     assert.equal([...results.matchAll(/^Cycle de vie, .* fils restants 0, partages interdits 0, pixels différents 0 puis 0$/gm)].length, 3);
     // Page quittée, puis application mise de côté, pendant une animation hors écran.
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 12; i++) {
       tap(await reach("3. Hors écran"), "version 3");
       tap(await reach("Dix minutes"), "dix minutes");
-      await sleep(1500 + 400 * i);
+      await sleep(1000 + 300 * i);
       if (i % 2) {
         adb("shell", "input", "keyevent", "KEYCODE_HOME");
         await sleep(1000);
         adb("shell", "am", "start", "-W", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-n", `${APP}/.MainActivity`);
         await sleep(1000);
       }
-      tap(tabs.get("Ondes"), "Ondes");
-      await until("page Ondes", 20, () => pageShown("Ondes"));
-      tap(tabs.get("Audit"), "Audit");
-      await until("page Audit", 20, () => pageShown("Audit"));
+      await go("Ondes");
+      await go("Audit");
       await sleep(1500);
     }
     assert.doesNotMatch(log(), /SINUS_ERREUR|FATAL EXCEPTION/);
