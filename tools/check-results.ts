@@ -244,13 +244,21 @@ async function startAndStop(plan: string, wait: number): Promise<void> {
   const animated = plan !== "Mesurer le parallélisme";
   const at = (animated && place) || (await find("Arrêter"));
   if (animated) place = at;
-  touch(at);
-  for (let i = 0; i < 16 && !finished(); i++) await sleep(500);
-  if (!finished()) {
-    say(`toucher sans effet : ${plan}`);
+  // Le bouton paraît un peu après le début : on touche jusqu'à ce qu'il réponde, et chaque instant est noté.
+  const times: number[] = [];
+  const touched = Date.now();
+  while (!finished()) {
+    assert.ok(times.length < 12, `« Arrêter » ne répond pas : ${plan}\n${log().slice(-2000)}`);
+    times.push(Date.now() - touched);
     touch(at);
+    await sleep(700);
   }
-  await until(`arrêt : ${plan}`, 20, () => finished() === 1);
+  const clock = (what: RegExp) => {
+    const t = log().split("\n").findLast((l) => what.test(l))!.match(/(\d+):(\d+):(\d+\.\d+)/)!;
+    return Number(t[1]) * 3600 + Number(t[2]) * 60 + Number(t[3]);
+  };
+  const lasted = clock(/SINUS_RESULTATS/) - clock(/SINUS_LIGNE Mesure « /);
+  if (times.length > 1 || !wait) say(`${plan} : arrêtée ${lasted.toFixed(1)} s après son début, ${times.length} toucher(s)`);
   const lines = printed();
   assert.ok(lines.some((l) => /^Fin : arrêté avec le bouton, travaux restants 0 ;/.test(l)), lines.join("\n"));
   const [work, seen] = [busy(), lines.length];

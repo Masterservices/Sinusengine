@@ -86,6 +86,11 @@ function retry<T>(name: string, read: () => T): T {
   }
 }
 
+/** Un simulateur refuse parfois de vider son journal du premier coup. */
+function clear(): void {
+  retry("journal d'Android", () => adb("logcat", "-c"));
+}
+
 /** Pixels d'un cadre, tels qu'affichés. */
 function pixels([x1, y1, x2, y2]: Box): Buffer {
   // Compressée sur l'appareil : dix mégaoctets par capture font tomber la connexion d'un simulateur.
@@ -113,7 +118,7 @@ assert.ok(!permissions.includes("android.permission.INTERNET"), "l'APK ne doit p
 
 // Simulateur seulement : laisse lire l'adresse des objets natifs, qu'Android cache aux applications.
 if (suite === "texte") adb("shell", "settings", "put", "global", "hidden_api_policy", "1");
-adb("logcat", "-c");
+clear();
 console.log(adb("shell", "am", "start", "-W", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-n", `${APP}/.MainActivity`).match(/TotalTime: \d+/)?.[0], "ms");
 await until("première page", 60, () => pageShown("Formes"));
 await sleep(1500);
@@ -203,7 +208,7 @@ async function limits(): Promise<void> {
     await sleep(1500);
   };
   const run = async (name: string, seconds: number): Promise<string> => {
-    adb("logcat", "-c");
+    clear();
     tap(await reach(name), name);
     // Moins de lectures du journal pendant une longue mesure.
     const block = () => log().split("SINUS_RESULTATS").slice(0, -1).find((part) => part.includes(`Mesure « ${name} »`));
@@ -282,7 +287,7 @@ async function audit(suite: string): Promise<void> {
     await sleep(1500);
   };
   const run = async (name: string, seconds: number, file: string, watch = () => {}): Promise<string> => {
-    adb("logcat", "-c");
+    clear();
     tap(await reach(name), name);
     const block = () => log().split("SINUS_RESULTATS").slice(0, -1).find((part) => part.includes(`Mesure « ${name} »`));
     for (const end = Date.now() + seconds * 1000; !block(); await sleep(suite === "ecran" ? 1500 : 5000)) {
@@ -388,7 +393,7 @@ async function audit(suite: string): Promise<void> {
 }
 
 async function measure(button: string, seconds: number, name: string): Promise<string> {
-  adb("logcat", "-c");
+  clear();
   tap(await reach(button), button);
   // `logcat -c` ne vide pas toujours tout : prendre le bloc terminé qui porte le nom de cette mesure.
   const block = () => log().split("SINUS_RESULTATS").slice(0, -1).find((part) => part.includes(`Mesure « ${button} »`));
@@ -429,7 +434,7 @@ console.log("Résultats conservés, aucune erreur");
 
 // Panne provoquée : l'application doit reprendre seule la méthode actuelle, et dessiner la même image.
 adb("shell", "am", "force-stop", APP);
-adb("logcat", "-c");
+clear();
 adb("shell", "am", "start", "-W", "-a", "android.intent.action.VIEW", "-d", "sinusdemo://secours", APP);
 await until("retour à la méthode actuelle", 60, () => log().includes("SINUS_SECOURS"));
 await sleep(2500);
