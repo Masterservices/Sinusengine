@@ -56,9 +56,9 @@ Si l'application se ferme seule ou se bloque, la rouvrir et partager : elle dit 
 
 Les APK `52321a2` et `8382bc5` ne doivent plus servir : le premier contient un défaut dans la version 3, le second peut abîmer puis remplacer le journal de la page **Audit**.
 
-**Sauvegarder les anciens résultats, avant d'installer la version 0.1.1 :**
+**Installer la version 0.1.1 sans perdre les anciens résultats :**
 
-1. Dans l'ancienne application, **sans lancer de mesure**, ouvrir **Audit** et toucher **Partager l'audit**, puis **Limites** et **Partager les limites**. Garder les deux textes hors du téléphone.
+1. **Ne plus ouvrir l'ancienne application.** Ouvrir sa page **Audit** ou **Limites** récrit déjà le fichier, et un journal abîmé y serait remplacé.
 2. Installer le nouvel APK **par-dessus** l'ancien. Ne jamais désinstaller : cela efface tous les résultats.
 3. Ouvrir l'application. Les anciens fichiers sont copiés avant l'ouverture de la première page. Dans **Audit**, la ligne « Ouverture 1 » doit indiquer « toutes conformes à leur empreinte ».
 4. Toucher **Enregistrer une copie** : tous les résultats vont dans le dossier **Téléchargements** du téléphone.
