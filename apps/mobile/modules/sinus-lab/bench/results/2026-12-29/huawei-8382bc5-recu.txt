@@ -1,0 +1,64 @@
+Démo Sinus, audit
+journal précédent illisible
+Ouverture 1
+Mesure « Dix minutes » ; HUAWEI MAO-LX9N, Android 12, Hermes, mode normal, densité 3, démo 8382bc5 ; écran 60 Hz, économie d’énergie inactive, état thermique 0 (0 = normal)
+Minute 1 : 13,9 images présentées par seconde (envoyées à l’affichage) ; régularité : 0 images dans la seconde la plus lente, plus longue attente 2391,9 ms, 100 % d’attentes de trois rafraîchissements ou plus ; images : 840 demandées, 842 reçues, 837 calculées, 833 présentées, abandonnées 0 avant d’atteindre le composant, 0 avant calcul, 0 après calcul, 4 trop tard pour l’écran ; 1 dessins sans image nouvelle ; durées, sans rapport direct avec la cadence : calcul 0,4 ms, tracé 13,6 ms, dessin 43,1 ms, image complète 57,8 ms (95 % sous 81,4 ms), de la réception au dessin de la fenêtre 58,6 ms ; fil d’affichage occupé par React Native 14,6 ms ; mémoire Java créée 138 Ko par image, nettoyages 19 dont bloquants 0 ; mémoire totale 100,8 Mo, Java 7,6 Mo, native 45,6 Mo ; batterie 14 %, 31,0 °C, état thermique 0
+Minute 2 : 13,0 images présentées par seconde (envoyées à l’affichage) ; régularité : 10 images dans la seconde la plus lente, plus longue attente 163,1 ms, 100 % d’attentes de trois rafraîchissements ou plus ; images : 780 demandées, 780 reçues, 780 calculées, 779 présentées, abandonnées 0 avant d’atteindre le composant, 0 avant calcul, 0 après calcul, 1 trop tard pour l’écran ; 0 dessins sans image nouvelle ; durées, sans rapport direct avec la cadence : calcul 0,4 ms, tracé 16,3 ms, dessin 45,0 ms, image complète 61,4 ms (95 % sous 101,8 ms), de la réception au dessin de la fenêtre 62,5 ms ; fil d’affichage occupé par React Native 17,2 ms ; mémoire Java créée 137 Ko par image, nettoyages 18 dont bloquants 0 ; mémoire totale 111,7 Mo, Java 9,0 Mo, native 32,3 Mo ; batterie 14 %, 31,0 °C, état thermique 0
+Minute 3 : 12,2 images présentées par seconde (envoyées à l’affichage) ; régularité : 8 images dans la seconde la plus lente, plus longue attente 147,4 ms, 100 % d’attentes de trois rafraîchissements ou plus ; images : 732 demandées, 732 reçues, 732 calculées, 732 présentées, abandonnées 0 avant d’atteindre le composant, 0 avant calcul, 0 après calcul, 0 trop tard pour l’écran ; 0 dessins sans image nouvelle ; durées, sans rapport direct avec la cadence : calcul 0,4 ms, tracé 18,5 ms, dessin 45,8 ms, image complète 63,5 ms (95 % sous 125,2 ms), de la réception au dessin de la fenêtre 64,3 ms ; fil d’affichage occupé par React Native 19,3 ms ; mémoire Java créée 147 Ko par image, nettoyages 18 dont bloquants 0 ; mémoire totale 102,0 Mo, Java 9,9 Mo, native 35,5 Mo ; batterie 14 %, 31,0 °C, état thermique 0
+Minute 4 : 12,6 images présentées par seconde (envoyées à l’affichage) ; régularité : 9 images dans la seconde la plus lente, plus longue attente 141,9 ms, 100 % d’attentes de trois rafraîchissements ou plus ; images : 759 demandées, 759 reçues, 759 calculées, 758 présentées, abandonnées 0 avant d’atteindre le composant, 0 avant calcul, 0 après calcul, 1 trop tard pour l’écran ; 0 dessins sans image nouvelle ; durées, sans rapport direct avec la cadence : calcul 0,4 ms, tracé 17,4 ms, dessin 45,1 ms, image complète 62,3 ms (95 % sous 118,9 ms), de la réception au dessin de la fenêtre 63,2 ms ; fil d’affichage occupé par React Native 18,4 ms ; mémoire Java créée 142 Ko par image, nettoyages 18 dont bloquants 0 ; mémoire totale 105,7 Mo, Java 11,0 Mo, native 38,8 Mo ; batterie 15 %, 32,0 °C, état thermique 0
+Minute 5 : 12,3 images présentées par seconde (envoyées à l’affichage) ; régularité : 9 images dans la seconde la plus lente, plus longue attente 141,8 ms, 100 % d’attentes de trois rafraîchissements ou plus ; images : 743 demandées, 743 reçues, 743 calculées, 741 présentées, abandonnées 0 avant d’atteindre le composant, 0 avant calcul, 0 après calcul, 2 trop tard pour l’écran ; 0 dessins sans image nouvelle ; durées, sans rapport direct avec la cadence : calcul 0,4 ms, tracé 17,0 ms, dessin 45,4 ms, image complète 62,0 ms (95 % sous 123,0 ms), de la réception au dessin de la fenêtre 63,0 ms ; fil d’affichage occupé par React Native 17,9 ms ; mémoire Java créée 144 Ko par image, nettoyages 19 dont bloquants 0 ; mémoire totale 96,0 Mo, Java 5,9 Mo, native 41,7 Mo ; batterie 15 %, 32,0 °C, état thermique 0
+Minute 6 : 12,5 images présentées par seconde (envoyées à l’affichage) ; régularité : 9 images dans la seconde la plus lente, plus longue attente 143,1 ms, 100 % d’attentes de trois rafraîchissements ou plus ; images : 751 demandées, 751 reçues, 751 calculées, 750 présentées, abandonnées 0 avant d’atteindre le composant, 0 avant calcul, 0 après calcul, 1 trop tard pour l’écran ; 0 dessins sans image nouvelle ; durées, sans rapport direct avec la cadence : calcul 0,4 ms, tracé 18,1 ms, dessin 45,8 ms, image complète 62,7 ms (95 % sous 112,2 ms), de la réception au dessin de la fenêtre 63,7 ms ; fil d’affichage occupé par React Native 19,0 ms ; mémoire Java créée 144 Ko par image, nettoyages 18 dont bloquants 0 ; mémoire totale 111,0 Mo, Java 10,9 Mo, native 45,0 Mo ; batterie 15 %, 32,0 °C, état thermique 0
+Minute 7 : 12,7 images présentées par seconde (envoyées à l’affichage) ; régularité : 9 images dans la seconde la plus lente, plus longue attente 143,8 ms, 100 % d’attentes de trois rafraîchissements ou plus ; images : 763 demandées, 763 reçues, 763 calculées, 763 présentées, abandonnées 0 avant d’atteindre le composant, 0 avant calcul, 0 après calcul, 0 trop tard pour l’écran ; 0 dessins sans image nouvelle ; durées, sans rapport direct avec la cadence : calcul 0,4 ms, tracé 16,9 ms, dessin 45,3 ms, image complète 61,6 ms (95 % sous 102,3 ms), de la réception au dessin de la fenêtre 62,6 ms ; fil d’affichage occupé par React Native 17,7 ms ; mémoire Java créée 142 Ko par image, nettoyages 19 dont bloquants 0 ; mémoire totale 102,1 Mo, Java 6,3 Mo, native 39,9 Mo ; batterie 16 %, 32,0 °C, état thermique 0
+Minute 8 : 12,8 images présentées par seconde (envoyées à l’affichage) ; régularité : 9 images dans la seconde la plus lente, plus longue attente 163,4 ms, 100 % d’attentes de trois rafraîchissements ou plus ; images : 768 demandées, 768 reçues, 768 calculées, 767 présentées, abandonnées 0 avant d’atteindre le composant, 0 avant calcul, 0 après calcul, 1 trop tard pour l’écran ; 0 dessins sans image nouvelle ; durées, sans rapport direct avec la cadence : calcul 0,4 ms, tracé 15,9 ms, dessin 45,4 ms, image complète 61,0 ms (95 % sous 107,5 ms), de la réception au dessin de la fenêtre 62,1 ms ; fil d’affichage occupé par React Native 16,9 ms ; mémoire Java créée 140 Ko par image, nettoyages 18 dont bloquants 0 ; mémoire totale 101,8 Mo, Java 7,8 Mo, native 33,8 Mo ; batterie 16 %, 32,0 °C, état thermique 0
+Minute 9 : 12,6 images présentées par seconde (envoyées à l’affichage) ; régularité : 9 images dans la seconde la plus lente, plus longue attente 143,8 ms, 100 % d’attentes de trois rafraîchissements ou plus ; images : 759 demandées, 759 reçues, 759 calculées, 759 présentées, abandonnées 0 avant d’atteindre le composant, 0 avant calcul, 0 après calcul, 0 trop tard pour l’écran ; 0 dessins sans image nouvelle ; durées, sans rapport direct avec la cadence : calcul 0,4 ms, tracé 16,4 ms, dessin 45,1 ms, image complète 61,6 ms (95 % sous 111,4 ms), de la réception au dessin de la fenêtre 62,6 ms ; fil d’affichage occupé par React Native 17,4 ms ; mémoire Java créée 142 Ko par image, nettoyages 18 dont bloquants 0 ; mémoire totale 104,4 Mo, Java 9,0 Mo, native 37,5 Mo ; batterie 16 %, 32,0 °C, état thermique 0
+Minute 10 : 12,8 images présentées par seconde (envoyées à l’affichage) ; régularité : 10 images dans la seconde la plus lente, plus longue attente 142,1 ms, 100 % d’attentes de trois rafraîchissements ou plus ; images : 768 demandées, 768 reçues, 768 calculées, 768 présentées, abandonnées 0 avant d’atteindre le composant, 0 avant calcul, 0 après calcul, 0 trop tard pour l’écran ; 0 dessins sans image nouvelle ; durées, sans rapport direct avec la cadence : calcul 0,4 ms, tracé 16,5 ms, dessin 44,8 ms, image complète 61,4 ms (95 % sous 115,2 ms), de la réception au dessin de la fenêtre 62,4 ms ; fil d’affichage occupé par React Native 17,5 ms ; mémoire Java créée 140 Ko par image, nettoyages 19 dont bloquants 0 ; mémoire totale 105,2 Mo, Java 6,2 Mo, native 41,2 Mo ; batterie 18 %, 32,0 °C, état thermique 0
+Dix minutes, 2 000 caractères, 2 bis. Tracé partagé, peint comme la référence : 10 minutes complètes ; images présentées par seconde 13,9 ; 13,0 ; 12,2 ; 12,6 ; 12,3 ; 12,5 ; 12,7 ; 12,8 ; 12,6 ; 12,8 ; dernière minute contre première -7,7 % ; mémoire gardée après nettoyage : Java +1,7 Mo, native +0,5 Mo, Hermes +0,1 Mo, totale −6,7 Mo ; 311 objets Java créés par image, 10 Ko ; mises en arrière-plan 1
+Fin : terminé ; écran 60 Hz, économie d’énergie inactive, état thermique 0 (0 = normal)
+Témoin : 20:09:40 configuration de l'écran changée | 20:09:42 Android demande de libérer de la mémoire, niveau 5 | 20:09:43 Android demande de libérer de la mémoire, niveau 40 | 20:09:43 application en arrière-plan | 20:09:43 configuration de l'écran changée | 20:09:45 application au premier plan | 20:10:12 Android demande de libérer de la mémoire, niveau 5
+Témoin complet :
+10:03:52 application au premier plan
+10:03:52 application au premier plan
+10:04:05 application en arrière-plan
+10:04:07 application au premier plan
+10:04:16 application en arrière-plan
+15:35:19 application au premier plan
+15:35:19 application au premier plan
+15:35:34 application en arrière-plan
+15:35:54 application au premier plan
+15:35:57 application en arrière-plan
+15:35:58 application au premier plan
+15:36:00 application en arrière-plan
+15:36:30 application au premier plan
+15:36:34 application en arrière-plan
+15:36:59 application au premier plan
+15:37:06 application en arrière-plan
+15:37:19 application au premier plan
+15:38:20 début : Comparer les versions
+15:40:49 application en arrière-plan
+15:40:49 application au premier plan
+15:44:18 fin : terminé
+15:44:20 application en arrière-plan
+15:45:12 application au premier plan
+15:45:14 début : Changer de texte
+15:46:17 fin : terminé
+15:46:32 début : Mesurer le parallélisme
+15:47:55 fin : arrêté avec le bouton
+15:48:15 début : Mesurer le parallélisme
+15:48:20 fin : terminé
+15:48:26 début : Dix minutes
+15:48:41 fil JavaScript muet depuis 15 s : mqt_v_js (RUNNABLE) : MessageQueue.nativePollOnce:-2 < MessageQueue.next:374 < Looper.loopOnce:163 < Looper.loop:293 < MessageQueueThreadImpl$Companion.startNewBackgroundThread$lambda$0:29 < MessageQueueThreadImpl$Companion.a:1 < om.run:321 < Thread.run:933
+15:50:47 fin : terminé
+15:51:12 application en arrière-plan
+15:51:15 application au premier plan
+15:51:17 application en arrière-plan
+20:08:51 application au premier plan
+20:08:51 application au premier plan
+20:09:27 début : Dix minutes
+20:09:40 configuration de l'écran changée
+20:09:42 Android demande de libérer de la mémoire, niveau 5
+20:09:43 Android demande de libérer de la mémoire, niveau 40
+20:09:43 application en arrière-plan
+20:09:43 configuration de l'écran changée
+20:09:45 application au premier plan
+20:10:12 Android demande de libérer de la mémoire, niveau 5
+20:19:39 fin : terminé
