@@ -1,0 +1,25 @@
+APK 4fde4af, Android 29, arret : success
+RELEVÉ système de fichiers : /dev/block/vdc on /data type ext4 (rw,seclabel,nosuid,nodev,noatime,resgid=1065,errors=panic,data=ordered)
+RELEVÉ Mesurer le parallélisme : arrêtée 2.9 s après son début, 1 toucher(s)
+RELEVÉ arrêt réel, Mesurer le parallélisme, après 0 ms : aucun travail, aucune ligne ensuite
+RELEVÉ arrêt réel, Mesurer le parallélisme, après 9000 ms : aucun travail, aucune ligne ensuite
+RELEVÉ arrêt réel, Dix minutes, après 2000 ms : aucun travail, aucune ligne ensuite
+RELEVÉ arrêt réel, Dix minutes, après 9000 ms : aucun travail, aucune ligne ensuite
+RELEVÉ arrêt réel, Changer de texte, après 4000 ms : aucun travail, aucune ligne ensuite
+RELEVÉ arrêt réel, Vérifier les pixels, après 6000 ms : aucun travail, aucune ligne ensuite
+RELEVÉ arrêt réel, Comparer les versions, après 5000 ms : aucun travail, aucune ligne ensuite
+RELEVÉ arrêt réel, Cycle de vie de la version 3, après 4000 ms : aucun travail, aucune ligne ensuite
+RELEVÉ dix minutes lancées juste après un arrêt : toujours en cours après 150 s, aucune ligne étrangère
+RELEVÉ Mesurer le parallélisme : arrêtée 1.6 s après son début, 1 toucher(s)
+RELEVÉ Dix minutes : arrêtée 0.6 s après son début, 1 toucher(s)
+RELEVÉ Mesurer le parallélisme : arrêtée 1.5 s après son début, 1 toucher(s)
+RELEVÉ Dix minutes : arrêtée 0.5 s après son début, 1 toucher(s)
+RELEVÉ Mesurer le parallélisme : arrêtée 1.6 s après son début, 1 toucher(s)
+RELEVÉ Dix minutes : arrêtée 0.5 s après son début, 1 toucher(s)
+RELEVÉ Mesurer le parallélisme : arrêtée 1.5 s après son début, 1 toucher(s)
+RELEVÉ Dix minutes : arrêtée 0.5 s après son début, 1 toucher(s)
+RELEVÉ Mesurer le parallélisme : arrêtée 1.5 s après son début, 1 toucher(s)
+RELEVÉ Dix minutes : arrêtée 0.5 s après son début, 1 toucher(s)
+RELEVÉ dix lancements arrêtés aussitôt : aucun travail restant
+RELEVÉ après tous ces arrêts : 0 pixel différent sur 7 textes et 6 versions
+RELEVÉ journal : 1 fichier, 162 lignes, 0 octet abîmé

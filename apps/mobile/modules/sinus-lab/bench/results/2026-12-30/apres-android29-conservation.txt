@@ -1,0 +1,15 @@
+APK 4fde4af, Android 29, conservation : success
+RELEVÉ système de fichiers : /dev/block/vdc on /data type ext4 (rw,seclabel,nosuid,nodev,noatime,resgid=1065,errors=panic,data=ordered)
+RELEVÉ ancien journal : 15326 octets, dont 0 nuls, lisible, 23 lignes, empreinte 679d9cc32103
+RELEVÉ installé par-dessus 8382bc5 : 4 anciens fichiers copiés et vérifiés, originaux inchangés, dont un illisible
+RELEVÉ fermeture forcée après 500 ms : 1 lignes annoncées, toutes gardées, essai interrompu signalé
+RELEVÉ fermeture forcée après 9000 ms : 2 lignes annoncées, toutes gardées, essai interrompu signalé
+RELEVÉ fermeture forcée après 21000 ms : 4 lignes annoncées, toutes gardées, essai interrompu signalé
+RELEVÉ fermeture forcée après 33000 ms : 5 lignes annoncées, toutes gardées, essai interrompu signalé
+RELEVÉ redémarrage : 3 lignes gardées sur 3, 0 octets abîmés
+RELEVÉ coupure brutale 1 : 3 lignes gardées sur 3, 0 octets abîmés
+RELEVÉ coupure brutale 2 : 3 lignes gardées sur 3, 0 octets abîmés
+RELEVÉ coupure brutale 3 : 3 lignes gardées sur 3, 0 octets abîmés
+RELEVÉ fichiers abîmés exprès : signalés, inchangés ; 20 lignes récupérées sur 22
+RELEVÉ copie dans Téléchargements : 19 fichiers, tous conformes à leur empreinte
+RELEVÉ fin : 11 ouvertures, aucun fichier ancien changé
