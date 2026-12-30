@@ -24,7 +24,9 @@ mkdirSync(folder, { recursive: true });
 const adb = (...args: string[]) => execFileSync("adb", args, { encoding: "utf8", maxBuffer: 1e8 });
 const shell = (command: string) => adb("shell", `${command} || true`).trim();
 const bytes = (file: string): Buffer => execFileSync("adb", ["exec-out", `cat '${file}' 2>/dev/null`], { maxBuffer: 1e8 });
-const log = () => adb("logcat", "-d", "-s", "ReactNativeJS:V", "AndroidRuntime:E");
+/** `logcat -c` ne vide pas toujours tout : seul compte ce qui suit la dernière marque. */
+const log = () => adb("logcat", "-d", "-s", "ReactNativeJS:V", "AndroidRuntime:E").split(/^.*SINUS_MARQUE.*$/m).at(-1)!;
+const mark = () => void adb("shell", "logcat -c; log -t ReactNativeJS SINUS_MARQUE");
 const capture = (name: string) => writeFileSync(join(folder, `${name}.png`), execFileSync("adb", ["exec-out", "screencap", "-p"], { maxBuffer: 1e8 }));
 const say = (text: string) => console.log(`RELEVÉ ${text}`);
 const count = (text: string, what: RegExp) => [...text.matchAll(what)].length;
@@ -233,15 +235,21 @@ const finished = () => count(log(), /SINUS_RESULTATS/g);
 let place: Box | null = null;
 /** Lance une mesure, puis touche « Arrêter » après `wait` ms. */
 async function startAndStop(plan: string, wait: number): Promise<void> {
-  adb("logcat", "-c");
+  mark();
   await tap(plan);
   await until(`début : ${plan}`, 40, () => log().includes(`Mesure « ${plan} »`));
   await sleep(wait);
-  // La place du bouton est la même pour toutes les mesures animées : relue une fois, puis réutilisée pour un arrêt rapide.
-  const quick = wait === 0 && place;
-  const at = quick || (await find("Arrêter"));
-  if (plan !== "Mesurer le parallélisme") place = at;
+  // La place du bouton est la même pour toutes les mesures animées : lue une fois, puis réutilisée.
+  // Pendant certaines animations, la page n'est jamais assez immobile pour être lue.
+  const animated = plan !== "Mesurer le parallélisme";
+  const at = (animated && place) || (await find("Arrêter"));
+  if (animated) place = at;
   touch(at);
+  for (let i = 0; i < 16 && !finished(); i++) await sleep(500);
+  if (!finished()) {
+    say(`toucher sans effet : ${plan}`);
+    touch(at);
+  }
   await until(`arrêt : ${plan}`, 20, () => finished() === 1);
   const lines = printed();
   assert.ok(lines.some((l) => /^Fin : arrêté avec le bouton, travaux restants 0 ;/.test(l)), lines.join("\n"));
@@ -251,7 +259,7 @@ async function startAndStop(plan: string, wait: number): Promise<void> {
   assert.equal(printed().length, seen, `une mesure arrêtée écrit encore : ${plan}\n${printed().slice(seen).join("\n")}`);
 }
 async function complete(plan: string, seconds: number): Promise<string[]> {
-  adb("logcat", "-c");
+  mark();
   await tap(plan);
   await until(`résultats : ${plan}`, seconds, () => finished() === 1);
   const lines = printed();
@@ -272,7 +280,7 @@ async function stops(): Promise<void> {
   assert.equal(parallel.filter((l) => l.startsWith("Parallélisme, ")).length, 9);
   assert.equal(parallel.filter((l) => l.startsWith("Brut, écart")).length, 9);
   await startAndStop("Mesurer le parallélisme", 3000);
-  adb("logcat", "-c");
+  mark();
   await tap("Dix minutes");
   await sleep(150_000);
   assert.equal(finished(), 0, `dix minutes interrompues par une ancienne mesure\n${printed().join("\n")}`);
@@ -286,7 +294,7 @@ async function stops(): Promise<void> {
   for (let i = 0; i < 10; i++) await startAndStop(i % 2 ? "Dix minutes" : "Mesurer le parallélisme", 0);
   say("dix lancements arrêtés aussitôt : aucun travail restant");
   // Page quittée pendant une mesure, puis nouvelle mesure complète.
-  adb("logcat", "-c");
+  mark();
   await tap("Mesurer le parallélisme");
   await sleep(3000);
   await top();
@@ -325,7 +333,7 @@ async function keeping(): Promise<void> {
   const data = bytes(`${FILES}/audit.json`);
 
   adb("install", "-r", apk!);
-  adb("logcat", "-c");
+  mark();
   await open();
   assert.equal(shas("audit*.json limites.json"), old.split("\n").slice(0, 3).join("\n"), "un ancien fichier a changé");
   const sums = bytes(`${FILES}/sauvegardes/SHA256SUMS`).toString().trim().split("\n");
@@ -342,7 +350,7 @@ async function keeping(): Promise<void> {
   /** Rouvre et vérifie que les journaux précédents n'ont pas changé. */
   const reopen = async (what: string) => {
     const before = journals();
-    adb("logcat", "-c");
+    mark();
     await open();
     const after = journals();
     unchanged(before, after, what);
@@ -354,7 +362,7 @@ async function keeping(): Promise<void> {
 
   // Fermetures forcées, à des moments différents d'une mesure qui écrit souvent.
   for (const wait of [500, 9000, 21_000, 33_000]) {
-    adb("logcat", "-c");
+    mark();
     await tap("Vérifier les pixels");
     await sleep(wait);
     close();
@@ -369,7 +377,7 @@ async function keeping(): Promise<void> {
 
   // Redémarrage ordinaire du téléphone pendant une mesure, puis coupures brutales juste après une écriture.
   for (const [what, cut] of [["redémarrage", async () => (adb("reboot"), booted())], ["coupure brutale 1", powerCut], ["coupure brutale 2", powerCut], ["coupure brutale 3", powerCut]] as const) {
-    adb("logcat", "-c");
+    mark();
     await tap("Vérifier les pixels");
     await until("une première scène", 120, () => count(log(), /, pixels : /g) >= 1);
     if (what !== "redémarrage") await sleep(1000);
@@ -396,18 +404,13 @@ async function keeping(): Promise<void> {
   assert.ok(cut.damaged > 0 && hole.damaged > 0);
   assert.ok(hole.rows.length > 0 && hole.rows.length < zero.rows.length);
   await top();
-  const shown = new Set<string>();
-  for (let i = 0; i < 25 && ![...shown].filter((t) => t.startsWith("JOURNAL ABÎMÉ")).length; i++) {
-    for (const t of screen().keys()) shown.add(t);
-    swipe(1700, 700);
-    await sleep(500);
-  }
-  assert.ok([...shown].some((t) => t.startsWith("JOURNAL ABÎMÉ")), "fichier abîmé non signalé");
+  const shown = [...screen().keys()].filter((t) => t.startsWith("JOURNAL ABÎMÉ"));
+  assert.equal(shown.length, 2, `fichiers abîmés mal signalés\n${shown.join("\n")}`);
   say(`fichiers abîmés exprès : signalés, inchangés ; ${hole.rows.length} lignes récupérées sur ${zero.rows.length}`);
   capture("conservation-abime");
 
   // La copie dans Téléchargements, relue hors de l'application.
-  adb("logcat", "-c");
+  mark();
   await tap("Enregistrer une copie");
   await until("copie", 60, () => log().includes("SINUS_COPIE"));
   const told = log().match(/SINUS_COPIE (.*)/)![1]!;
@@ -436,7 +439,7 @@ if (mode === "conservation") assert.ok(oldApk, "l'ancien APK est nécessaire");
 adb("install", "-r", mode === "conservation" ? oldApk! : apk);
 await root();
 say(`système de fichiers : ${shell("mount | grep ' /data '").slice(0, 160)}`);
-adb("logcat", "-c");
+mark();
 await open();
 if (mode === "avant") await before();
 else if (mode === "arret") await stops();

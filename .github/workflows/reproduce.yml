@@ -1,10 +1,10 @@
 # Reproduit sur l'APK 8382bc5 les deux défauts du banc : journal perdu, mesures qui continuent après « Arrêter ».
-name: Journal et arrêts
+name: Défauts de 8382bc5
 
 on:
   workflow_dispatch:
   push:
-    paths: [.github/workflows/reproduce.yml, tools/check-results.ts]
+    paths: [.github/workflows/reproduce.yml]
 
 permissions:
   contents: read
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   before:
-    name: Android ${{ matrix.api }} simulé, ${{ matrix.essai }}
+    name: Android ${{ matrix.api }} simulé, avant correction
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -20,7 +20,6 @@ jobs:
       matrix:
         # 31 : Android 12, comme le téléphone d'essai.
         api: [29, 31, 35]
-        essai: [arret, conservation]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -34,21 +33,15 @@ jobs:
         run: |
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18144527279/zip" > avant.apk
           echo "b24e5ee51b8e4f2a847dcdf4ed5313308492456068b6137b95510d99721f6f1a  avant.apk" | sha256sum -c
-      - name: Reprendre l'APK corrigé
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18205940557/zip" > a.zip
-          unzip -q a.zip && sha256sum a-verifier.apk
       - name: Démarrer le téléphone simulé
         run: tools/start-android.sh ${{ matrix.api }}
       - name: Reproduire
-        run: node tools/check-results.ts a-verifier.apk captures ${{ matrix.essai }} avant.apk
+        run: node tools/check-results.ts avant.apk captures avant
       - if: always()
         run: tools/show-captures.sh captures
       - if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: captures-${{ matrix.essai }}-android-${{ matrix.api }}
+          name: avant-correction-android-${{ matrix.api }}
           path: captures
           retention-days: 90

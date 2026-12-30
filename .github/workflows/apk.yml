@@ -11,6 +11,7 @@ on:
       - packages/*/src/**
       - fonts/**
       - tools/check-apk.ts
+      - tools/check-results.ts
       - tools/probe.ts
       - .github/workflows/apk.yml
 

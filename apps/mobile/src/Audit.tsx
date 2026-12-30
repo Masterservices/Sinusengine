@@ -14,7 +14,7 @@ import { loadNative, nativeProblem, startTimes, stopTimes } from "./nativeDrawin
 import { Picture } from "./Picture";
 import type { Shown } from "./Picture";
 import { play } from "./player";
-import { groups, oldLines, parts, unfinished } from "./results";
+import { DAMAGED, groups, oldLines, parts, unfinished } from "./results";
 import type { Session } from "./results";
 import { launch, settle } from "./run";
 import type { Run } from "./run";
@@ -552,6 +552,7 @@ export function Audit({ fonts }: { fonts: Fonts }) {
       <Title>Audit des textes longs</Title>
       <Note>{`La référence est le composant déjà validé. La version 2 contient la 1. « bis » change seulement le moment où l’image est peinte. ${lab?.simulated ? "La version 3 contient la 2." : "La version 3 n’est pas proposée sur ce téléphone."} Ne touchez pas l’écran pendant une mesure.`}</Note>
       {trouble !== "" && <Note>{trouble}</Note>}
+      {!active && [...state.stored.flat(), ...state.lines].filter((l) => l.startsWith(DAMAGED)).map((l, i) => <Note key={i}>{l}</Note>)}
       {task ? (
         <>
           <Text style={{ fontSize: 15, color: INK }}>{`Essai ${active!.at + 1} sur ${active!.tasks.length} : ${task.name}`}</Text>
