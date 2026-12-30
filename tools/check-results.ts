@@ -142,17 +142,6 @@ function oldJournal(): string {
   return `${data.length} octets, dont ${data.filter((b) => b === 0).length} nuls, ${state}, empreinte ${sha(data)}`;
 }
 
-if (mode === "conservation") assert.ok(oldApk, "l'ancien APK est nécessaire");
-adb("install", "-r", mode === "conservation" ? oldApk! : apk);
-await root();
-say(`système de fichiers : ${shell("mount | grep ' /data '").slice(0, 160)}`);
-adb("logcat", "-c");
-await open();
-if (mode === "avant") await before();
-else if (mode === "arret") await stops();
-else if (mode === "conservation") await keeping();
-else throw new Error(`mode inconnu : ${mode}`);
-
 async function before(): Promise<void> {
   const ended = () => count(log(), /SINUS_RESULTATS/g);
   const lines = () => [...log().matchAll(/(\d\d:\d\d:\d\d)\.\d+ .*?SINUS_LIGNE (.*)/g)].map((m) => `${m[1]} ${m[2]!.slice(0, 110)}`).filter((l) => !/Brut|Parallélisme, [14]/.test(l));
@@ -441,3 +430,15 @@ async function keeping(): Promise<void> {
   assert.match(printed().join("\n") + known.at(-1)!.rows.join("\n"), /toutes conformes à leur empreinte/);
   say(`fin : ${known.length} ouvertures, aucun fichier ancien changé`);
 }
+
+// En dernier : tout ce qui précède est défini.
+if (mode === "conservation") assert.ok(oldApk, "l'ancien APK est nécessaire");
+adb("install", "-r", mode === "conservation" ? oldApk! : apk);
+await root();
+say(`système de fichiers : ${shell("mount | grep ' /data '").slice(0, 160)}`);
+adb("logcat", "-c");
+await open();
+if (mode === "avant") await before();
+else if (mode === "arret") await stops();
+else if (mode === "conservation") await keeping();
+else throw new Error(`mode inconnu : ${mode}`);
