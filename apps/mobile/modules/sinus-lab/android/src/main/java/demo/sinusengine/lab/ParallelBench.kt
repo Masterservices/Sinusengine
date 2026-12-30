@@ -26,12 +26,13 @@ internal object ParallelBench {
     0
   }
 
-  /** Chaque série reconstruit les objets, donc change leurs adresses. Ordre des réglages mélangé, toujours de la même façon. */
-  fun run(scene: LabScene, params: List<DoubleArray>, series: Int, repeats: Int, alive: () -> Unit = {}): List<Setting> {
+  /** `token` : lu avant chaque construction et entre ses morceaux. Chaque série reconstruit les objets, donc change leurs adresses. Ordre des réglages mélangé, toujours de la même façon. */
+  fun run(scene: LabScene, params: List<DoubleArray>, series: Int, repeats: Int, token: Work.Token = Work.Token()): List<Setting> {
     val settings = spacings.flatMap { s -> threads.map { Setting(s, it) } }
     val random = Random(1)
     for (serie in 0 until series) {
-      val painters = settings.associateWith { LabPainter(scene, 984, 554, 3f, true, it.threads - 1, it.spacing) }
+      token.check()
+      val painters = settings.associateWith { LabPainter(scene, 984, 554, 3f, true, it.threads - 1, it.spacing) { token.stopped } }
       for ((setting, painter) in painters) {
         val at = painter.pathsInUse.map(::address)
         setting.starts += at
@@ -39,11 +40,11 @@ internal object ParallelBench {
       }
       for (round in -5 until repeats) {
         for (setting in settings.shuffled(random)) {
+          token.check()
           val painter = painters.getValue(setting)
           painter.prepare(params[(round + 5) % params.size])
           if (round >= 0) setting.times.add(painter.spent[1] / 1000)
         }
-        alive()
       }
     }
     return settings

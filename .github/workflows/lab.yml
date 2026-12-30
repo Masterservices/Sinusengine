@@ -7,6 +7,8 @@ on:
     paths:
       - apps/mobile/modules/sinus-lab/**
       - apps/mobile/modules/sinus-drawing/**
+      - apps/mobile/src/r*.ts
+      - tools/results.test.ts
       - .github/workflows/lab.yml
 
 permissions:
@@ -20,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        essai: [LifecycleTest, ReattachTest, PixelsTest, ParallelTest]
+        essai: [LifecycleTest, ReattachTest, PixelsTest, ParallelTest, JournalTest, WorkTest]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -31,6 +33,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: npm ci
+      - if: matrix.essai == 'JournalTest'
+        run: node --test tools/results.test.ts
       - run: npm run demo:install
       - run: apps/mobile/modules/sinus-lab/bench/run.sh --tests ${{ matrix.essai }} -Praw="$GITHUB_WORKSPACE/brut.csv"
       - if: always()

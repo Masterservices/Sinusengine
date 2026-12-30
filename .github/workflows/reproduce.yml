@@ -39,3 +39,9 @@ jobs:
         run: node tools/check-results.ts avant.apk captures avant
       - if: always()
         run: tools/show-captures.sh captures
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: avant-correction-android-${{ matrix.api }}
+          path: captures
+          retention-days: 90

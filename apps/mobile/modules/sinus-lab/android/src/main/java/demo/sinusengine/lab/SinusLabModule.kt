@@ -1,9 +1,13 @@
 package demo.sinusengine.lab
 
+import android.content.ContentValues
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Build
 import android.os.Debug
+import android.os.SystemClock
+import android.provider.MediaStore
 import android.view.View
 import android.view.ViewGroup
 import expo.modules.kotlin.Promise
@@ -13,8 +17,13 @@ import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.typedarray.Float64Array
 import expo.modules.kotlin.typedarray.Int32Array
 import expo.modules.kotlin.typedarray.TypedArray
+import java.io.ByteArrayOutputStream
+import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 private fun TypedArray.buffer(): ByteBuffer = toDirectBuffer().order(ByteOrder.nativeOrder())
 private fun Float64Array.copy() = DoubleArray(length).also { buffer().asDoubleBuffer().get(it) }
@@ -24,6 +33,9 @@ private fun Int32Array.copy() = IntArray(length).also { buffer().asIntBuffer().g
 class SinusLabModule : Module() {
   private var kept = IntArray(0)
   private var witness: Witness? = null
+  private var backup: Backup? = null
+  private var saved = ""
+  private var journal: Journal? = null
 
   private fun views(view: View): Sequence<View> = sequence {
     yield(view)
@@ -33,21 +45,54 @@ class SinusLabModule : Module() {
   private fun root(): View = requireNotNull(appContext.currentActivity) { "application en arrière-plan" }.window.decorView
 
   /** Retire puis remet le composant, souvent dans la même tâche, pendant que l'animation continue. */
-  private fun churn(label: String, left: Int, promise: Promise) {
+  private fun churn(label: String, left: Int, token: Work.Token, promise: Promise) {
     val view = views(root()).firstOrNull { it.contentDescription == label }?.let { views(it).firstOrNull { v -> v is LabView } } as LabView?
     val parent = view?.parent as? ViewGroup
-    if (left == 0 || parent == null) return promise.resolve(left)
+    if (left == 0 || parent == null || token.stopped) {
+      Work.end(token)
+      return promise.resolve(left)
+    }
     val place = parent.indexOfChild(view)
     val again = { parent.addView(view, place) }
     parent.removeView(view)
     if (left % 3 == 0) parent.postDelayed(again, 4L + left % 23) else again()
-    parent.postDelayed({ churn(label, left - 1, promise) }, 30L + left % 37)
+    parent.postDelayed({ churn(label, left - 1, token, promise) }, 30L + left % 37)
+  }
+
+  private fun context(): Context = requireNotNull(appContext.reactContext) { "application fermée" }
+  private fun files(): File = context().filesDir
+
+  private fun export(): String {
+    check(Build.VERSION.SDK_INT >= 29) { "demande Android 10 ou plus" }
+    val data = ByteArrayOutputStream()
+    val count = backup!!.zip(data)
+    val name = "sinus-resultats-${SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(Date())}.zip"
+    val resolver = context().contentResolver
+    val place = requireNotNull(resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, ContentValues().apply {
+      put(MediaStore.Downloads.DISPLAY_NAME, name)
+      put(MediaStore.Downloads.MIME_TYPE, "application/zip")
+    })) { "Téléchargements inaccessible" }
+    requireNotNull(resolver.openOutputStream(place)).use { it.write(data.toByteArray()) }
+    val sum = Backup.sha256(data.toByteArray())
+    check(Backup.sha256(requireNotNull(resolver.openInputStream(place)).use { it.readBytes() }) == sum) { "copie différente de l'original" }
+    return "Téléchargements/$name, $count fichiers, ${data.size()} octets, empreinte $sum"
   }
 
   override fun definition() = ModuleDefinition {
     Name("SinusLab")
 
-    OnCreate { witness = appContext.reactContext?.let(::Witness) }
+    OnCreate {
+      appContext.reactContext?.let { context ->
+        witness = Witness(context)
+        // Avant toute page : aucune ne peut encore écrire.
+        backup = Backup(context.filesDir)
+        saved = try {
+          backup!!.run().let { if (it.isEmpty()) "" else "copiés avant ouverture : ${it.joinToString(", ")}" }
+        } catch (e: Exception) {
+          "sauvegarde impossible : $e"
+        }
+      }
+    }
 
     Function("load") { fields: Float64Array, parts: Float64Array, ends: Int32Array, layers: Int32Array, colors: Int32Array ->
       LabScenes.add(LabScene(fields.copy(), parts.copy(), ends.copy(), layers.copy(), colors.copy()))
@@ -99,16 +144,48 @@ class SinusLabModule : Module() {
 
     /** Vrai sur un téléphone simulé : l'optimisation 3 n'est pas autorisée sur un vrai téléphone. */
     Constant("simulated") { Build.HARDWARE in listOf("ranchu", "goldfish") }
-    AsyncFunction("churn") { label: String, rounds: Int, promise: Promise -> churn(label, rounds, promise) }.runOnQueue(Queues.MAIN)
+    AsyncFunction("churn") { label: String, rounds: Int, promise: Promise -> churn(label, rounds, Work.begin(), promise) }.runOnQueue(Queues.MAIN)
     /** Générations créées, encore vivantes, et utilisations d'un même dessin par deux fils. */
     Function("lifecycle") { listOf(Generation.created, Generation.alive.get(), LabPainter.violations.get()) }
 
     /** Voir ParallelBench.kt. Hors du fil d'affichage et du fil JavaScript. */
-    AsyncFunction("parallel") { id: Int, params: DoubleArray, series: Int, repeats: Int ->
+    AsyncFunction("parallel") { id: Int, params: DoubleArray, series: Int, repeats: Int, promise: Promise ->
       val scene = requireNotNull(LabScenes.get(id)) { "scène $id inconnue" }
       val images = params.toList().chunked(scene.paramCount).map { it.toDoubleArray() }
-      ParallelBench.text(ParallelBench.run(scene, images, series, repeats), series)
+      Work.start({ token -> ParallelBench.text(ParallelBench.run(scene, images, series, repeats, token), series) }) { result ->
+        result.fold({ promise.resolve(it) }, { promise.reject("ERR_MESURE", it.message ?: it.javaClass.simpleName, it) })
+      }
     }
+    /** Arrête les mesures hors du fil JavaScript, et attend qu'elles soient vraiment finies. */
+    AsyncFunction("stopWork") { promise: Promise -> Work.stop { promise.resolve(null) } }
+    Function("workLeft") { Work.left }
+
+    /** Crée le journal de cette ouverture, puis rend tous les journaux : voir Journal.kt. */
+    Function("openJournal") {
+      val current = journal ?: Journal(File(files(), "journal")).also { journal = it }
+      current.read().map { s -> mapOf("name" to s.name, "size" to s.size.toDouble(), "damaged" to s.damaged, "rows" to s.rows.map { "${it.kind}${it.text}" }, "about" to if (s.damaged > 0) Backup.describe(File(files(), "journal/${s.name}")) else "") }
+    }
+    Function("write") { kind: String, text: String -> requireNotNull(journal) { "journal fermé" }.add(kind[0], text) }
+
+    /** Journaux des versions précédentes : lus, jamais écrits. Nom, contenu, description. */
+    Function("oldJournals") {
+      backup!!.originals().filter { it.name.startsWith("audit") }.map { listOf(it.name, it.readText(), Backup.describe(it)) }
+    }
+    /** État des sauvegardes, et de quoi comprendre une fermeture. */
+    Function("opening") {
+      val info = context().packageManager.getPackageInfo(context().packageName, 0)
+      val date = { time: Long -> SimpleDateFormat("dd/MM HH:mm:ss", Locale.ROOT).format(Date(time)) }
+      val wrong = backup!!.wrong()
+      @Suppress("DEPRECATION")
+      listOf(
+        "version ${info.versionName} (${info.versionCode}), installée le ${date(info.lastUpdateTime)}",
+        "${date(System.currentTimeMillis())}, téléphone démarré le ${date(System.currentTimeMillis() - SystemClock.elapsedRealtime())}",
+        "sauvegardes : ${backup!!.count()}, ${if (wrong.isEmpty()) "toutes conformes à leur empreinte" else "abîmées : ${wrong.joinToString(", ")}"}",
+        saved
+      ).filter { it.isNotEmpty() }
+    }
+    /** Copie tous les résultats dans le dossier Téléchargements du téléphone. Rien n'est envoyé. */
+    AsyncFunction("export") { export() }
 
     /** Objets Java créés, et octets. Compter ralentit : à ne pas faire pendant une mesure de vitesse. */
     @Suppress("DEPRECATION")

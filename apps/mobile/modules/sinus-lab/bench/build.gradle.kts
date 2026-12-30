@@ -29,4 +29,4 @@ tasks.test {
   for (k in listOf("rounds", "raw")) findProperty(k)?.let { systemProperty(k, it.toString()) }
 }
 // Une version antérieure n'a pas Generation.kt : seuls les essais qui reproduisent ses défauts s'y appliquent.
-if (hasProperty("lab")) kotlin.sourceSets["test"].kotlin.exclude("LifecycleTest.kt", "PixelsTest.kt", "ParallelTest.kt")
+if (hasProperty("lab")) kotlin.sourceSets["test"].kotlin.exclude("LifecycleTest.kt", "PixelsTest.kt", "ParallelTest.kt", "JournalTest.kt", "WorkTest.kt")

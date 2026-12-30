@@ -5,6 +5,7 @@ import type { ViewProps } from "react-native";
 import type { Fonts } from "./checks";
 import type { AnyScene } from "./methods";
 import { compare, nativeScene } from "./nativeScene";
+import type { Kind, Session } from "./results";
 
 /** Voir modules/sinus-lab : Android seulement, null ailleurs. */
 export const lab = requireOptionalNativeModule<{
@@ -28,6 +29,17 @@ export const lab = requireOptionalNativeModule<{
   /** Générations créées, vivantes, et partages interdits d'un même dessin. */
   lifecycle(): number[];
   parallel(id: number, params: number[], series: number, repeats: number): Promise<string[]>;
+  /** Arrête les mesures hors du fil JavaScript, et attend leur vraie fin. */
+  stopWork(): Promise<void>;
+  workLeft(): number;
+  /** Journaux : voir Journal.kt. Ajout seulement, aucun fichier existant n'est récrit. */
+  openJournal(): Session[];
+  write(kind: Kind, text: string): void;
+  /** Nom, contenu et description des journaux des versions précédentes. */
+  oldJournals(): string[][];
+  opening(): string[];
+  /** Copie tous les résultats dans Téléchargements : voir Backup.kt. */
+  export(): Promise<string>;
   countAllocations(on: boolean): number[];
   clean(): void;
   /** Témoin de panne : voir Witness.kt. */

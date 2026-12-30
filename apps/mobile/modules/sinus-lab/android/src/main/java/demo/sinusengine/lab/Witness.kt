@@ -30,7 +30,7 @@ internal class Witness(private val context: Context) {
   @Synchronized fun note(text: String) {
     // Rien n'est effacé : un fichier trop long est rangé, et reste partageable.
     if (file.length() > 60_000) file.renameTo(File(context.filesDir, "temoin-${System.currentTimeMillis()}.txt"))
-    file.appendText("${SimpleDateFormat("HH:mm:ss", Locale.ROOT).format(Date())} $text\n")
+    file.appendText("${SimpleDateFormat("dd/MM HH:mm:ss", Locale.ROOT).format(Date())} $text\n")
   }
 
   private fun stack(thread: Thread) = "${thread.name} (${thread.state}) : " + thread.stackTrace.take(25).joinToString(" < ") { "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" }
