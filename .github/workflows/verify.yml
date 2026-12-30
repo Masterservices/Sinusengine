@@ -1,0 +1,53 @@
+# Compare l'APK 0.1.1 à celui du téléphone d'essai, et essaie le contrôle d'une copie des résultats. Ne construit rien.
+name: Vérifier l'APK 0.1.1
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/verify.yml, tools/check-export.ts]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Identité, signature et empreinte
+        run: |
+          api="repos/$GITHUB_REPOSITORY/actions"
+          gh api "$api/artifacts/18144527279/zip" > ancien.apk
+          gh api "$api/artifacts/18222738358/zip" > nouveau.apk
+          sha256sum -c <<'S'
+          b24e5ee51b8e4f2a847dcdf4ed5313308492456068b6137b95510d99721f6f1a  ancien.apk
+          132d040946c4fe57bb277bb7c0d2a0d25eee239df606a46070ed8789e99ef22a  nouveau.apk
+          S
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          for f in ancien nouveau; do
+            echo "== $f"
+            "$tools/apksigner" verify --min-sdk-version 24 --verbose --print-certs $f.apk | grep -E "^Verif|scheme|certificate SHA-256|Number of" | tee $f.sig
+            "$tools/aapt2" dump badging $f.apk | grep -E "^package|^(min|target)?[sS]dkVersion|targetSdk|native-code|uses-permission|debuggable" | tee $f.id
+            sed -n "s/^package: name='\([^']*\)'.*/\1/p" $f.id > $f.name
+            grep "certificate SHA-256" $f.sig | grep -oE "[0-9a-f]{64}" | sort -u > $f.cert
+          done
+          cmp ancien.name nouveau.name && echo "Même identifiant : $(cat nouveau.name)"
+          cmp ancien.cert nouveau.cert && [ "$(wc -l < nouveau.cert)" = 1 ] && echo "Même signature : $(cat nouveau.cert)"
+      - name: Contrôle d'une copie faite sur Android 12 simulé
+        run: |
+          api="repos/$GITHUB_REPOSITORY/actions"
+          id=$(gh api "$api/runs/52702600717/artifacts?per_page=60" -q '.artifacts[]|select(.name=="captures-android-31-conservation")|.id')
+          gh api "$api/artifacts/$id/zip" > captures.zip && unzip -q captures.zip -d captures
+          node tools/check-export.ts captures/copie.zip
+          # Une copie abîmée doit être refusée.
+          mkdir faux && cd faux && unzip -q ../captures/copie.zip && printf x >> temoin.txt && zip -qr ../faux.zip . && cd ..
+          if node tools/check-export.ts faux.zip > faux.txt; then echo "une copie abîmée est passée"; exit 1; else grep ANOMALIE faux.txt; fi
