@@ -11,9 +11,13 @@ Il faut Node 22, Java 21 et Gradle, sans SDK Android. Depuis la racine : `npm ci
 | Tous les essais | `./run.sh` |
 | Cycle de vie et concurrence | `./run.sh --tests LifecycleTest` |
 | Parallélisme, en gardant chaque durée | `./run.sh --tests ParallelTest -Praw=$PWD/brut.csv` |
+| Journal et sauvegardes | `./run.sh --tests JournalTest` |
+| Arrêt des mesures | `./run.sh --tests WorkTest` |
 | Reproduire les défauts de `52321a2` | `./reproduce.sh build/scenes` : cette commande doit échouer |
 
 Le vrai `LabView.kt` est essayé, avec le vrai moteur de dessin d'Android 15 (Robolectric). Seules les classes d'Expo sont remplacées, dans `src/stubs`.
+
+Corrections du journal et de l'arrêt des mesures : [CORRECTIONS-2026-12-30.md](CORRECTIONS-2026-12-30.md).
 
 ## A. Cycle de vie
 

@@ -1,0 +1,26 @@
+Essai 52663250461, Android 35 simulé, avant correction : failure
+RELEVÉ système de fichiers : /dev/block/dm-46 on /data type ext4 (rw,seclabel,nosuid,nodev,noatime,resgid=1065,errors=panic)
+RELEVÉ dix minutes : terminées après 30 s
+RELEVÉ 02:32:03 Mesure « Mesurer le parallélisme » ; google sdk_gphone64_x86_64, Android 15, Hermes, mode normal, densité 2.62
+RELEVÉ 02:32:17 Fin : arrêté avec le bouton ; écran 60 Hz, économie d’énergie inactive, état thermique 0 (0 = normal)
+RELEVÉ 02:32:17 Témoin : aucun blocage, aucune exception, aucune alerte de mémoire
+RELEVÉ 02:32:23 Mesure « Mesurer le parallélisme » ; google sdk_gphone64_x86_64, Android 15, Hermes, mode normal, densité 2.62
+RELEVÉ 02:33:13 Parallélisme, 0 objet(s) d'écart, 1 fil(s) : tracé 32,8 ms (séries de 21,9 à 42,1, une construction de 18,1 à 
+RELEVÉ 02:33:13 Parallélisme, 0 objet(s) d'écart, 2 fil(s) : tracé 26,0 ms (séries de 12,5 à 29,6, une construction de 9,5 à 2
+RELEVÉ 02:33:13 Parallélisme, 0 objet(s) d'écart, 4 fil(s) : tracé 26,0 ms (séries de 9,4 à 28,4, une construction de 6,6 à 16
+RELEVÉ 02:33:13 Parallélisme : Parallélisme : 4 cœurs, ligne de cache 64 octets, 8 séries de 30 constructions
+RELEVÉ 02:33:13 Fin : terminé ; écran 60 Hz, économie d’énergie inactive, état thermique 0 (0 = normal)
+RELEVÉ 02:33:13 Témoin : aucun blocage, aucune exception, aucune alerte de mémoire
+RELEVÉ 02:33:22 Mesure « Dix minutes » ; google sdk_gphone64_x86_64, Android 15, Hermes, mode normal, densité 2.625, démo 8382
+RELEVÉ 02:33:51 Parallélisme, 0 objet(s) d'écart, 1 fil(s) : tracé 18,5 ms (séries de 18,3 à 24,8, une construction de 18,0 à 
+RELEVÉ 02:33:51 Parallélisme, 0 objet(s) d'écart, 2 fil(s) : tracé 12,1 ms (séries de 10,0 à 16,0, une construction de 9,5 à 5
+RELEVÉ 02:33:51 Parallélisme, 0 objet(s) d'écart, 4 fil(s) : tracé 7,0 ms (séries de 6,8 à 12,8, une construction de 6,4 à 48,
+RELEVÉ 02:33:51 Parallélisme : Parallélisme : 4 cœurs, ligne de cache 64 octets, 8 séries de 30 constructions
+RELEVÉ 02:33:51 Fin : terminé ; écran 60 Hz, économie d’énergie inactive, état thermique 0 (0 = normal)
+RELEVÉ 02:33:51 Témoin : 02:33:37 fil JavaScript muet depuis 15 s : mqt_v_js (RUNNABLE) : MessageQueue.nativePollOnce:-2 < Mes
+RELEVÉ journal avant fermeture : 30287 octets, dont 0 nuls, illisible, empreinte 9f1100148d3c
+RELEVÉ après fermeture forcée : 30287 octets, dont 0 nuls, illisible, empreinte 9f1100148d3c
+RELEVÉ après réouverture : 80 octets, dont 0 nuls, lisible, 2 lignes, empreinte 711da0d0d6a7
+RELEVÉ coupure 0 s après la dernière écriture, avant : 306 octets, dont 0 nuls, lisible, 3 lignes, empreinte 5dbb12aba95f
+RELEVÉ coupure 0 s après la dernière écriture, au redémarrage : 306 octets, dont 0 nuls, lisible, 3 lignes, empreinte 5dbb12aba95f
+Error: introuvable : Audit

@@ -1,0 +1,37 @@
+Essai 52675052743, Android 35 simulé, avant correction : success
+RELEVÉ système de fichiers : /dev/block/dm-46 on /data type ext4 (rw,seclabel,nosuid,nodev,noatime,resgid=1065,errors=panic)
+RELEVÉ dix minutes : terminées après 26 s
+RELEVÉ 03:59:13 Mesure « Mesurer le parallélisme » ; google sdk_gphone64_x86_64, Android 15, Hermes, mode normal, densité 2.62
+RELEVÉ 03:59:27 Fin : arrêté avec le bouton ; écran 60 Hz, économie d’énergie inactive, état thermique 0 (0 = normal)
+RELEVÉ 03:59:27 Témoin : aucun blocage, aucune exception, aucune alerte de mémoire
+RELEVÉ 03:59:33 Mesure « Mesurer le parallélisme » ; google sdk_gphone64_x86_64, Android 15, Hermes, mode normal, densité 2.62
+RELEVÉ 03:59:59 Parallélisme, 0 objet(s) d'écart, 1 fil(s) : tracé 21,6 ms (séries de 14,7 à 28,9, une construction de 13,7 à 
+RELEVÉ 03:59:59 Parallélisme, 0 objet(s) d'écart, 2 fil(s) : tracé 14,7 ms (séries de 9,5 à 21,6, une construction de 7,6 à 28
+RELEVÉ 03:59:59 Parallélisme, 0 objet(s) d'écart, 4 fil(s) : tracé 13,3 ms (séries de 6,6 à 21,8, une construction de 6,1 à 89
+RELEVÉ 03:59:59 Parallélisme : Parallélisme : 4 cœurs, ligne de cache 64 octets, 8 séries de 30 constructions
+RELEVÉ 03:59:59 Fin : terminé ; écran 60 Hz, économie d’énergie inactive, état thermique 0 (0 = normal)
+RELEVÉ 03:59:59 Témoin : aucun blocage, aucune exception, aucune alerte de mémoire
+RELEVÉ 04:00:08 Mesure « Dix minutes » ; google sdk_gphone64_x86_64, Android 15, Hermes, mode normal, densité 2.625, démo 8382
+RELEVÉ 04:00:33 Parallélisme, 0 objet(s) d'écart, 1 fil(s) : tracé 15,2 ms (séries de 15,0 à 19,2, une construction de 13,8 à 
+RELEVÉ 04:00:33 Parallélisme, 0 objet(s) d'écart, 2 fil(s) : tracé 9,6 ms (séries de 8,7 à 12,8, une construction de 7,7 à 46,
+RELEVÉ 04:00:33 Parallélisme, 0 objet(s) d'écart, 4 fil(s) : tracé 6,9 ms (séries de 6,5 à 11,3, une construction de 6,2 à 39,
+RELEVÉ 04:00:33 Parallélisme : Parallélisme : 4 cœurs, ligne de cache 64 octets, 8 séries de 30 constructions
+RELEVÉ 04:00:33 Fin : terminé ; écran 60 Hz, économie d’énergie inactive, état thermique 0 (0 = normal)
+RELEVÉ 04:00:33 Témoin : 04:00:23 fil JavaScript muet depuis 15 s : mqt_v_js (RUNNABLE) : MessageQueue.nativePollOnce:-2 < Mes
+RELEVÉ journal avant fermeture : 29820 octets, dont 0 nuls, lisible, 48 lignes, empreinte 42886b12476e
+RELEVÉ fin du fichier :  constructions","Fin : terminé ; écran 60 Hz, économie d’énergie inactive, état thermique 0 (0 = normal)","Témoin : 04:00:23 fil JavaScript muet depuis 15 s : mqt_v_js (RUNNABLE) : MessageQueue.nativePollOnce:-2 < MessageQueue.next:346 < Looper.loopOnce:189 < Looper.loop:317 < MessageQueueThreadImpl$Companion.startNewBackgroundThread$lambda$0:29 < MessageQueueThreadImpl$Companion.a:1 < om.run:321 < Thread.run:1012"]}
+RELEVÉ après fermeture forcée : 29820 octets, dont 0 nuls, lisible, 48 lignes, empreinte 42886b12476e
+RELEVÉ après réouverture : 29834 octets, dont 0 nuls, lisible, 49 lignes, empreinte 23b27f6332dd
+RELEVÉ coupure 0 s après la dernière écriture, avant : 30060 octets, dont 0 nuls, lisible, 50 lignes, empreinte 40433bcfcece
+RELEVÉ coupure 0 s après la dernière écriture, au redémarrage : 30060 octets, dont 0 nuls, lisible, 50 lignes, empreinte 40433bcfcece
+RELEVÉ coupure 0 s après la dernière écriture, page rouverte : 31125 octets, dont 0 nuls, lisible, 66 lignes, empreinte 32704bbba1e6
+RELEVÉ coupure 3 s après la dernière écriture, avant : 31351 octets, dont 0 nuls, lisible, 67 lignes, empreinte 8289f17690f8
+RELEVÉ coupure 3 s après la dernière écriture, au redémarrage : 31351 octets, dont 0 nuls, lisible, 67 lignes, empreinte 8289f17690f8
+RELEVÉ coupure 3 s après la dernière écriture, page rouverte : 33352 octets, dont 0 nuls, lisible, 83 lignes, empreinte 8548e7f5f6ef
+RELEVÉ coupure 12 s après la dernière écriture, avant : 33578 octets, dont 0 nuls, lisible, 84 lignes, empreinte 4902685e6554
+RELEVÉ coupure 12 s après la dernière écriture, au redémarrage : 33578 octets, dont 0 nuls, lisible, 84 lignes, empreinte 4902685e6554
+RELEVÉ coupure 12 s après la dernière écriture, page rouverte : 36515 octets, dont 0 nuls, lisible, 100 lignes, empreinte 94dbb8518cfd
+RELEVÉ journal coupé à la moitié, avant ouverture : 18257 octets, dont 0 nuls, ILLISIBLE (SyntaxError: Unterminated string in JSON at position 18056 (line 1 column 18057)), empreinte 3e2844e08897
+RELEVÉ journal coupé à la moitié, après ouverture : 80 octets, dont 0 nuls, lisible, 2 lignes, empreinte 711da0d0d6a7
+RELEVÉ journal rempli de zéros, avant ouverture : 80 octets, dont 80 nuls, ILLISIBLE (SyntaxError: Unexpected token '␀', "␀␀␀␀␀␀␀␀␀␀"... is not valid JSON), empreinte 5b6fb58e61fa
+RELEVÉ journal rempli de zéros, après ouverture : 80 octets, dont 0 nuls, lisible, 2 lignes, empreinte 711da0d0d6a7

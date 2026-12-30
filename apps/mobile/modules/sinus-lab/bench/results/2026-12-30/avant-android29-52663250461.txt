@@ -1,0 +1,42 @@
+Essai 52663250461, Android 29 simulé, avant correction : success
+RELEVÉ système de fichiers : /dev/block/vdc on /data type ext4 (rw,seclabel,nosuid,nodev,noatime,resgid=1065,errors=panic,data=ordered)
+RELEVÉ dix minutes : terminées après 38 s
+RELEVÉ 02:32:01 Mesure « Mesurer le parallélisme » ; google Android SDK built for x86_64, Android 10, Hermes, mode normal, den
+RELEVÉ 02:32:14 Fin : arrêté avec le bouton ; écran 60 Hz, économie d’énergie inactive, état thermique 0 (0 = normal)
+RELEVÉ 02:32:14 Témoin : aucun blocage, aucune exception, aucune alerte de mémoire
+RELEVÉ 02:32:21 Mesure « Mesurer le parallélisme » ; google Android SDK built for x86_64, Android 10, Hermes, mode normal, den
+RELEVÉ 02:32:54 Parallélisme, 0 objet(s) d'écart, 1 fil(s) : tracé 19,5 ms (séries de 19,3 à 28,8, une construction de 18,2 à 
+RELEVÉ 02:32:54 Parallélisme, 0 objet(s) d'écart, 2 fil(s) : tracé 15,6 ms (séries de 14,4 à 23,6, une construction de 12,2 à 
+RELEVÉ 02:32:54 Parallélisme, 0 objet(s) d'écart, 4 fil(s) : tracé 14,3 ms (séries de 12,1 à 21,7, une construction de 9,8 à 1
+RELEVÉ 02:32:54 Parallélisme : Parallélisme : 4 cœurs, ligne de cache 64 octets, 8 séries de 30 constructions
+RELEVÉ 02:32:54 Fin : terminé ; écran 60 Hz, économie d’énergie inactive, état thermique 0 (0 = normal)
+RELEVÉ 02:32:54 Témoin : aucun blocage, aucune exception, aucune alerte de mémoire
+RELEVÉ 02:33:02 Mesure « Dix minutes » ; google Android SDK built for x86_64, Android 10, Hermes, mode normal, densité 2.625, 
+RELEVÉ 02:33:40 Parallélisme, 0 objet(s) d'écart, 1 fil(s) : tracé 19,4 ms (séries de 19,1 à 28,4, une construction de 18,6 à 
+RELEVÉ 02:33:40 Parallélisme, 0 objet(s) d'écart, 2 fil(s) : tracé 14,8 ms (séries de 12,2 à 23,2, une construction de 11,4 à 
+RELEVÉ 02:33:40 Parallélisme, 0 objet(s) d'écart, 4 fil(s) : tracé 11,1 ms (séries de 10,4 à 19,6, une construction de 9,4 à 6
+RELEVÉ 02:33:40 Parallélisme : Parallélisme : 4 cœurs, ligne de cache 64 octets, 8 séries de 30 constructions
+RELEVÉ 02:33:40 Fin : terminé ; écran 60 Hz, économie d’énergie inactive, état thermique 0 (0 = normal)
+RELEVÉ 02:33:40 Témoin : 02:33:17 fil JavaScript muet depuis 15 s : mqt_v_js (RUNNABLE) : MessageQueue.nativePollOnce:-2 < Mes
+RELEVÉ journal avant fermeture : 31047 octets, dont 0 nuls, illisible, empreinte 099ea2eddd62
+RELEVÉ après fermeture forcée : 31047 octets, dont 0 nuls, illisible, empreinte 099ea2eddd62
+RELEVÉ après réouverture : 80 octets, dont 0 nuls, lisible, 2 lignes, empreinte 711da0d0d6a7
+RELEVÉ coupure 0 s après la dernière écriture, avant : 315 octets, dont 0 nuls, lisible, 3 lignes, empreinte a83b816fa73d
+RELEVÉ coupure 0 s après la dernière écriture, au redémarrage : 315 octets, dont 0 nuls, lisible, 3 lignes, empreinte a83b816fa73d
+RELEVÉ coupure 0 s après la dernière écriture, page rouverte : 1634 octets, dont 0 nuls, lisible, 20 lignes, empreinte 2d21041fe938
+RELEVÉ coupure 1 s après la dernière écriture, avant : 1869 octets, dont 0 nuls, lisible, 21 lignes, empreinte c0bbdc50ae2a
+RELEVÉ coupure 1 s après la dernière écriture, au redémarrage : 1869 octets, dont 0 nuls, lisible, 21 lignes, empreinte c0bbdc50ae2a
+RELEVÉ coupure 1 s après la dernière écriture, page rouverte : 3758 octets, dont 0 nuls, lisible, 40 lignes, empreinte 594e32f7a769
+RELEVÉ coupure 3 s après la dernière écriture, avant : 3993 octets, dont 0 nuls, lisible, 41 lignes, empreinte 9b33f5d44919
+RELEVÉ coupure 3 s après la dernière écriture, au redémarrage : 3993 octets, dont 0 nuls, lisible, 41 lignes, empreinte 9b33f5d44919
+RELEVÉ coupure 3 s après la dernière écriture, page rouverte : 6046 octets, dont 0 nuls, lisible, 64 lignes, empreinte 4033bccb6c90
+RELEVÉ coupure 6 s après la dernière écriture, avant : 6281 octets, dont 0 nuls, lisible, 65 lignes, empreinte 73a8b8dbb70a
+RELEVÉ coupure 6 s après la dernière écriture, au redémarrage : 6281 octets, dont 0 nuls, lisible, 65 lignes, empreinte 73a8b8dbb70a
+RELEVÉ coupure 6 s après la dernière écriture, page rouverte : 8498 octets, dont 0 nuls, lisible, 92 lignes, empreinte c90b5f4b4d40
+RELEVÉ coupure 12 s après la dernière écriture, avant : 8733 octets, dont 0 nuls, lisible, 93 lignes, empreinte a5a70126d044
+RELEVÉ coupure 12 s après la dernière écriture, au redémarrage : 8733 octets, dont 0 nuls, lisible, 93 lignes, empreinte a5a70126d044
+RELEVÉ coupure 12 s après la dernière écriture, page rouverte : 10991 octets, dont 0 nuls, lisible, 121 lignes, empreinte 68609e4536f0
+RELEVÉ journal coupé à la moitié, avant ouverture : 5495 octets, dont 0 nuls, illisible, empreinte 9b2eb4f56144
+RELEVÉ journal coupé à la moitié, après ouverture : 80 octets, dont 0 nuls, lisible, 2 lignes, empreinte 711da0d0d6a7
+RELEVÉ journal rempli de zéros, avant ouverture : 80 octets, dont 80 nuls, illisible, empreinte 5b6fb58e61fa
+RELEVÉ journal rempli de zéros, après ouverture : 80 octets, dont 0 nuls, lisible, 2 lignes, empreinte 711da0d0d6a7

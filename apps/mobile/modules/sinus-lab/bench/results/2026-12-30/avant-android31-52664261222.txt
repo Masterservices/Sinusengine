@@ -1,0 +1,37 @@
+Essai 52664261222, Android 31 simulé, avant correction : success
+RELEVÉ système de fichiers : /dev/block/dm-5 on /data type ext4 (rw,seclabel,nosuid,nodev,noatime,resgid=1065,errors=panic)
+RELEVÉ dix minutes : terminées après 29 s
+RELEVÉ 02:39:02 Mesure « Mesurer le parallélisme » ; google sdk_gphone64_x86_64, Android 12, Hermes, mode normal, densité 2.62
+RELEVÉ 02:39:15 Fin : arrêté avec le bouton ; écran 60 Hz, économie d’énergie inactive, état thermique 0 (0 = normal)
+RELEVÉ 02:39:15 Témoin : 02:39:12 Android demande de libérer de la mémoire, niveau 10
+RELEVÉ 02:39:21 Mesure « Mesurer le parallélisme » ; google sdk_gphone64_x86_64, Android 12, Hermes, mode normal, densité 2.62
+RELEVÉ 02:39:48 Parallélisme, 0 objet(s) d'écart, 1 fil(s) : tracé 23,8 ms (séries de 17,1 à 26,1, une construction de 16,7 à 
+RELEVÉ 02:39:48 Parallélisme, 0 objet(s) d'écart, 2 fil(s) : tracé 16,0 ms (séries de 11,3 à 17,3, une construction de 8,5 à 5
+RELEVÉ 02:39:48 Parallélisme, 0 objet(s) d'écart, 4 fil(s) : tracé 12,4 ms (séries de 6,3 à 15,5, une construction de 5,8 à 97
+RELEVÉ 02:39:49 Parallélisme : Parallélisme : 4 cœurs, ligne de cache 64 octets, 8 séries de 30 constructions
+RELEVÉ 02:39:49 Fin : terminé ; écran 60 Hz, économie d’énergie inactive, état thermique 0 (0 = normal)
+RELEVÉ 02:39:49 Témoin : 02:39:22 Android demande de libérer de la mémoire, niveau 5
+RELEVÉ 02:39:57 Mesure « Dix minutes » ; google sdk_gphone64_x86_64, Android 12, Hermes, mode normal, densité 2.625, démo 8382
+RELEVÉ 02:40:25 Parallélisme, 0 objet(s) d'écart, 1 fil(s) : tracé 18,9 ms (séries de 16,9 à 22,6, une construction de 16,2 à 
+RELEVÉ 02:40:25 Parallélisme, 0 objet(s) d'écart, 2 fil(s) : tracé 11,9 ms (séries de 9,1 à 13,5, une construction de 8,5 à 64
+RELEVÉ 02:40:25 Parallélisme, 0 objet(s) d'écart, 4 fil(s) : tracé 9,8 ms (séries de 6,0 à 11,9, une construction de 5,8 à 32,
+RELEVÉ 02:40:25 Parallélisme : Parallélisme : 4 cœurs, ligne de cache 64 octets, 8 séries de 30 constructions
+RELEVÉ 02:40:25 Fin : terminé ; écran 60 Hz, économie d’énergie inactive, état thermique 0 (0 = normal)
+RELEVÉ 02:40:25 Témoin : 02:40:12 fil JavaScript muet depuis 15 s : mqt_v_js (RUNNABLE) : MessageQueue.nativePollOnce:-2 < Mes
+RELEVÉ journal avant fermeture : 30071 octets, dont 0 nuls, ILLISIBLE (SyntaxError: Unexpected non-whitespace character after JSON at position 23837 (line 1 colu), empreinte 34af2dd65b0f
+RELEVÉ fin du fichier : 0 constructions","Fin : terminé ; écran 60 Hz, économie d’énergie inactive, état thermique 0 (0 = normal)","Témoin : 02:40:12 fil JavaScript muet depuis 15 s : mqt_v_js (RUNNABLE) : MessageQueue.nativePollOnce:-2 < MessageQueue.next:335 < Looper.loopOnce:161 < Looper.loop:288 < MessageQueueThreadImpl$Companion.startNewBackgroundThread$lambda$0:29 < MessageQueueThreadImpl$Companion.a:1 < om.run:321 < Thread.run:920"]}
+RELEVÉ après fermeture forcée : 30071 octets, dont 0 nuls, ILLISIBLE (SyntaxError: Unexpected non-whitespace character after JSON at position 23837 (line 1 colu), empreinte 34af2dd65b0f
+RELEVÉ après réouverture : 80 octets, dont 0 nuls, lisible, 2 lignes, empreinte 711da0d0d6a7
+RELEVÉ coupure 0 s après la dernière écriture, avant : 306 octets, dont 0 nuls, lisible, 3 lignes, empreinte 05cbf22f3a3d
+RELEVÉ coupure 0 s après la dernière écriture, au redémarrage : 306 octets, dont 0 nuls, lisible, 3 lignes, empreinte 05cbf22f3a3d
+RELEVÉ coupure 0 s après la dernière écriture, page rouverte : 1286 octets, dont 0 nuls, lisible, 22 lignes, empreinte a7df4de3af33
+RELEVÉ coupure 3 s après la dernière écriture, avant : 1512 octets, dont 0 nuls, lisible, 23 lignes, empreinte 91c595c84a38
+RELEVÉ coupure 3 s après la dernière écriture, au redémarrage : 1512 octets, dont 0 nuls, lisible, 23 lignes, empreinte 91c595c84a38
+RELEVÉ coupure 3 s après la dernière écriture, page rouverte : 3428 octets, dont 0 nuls, lisible, 42 lignes, empreinte a6ec027c8377
+RELEVÉ coupure 12 s après la dernière écriture, avant : 3654 octets, dont 0 nuls, lisible, 43 lignes, empreinte 557969fa1900
+RELEVÉ coupure 12 s après la dernière écriture, au redémarrage : 3654 octets, dont 0 nuls, lisible, 43 lignes, empreinte 557969fa1900
+RELEVÉ coupure 12 s après la dernière écriture, page rouverte : 6506 octets, dont 0 nuls, lisible, 62 lignes, empreinte e1549d2c7265
+RELEVÉ journal coupé à la moitié, avant ouverture : 3253 octets, dont 0 nuls, ILLISIBLE (SyntaxError: Unexpected end of JSON input), empreinte de7e5269b7d3
+RELEVÉ journal coupé à la moitié, après ouverture : 80 octets, dont 0 nuls, lisible, 2 lignes, empreinte 711da0d0d6a7
+RELEVÉ journal rempli de zéros, avant ouverture : 80 octets, dont 80 nuls, ILLISIBLE (SyntaxError: Unexpected token '␀', "␀␀␀␀␀␀␀␀␀␀"... is not valid JSON), empreinte 5b6fb58e61fa
+RELEVÉ journal rempli de zéros, après ouverture : 80 octets, dont 0 nuls, lisible, 2 lignes, empreinte 711da0d0d6a7

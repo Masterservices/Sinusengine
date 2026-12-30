@@ -54,15 +54,25 @@ Si l'application se ferme seule ou se bloque, la rouvrir et partager : elle dit 
 
 ### Audit des textes longs
 
-L'APK `52321a2` ne doit plus servir : il contient un défaut dans la version 3, et « Comparer les versions » la lance. Installer le nouvel APK **par-dessus** garde les résultats.
+Les APK `52321a2` et `8382bc5` ne doivent plus servir : le premier contient un défaut dans la version 3, le second peut abîmer puis remplacer le journal de la page **Audit**.
 
-1. Ouvrir **Limites** et toucher **Partager les limites** avant tout nouvel essai : ce texte dit comment l'essai précédent s'est arrêté.
-2. Débrancher le téléphone chargé, désactiver l'économie d'énergie, fermer les autres applications.
-3. Ouvrir **Audit**. Lancer **Comparer les versions**, **Changer de texte**, puis **Mesurer le parallélisme**. Partager l'audit après chacun.
-4. Choisir **2 000 caractères** et **Référence**, puis **Dix minutes**. Laisser refroidir 5 minutes et recommencer avec **2. Tracé partagé**.
-5. Si l'application se ferme : la rouvrir, aller dans **Audit**, puis partager. Le motif y est écrit.
+**Sauvegarder les anciens résultats, avant d'installer la version 0.1.1 :**
 
-La version 3 n'est pas proposée sur un vrai téléphone. Aucun essai n'efface les résultats d'**Audit** : un journal trop long est rangé dans une archive, avec son bouton de partage. Désinstaller l'application efface tout.
+1. Dans l'ancienne application, **sans lancer de mesure**, ouvrir **Audit** et toucher **Partager l'audit**, puis **Limites** et **Partager les limites**. Garder les deux textes hors du téléphone.
+2. Installer le nouvel APK **par-dessus** l'ancien. Ne jamais désinstaller : cela efface tous les résultats.
+3. Ouvrir l'application. Les anciens fichiers sont copiés avant l'ouverture de la première page. Dans **Audit**, la ligne « Ouverture 1 » doit indiquer « toutes conformes à leur empreinte ».
+4. Toucher **Enregistrer une copie** : tous les résultats vont dans le dossier **Téléchargements** du téléphone.
+
+Android refuse ensuite de réinstaller un ancien APK par-dessus : c'est voulu.
+
+**Mesurer, seulement quand l'essai est décidé :**
+
+1. Débrancher le téléphone chargé, désactiver l'économie d'énergie, fermer les autres applications.
+2. Ouvrir **Audit** et lancer une mesure. Partager l'audit après chacune.
+3. Pour **Dix minutes**, choisir d'abord **2 000 caractères** et la version. Laisser refroidir 5 minutes entre deux essais, sans quitter l'application.
+4. Si l'application se ferme : la rouvrir, aller dans **Audit**, puis partager. Le motif y est écrit.
+
+La version 3 n'est pas proposée sur un vrai téléphone. Les anciens journaux ont leur propre bouton de partage. Un fichier abîmé est signalé en haut de la page, jamais remplacé.
 
 ### Bon à savoir
 

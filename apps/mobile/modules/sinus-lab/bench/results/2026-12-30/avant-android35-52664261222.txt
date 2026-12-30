@@ -1,0 +1,27 @@
+Essai 52664261222, Android 35 simulé, avant correction : failure
+RELEVÉ système de fichiers : /dev/block/dm-46 on /data type ext4 (rw,seclabel,nosuid,nodev,noatime,resgid=1065,errors=panic)
+RELEVÉ dix minutes : terminées après 23 s
+RELEVÉ 02:39:00 Mesure « Mesurer le parallélisme » ; google sdk_gphone64_x86_64, Android 15, Hermes, mode normal, densité 2.62
+RELEVÉ 02:39:13 Fin : arrêté avec le bouton ; écran 60 Hz, économie d’énergie inactive, état thermique 0 (0 = normal)
+RELEVÉ 02:39:13 Témoin : aucun blocage, aucune exception, aucune alerte de mémoire
+RELEVÉ 02:39:19 Mesure « Mesurer le parallélisme » ; google sdk_gphone64_x86_64, Android 15, Hermes, mode normal, densité 2.62
+RELEVÉ 02:39:49 Parallélisme, 0 objet(s) d'écart, 1 fil(s) : tracé 19,9 ms (séries de 15,0 à 46,5, une construction de 12,4 à 
+RELEVÉ 02:39:49 Parallélisme, 0 objet(s) d'écart, 2 fil(s) : tracé 12,3 ms (séries de 9,4 à 27,2, une construction de 7,1 à 10
+RELEVÉ 02:39:49 Parallélisme, 0 objet(s) d'écart, 4 fil(s) : tracé 12,7 ms (séries de 6,8 à 27,2, une construction de 5,5 à 14
+RELEVÉ 02:39:49 Parallélisme : Parallélisme : 4 cœurs, ligne de cache 64 octets, 8 séries de 30 constructions
+RELEVÉ 02:39:49 Fin : terminé ; écran 60 Hz, économie d’énergie inactive, état thermique 0 (0 = normal)
+RELEVÉ 02:39:49 Témoin : aucun blocage, aucune exception, aucune alerte de mémoire
+RELEVÉ 02:39:57 Mesure « Dix minutes » ; google sdk_gphone64_x86_64, Android 15, Hermes, mode normal, densité 2.625, démo 8382
+RELEVÉ 02:40:20 Parallélisme, 0 objet(s) d'écart, 1 fil(s) : tracé 13,5 ms (séries de 13,4 à 21,0, une construction de 12,4 à 
+RELEVÉ 02:40:20 Parallélisme, 0 objet(s) d'écart, 2 fil(s) : tracé 8,0 ms (séries de 7,3 à 12,4, une construction de 6,9 à 72,
+RELEVÉ 02:40:20 Parallélisme, 0 objet(s) d'écart, 4 fil(s) : tracé 5,7 ms (séries de 5,5 à 12,2, une construction de 5,3 à 52,
+RELEVÉ 02:40:20 Parallélisme : Parallélisme : 4 cœurs, ligne de cache 64 octets, 8 séries de 30 constructions
+RELEVÉ 02:40:20 Fin : terminé ; écran 60 Hz, économie d’énergie inactive, état thermique 0 (0 = normal)
+RELEVÉ 02:40:20 Témoin : 02:40:12 fil JavaScript muet depuis 15 s : mqt_v_js (RUNNABLE) : MessageQueue.nativePollOnce:-2 < Mes
+RELEVÉ journal avant fermeture : 29262 octets, dont 0 nuls, ILLISIBLE (SyntaxError: Unexpected non-whitespace character after JSON at position 15790 (line 1 colu), empreinte 0dc2149c4c80
+RELEVÉ fin du fichier : 79 5768 6015 6117 | 5888 5598 5749 5908 5953 5643 5824 5413 5933 5904 5852 5943 6792 5616 5436 6802 5893 5849 6015 5929 5460 5568 6017 5477 6541 5837 5540 5669 5862 5714 | 7160 5408 5514 5408 5510 5552 5719 5595 5511 5605 5525 5375 6805 5470 5437 5544 5908 5502 5564 5495 5457 5449 5532 5405 5790 7909 5767 5514 5506 5705","Parallélisme : Parallélisme : 4 cœurs, ligne de cache 64 octets, 8 séries de 30 constructions"]}
+RELEVÉ après fermeture forcée : 29262 octets, dont 0 nuls, ILLISIBLE (SyntaxError: Unexpected non-whitespace character after JSON at position 15790 (line 1 colu), empreinte 0dc2149c4c80
+RELEVÉ après réouverture : 80 octets, dont 0 nuls, lisible, 2 lignes, empreinte 711da0d0d6a7
+RELEVÉ coupure 0 s après la dernière écriture, avant : 306 octets, dont 0 nuls, lisible, 3 lignes, empreinte 5dbb12aba95f
+RELEVÉ coupure 0 s après la dernière écriture, au redémarrage : 306 octets, dont 0 nuls, lisible, 3 lignes, empreinte 5dbb12aba95f
+Error: introuvable : Audit
