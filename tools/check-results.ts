@@ -59,9 +59,18 @@ async function top(): Promise<void> {
   await sleep(800);
 }
 async function find(name: string): Promise<Box> {
-  for (let i = 0; i < 8; i++) {
-    const box = screen().get(name);
-    if (box) return box;
+  for (let i = 0; i < 12; i++) {
+    const shown = screen();
+    if (shown.has(name)) return shown.get(name)!;
+    // Le simulateur lui-même est parfois bloqué après un démarrage. Notre application, elle, ne doit jamais l'être.
+    const stuck = [...shown.keys()].find((t) => /isn.t responding/.test(t));
+    if (stuck) {
+      assert.doesNotMatch(stuck, /Sinus/, stuck);
+      say(`simulateur : ${stuck}`);
+      touch(shown.get("Wait")!);
+      await sleep(8000);
+      continue;
+    }
     swipe(1600, 1000);
     await sleep(700);
   }
@@ -95,8 +104,9 @@ async function booted(): Promise<void> {
     assert.ok(Date.now() < end, "le téléphone ne redémarre pas");
   }
   await root();
-  adb("shell", "input", "keyevent", "82");
-  await sleep(6000);
+  await sleep(20_000);
+  shell("wm dismiss-keyguard");
+  await sleep(2000);
 }
 async function root(): Promise<void> {
   for (const end = Date.now() + 90_000; ; await sleep(2000)) {
